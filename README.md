@@ -6,14 +6,13 @@ The app is one file: [`03-build/output/ephemeral-chat-v2.html`](03-build/output/
 
 ## Get it and open it
 
-Windows (PowerShell):
+Windows (PowerShell), installs the app with its icon on the desktop and in the Start menu, checks the hash and opens it:
 
 ```powershell
-$f = "$env:USERPROFILE\Downloads\ephemeral-chat-v2.html"
-Invoke-WebRequest https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/03-build/output/ephemeral-chat-v2.html -OutFile $f
-(Get-FileHash $f -Algorithm SHA256).Hash
-Start-Process msedge $f
+irm https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/03-build/output/icon/install-windows.ps1 | iex
 ```
+
+Run it again whenever the app is updated.
 
 MacOS and Linux:
 
