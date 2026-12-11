@@ -1,0 +1,4 @@
+# Pinned build artifacts must keep their exact bytes on every OS (a Windows checkout with core.autocrlf
+# would rewrite line endings and the sha256 would no longer match the pinned hash).
+*.html -text
+*.sh text eol=lf
