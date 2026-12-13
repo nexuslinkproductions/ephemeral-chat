@@ -23,7 +23,7 @@ const CORE_ENTRY = path.join(__dirname, 'core', 'ephemeral-chat-v2.html');
 // Build order rule (11 section 10): hash the core, commit this constant, then build the shell.
 // An all zero placeholder fails closed, and so does a stale constant, so a shell built before
 // the core, or against a different core, serves nothing.
-const CORE_SHA256 = '2092e0e9e8e3418ba167e22b99623094e0f5d05ea876014874be1e3c4b53b87b';
+const CORE_SHA256 = '796bd85354e799c151fd7291864a337cae6c1edaa059baf594d0247d3403bc61';
 const UNPINNED = '0'.repeat(64);
 
 const BUILD_DATE = '2026-11-27';

@@ -21,7 +21,7 @@ curl -fsSL -o ephemeral-chat-v2.html https://raw.githubusercontent.com/nexuslink
 sha256sum ephemeral-chat-v2.html   # MacOS: shasum -a 256 ephemeral-chat-v2.html
 ```
 
-The hash must be `2092e0e9e8e3418ba167e22b99623094e0f5d05ea876014874be1e3c4b53b87b` (Windows prints it in capitals). On Linux, `03-build/output/icon/install-linux.sh` adds an app launcher with the icon.
+The hash must be `796bd85354e799c151fd7291864a337cae6c1edaa059baf594d0247d3403bc61` (Windows prints it in capitals). On Linux, `03-build/output/icon/install-linux.sh` adds an app launcher with the icon.
 
 ## Connect
 
