@@ -5,7 +5,7 @@
 #   irm https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/03-build/output/icon/install-windows.ps1 | iex
 $ErrorActionPreference = 'Stop'
 $base = 'https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/03-build/output'
-$pin = '2092E0E9E8E3418BA167E22B99623094E0F5D05EA876014874BE1E3C4B53B87B'  # change together with ephemeral-chat-v2.html
+$pin = '796BD85354E799C151FD7291864A337CAE6C1EDAA059BAF594D0247D3403BC61'  # change together with ephemeral-chat-v2.html
 $dir = Join-Path $env:LOCALAPPDATA 'EphemeralChat'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 $html = Join-Path $dir 'ephemeral-chat-v2.html'
