@@ -1,0 +1,36 @@
+# Ephemeral Chat v3
+
+> Private peer-to-peer WebCrypto chat that runs strictly in browser RAM, with 60-digit verification, seven custom themes, Panic Camouflage, zero accounts, and zero disk writes.
+
+Canonical URL: https://ephemeral.nexuslink.gg/
+Full Markdown Digest: https://ephemeral.nexuslink.gg/llms-full.txt
+Page Markdown Twin: https://ephemeral.nexuslink.gg/index.md
+
+## Core Product
+
+- Launch App: https://ephemeral.nexuslink.gg/app.html
+- Single-File Offline HTML: Download `ephemeral-chat-v3.html` directly from the home page or repository.
+- Cryptography: X25519 key agreement (with P-256 fallback), HKDF-SHA-256 key derivation, AES-256-GCM per-message authenticated encryption, and 60-digit SAS verification.
+- Zero Disk Persistence: Zero cookies, localStorage, IndexedDB, or service workers. Instant mutual burn scrubs volatile memory on exit.
+- Themes and Camouflage: Seven built-in self-contained themes (Mineral Dusk, Limestone Paper, Matrix Rain, Kyoto Ember, Arctic Glass, Tactical Carbon, Stealth Mono) plus Esc x2 Panic Camouflage.
+
+## Platforms and SHA-256 Auto-Update
+
+- Web Browser: Instant RAM launch in Chromium-based desktop/mobile browsers and modern WebCrypto/WebRTC browsers.
+- MacOS and Linux Launcher: `scripts/launch-and-update.sh` checks `main`, verifies `latest.json` SHA-256, updates the HTML atomically, and launches an extension-free Chromium window.
+- Windows Launcher: `scripts/launch-and-update.ps1` and `03-build/output/icon/install-windows.ps1` verify SHA-256 and open an isolated Chromium window.
+- In-App Updates: Opt-in `Check for Updates` runs only when clicked, with zero background telemetry while idle.
+
+## Sovereign Groups (Dedicated Private Relay Tier)
+
+- Upcoming invite-only encrypted group rooms for 3 to 16 peers on a dedicated EU AppHaven RAM-only relay with custom domain, zero logs, and cryptographic RAM-wipe guarantees.
+- Inquiries: https://nexuslink.gg/contact/
+
+## Publisher and Ecosystem
+
+- Nexus Link: https://nexuslink.gg/ (private team founded by Marcel Spatz and Aleksejs Zuravlovs in Gozo, Malta)
+- Ephemeral Chat Case Study: https://nexuslink.gg/projects/ephemeral-chat/
+- Nexus Link Services: https://nexuslink.gg/services/
+- Malta Kings: https://maltakings.com/
+- ToolTicker AI Index: https://toolticker.tools/
+- GitHub Repository: https://github.com/nexuslinkproductions/ephemeral-chat
