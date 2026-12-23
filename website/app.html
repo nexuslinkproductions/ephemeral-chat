@@ -1,0 +1,3722 @@
+<!doctype html>
+<html lang="en" data-theme="mineral-dusk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src https: http:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Cache-Control" content="no-store">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<title>Ephemeral Chat</title>
+<style>
+/* Ephemeral Chat v3. Multi-theme architectural cryptographic workspace.
+   100% self-contained: zero external fonts, scripts, or network assets (strict CSP default-src 'none').
+   Balanced mineral, daylight, emerald, ember, ice, titanium, and monochrome palettes. */
+
+:root,
+:root[data-theme="mineral-dusk"] {
+  color-scheme: dark;
+  --bg: #0c1219;
+  --bg-2: #101822;
+  --surface: rgba(18, 27, 37, 0.88);
+  --surface-solid: #121b25;
+  --surface-2: rgba(23, 35, 48, 0.92);
+  --line: #243445;
+  --line-soft: #1a2735;
+  --ink: #e3eaf0;
+  --ink-dim: #9db0c3;
+  --ink-faint: #6d8195;
+  --accent: #6ad8b4;
+  --accent-2: #9ae8cd;
+  --accent-ink: #071913;
+  --accent-soft: rgba(106, 216, 180, 0.12);
+  --accent-glow: rgba(106, 216, 180, 0.24);
+  --sand: #d8c8b0;
+  --wash-1: rgba(216, 200, 176, 0.08);
+  --wash-2: rgba(106, 216, 180, 0.09);
+  --crimson: #d95b66;
+  --danger: #eb7a82;
+  --warn: #e0b66c;
+  --ok: #6ad8b4;
+  --glass: rgba(16, 24, 34, 0.84);
+  --dot-grid: rgba(216, 200, 176, 0.045);
+  --input-bg: rgba(9, 14, 20, 0.64);
+  --tab-well: rgba(8, 13, 19, 0.56);
+  --radius: 16px;
+  --font-display: "Red Hat Display", "Space Grotesk", "Plus Jakarta Sans", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-ui: "Manrope", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  --shadow-1: 0 2px 10px rgba(0, 0, 0, 0.26);
+  --shadow-2: 0 20px 54px rgba(0, 0, 0, 0.42);
+  --topbar-bg: rgba(12, 18, 25, 0.84);
+  --composer-bg: linear-gradient(180deg, transparent, rgba(12, 18, 25, 0.92) 34%);
+  --msg-me-bg: linear-gradient(135deg, rgba(106, 216, 180, 0.16), rgba(216, 200, 176, 0.07));
+  --msg-me-line: rgba(106, 216, 180, 0.34);
+  --canvas-bg: #0c1219;
+  --mx: 50%;
+  --my: 30%;
+}
+
+:root[data-theme="limestone-paper"] {
+  color-scheme: light;
+  --bg: #f4f6f3;
+  --bg-2: #ebefe9;
+  --surface: rgba(251, 252, 249, 0.92);
+  --surface-solid: #fbfcf9;
+  --surface-2: rgba(239, 243, 238, 0.95);
+  --line: #cdd5cb;
+  --line-soft: #dde4dc;
+  --ink: #18231f;
+  --ink-dim: #4b5d56;
+  --ink-faint: #6c7e77;
+  --accent: #17684f;
+  --accent-2: #238768;
+  --accent-ink: #f7faf8;
+  --accent-soft: rgba(23, 104, 79, 0.10);
+  --accent-glow: rgba(23, 104, 79, 0.20);
+  --sand: #8a7962;
+  --wash-1: rgba(138, 121, 98, 0.08);
+  --wash-2: rgba(23, 104, 79, 0.08);
+  --crimson: #b83b3b;
+  --danger: #b83b3b;
+  --warn: #a86a1f;
+  --ok: #17684f;
+  --glass: rgba(250, 252, 248, 0.88);
+  --dot-grid: rgba(24, 35, 31, 0.055);
+  --input-bg: #f8faf7;
+  --tab-well: #e5ebe3;
+  --shadow-1: 0 2px 8px rgba(24, 35, 31, 0.06);
+  --shadow-2: 0 20px 50px rgba(24, 35, 31, 0.09);
+  --topbar-bg: rgba(244, 246, 243, 0.88);
+  --composer-bg: linear-gradient(180deg, transparent, rgba(244, 246, 243, 0.95) 34%);
+  --msg-me-bg: linear-gradient(135deg, rgba(23, 104, 79, 0.12), rgba(138, 121, 98, 0.06));
+  --msg-me-line: rgba(23, 104, 79, 0.28);
+  --canvas-bg: #ebefe9;
+}
+
+:root[data-theme="matrix-rain"] {
+  color-scheme: dark;
+  --bg: #060d09;
+  --bg-2: #08150d;
+  --surface: rgba(9, 22, 15, 0.78);
+  --surface-solid: #0a170f;
+  --surface-2: rgba(13, 30, 20, 0.84);
+  --line: #1d442d;
+  --line-soft: #132d1e;
+  --ink: #dff5e8;
+  --ink-dim: #8bb99d;
+  --ink-faint: #57856a;
+  --accent: #3ee885;
+  --accent-2: #86f7b5;
+  --accent-ink: #04190c;
+  --accent-soft: rgba(62, 232, 133, 0.12);
+  --accent-glow: rgba(62, 232, 133, 0.28);
+  --sand: #9ed4b2;
+  --wash-1: rgba(62, 232, 133, 0.07);
+  --wash-2: rgba(16, 185, 129, 0.08);
+  --crimson: #e05a5a;
+  --danger: #f07676;
+  --warn: #d9b85b;
+  --ok: #3ee885;
+  --glass: rgba(8, 20, 13, 0.82);
+  --dot-grid: rgba(62, 232, 133, 0.04);
+  --input-bg: rgba(4, 11, 7, 0.72);
+  --tab-well: rgba(4, 11, 7, 0.65);
+  --shadow-1: 0 2px 10px rgba(0, 0, 0, 0.36);
+  --shadow-2: 0 24px 58px rgba(0, 0, 0, 0.56);
+  --topbar-bg: rgba(6, 13, 9, 0.80);
+  --composer-bg: linear-gradient(180deg, transparent, rgba(6, 13, 9, 0.90) 34%);
+  --msg-me-bg: linear-gradient(135deg, rgba(62, 232, 133, 0.16), rgba(16, 185, 129, 0.08));
+  --msg-me-line: rgba(62, 232, 133, 0.36);
+  --canvas-bg: #060d09;
+}
+
+:root[data-theme="kyoto-ember"] {
+  color-scheme: dark;
+  --bg: #120e0d;
+  --bg-2: #1a1311;
+  --surface: rgba(27, 20, 18, 0.82);
+  --surface-solid: #1b1412;
+  --surface-2: rgba(36, 27, 24, 0.88);
+  --line: #3c2c26;
+  --line-soft: #2a1f1b;
+  --ink: #f0e7df;
+  --ink-dim: #baa698;
+  --ink-faint: #877468;
+  --accent: #e25a3c;
+  --accent-2: #e3b15b;
+  --accent-ink: #170b08;
+  --accent-soft: rgba(226, 90, 60, 0.14);
+  --accent-glow: rgba(226, 90, 60, 0.28);
+  --sand: #e3b15b;
+  --wash-1: rgba(226, 90, 60, 0.10);
+  --wash-2: rgba(227, 177, 91, 0.08);
+  --crimson: #e25a3c;
+  --danger: #f07b62;
+  --warn: #e3b15b;
+  --ok: #8ec99a;
+  --glass: rgba(24, 18, 16, 0.84);
+  --dot-grid: rgba(227, 177, 91, 0.045);
+  --input-bg: rgba(14, 10, 9, 0.70);
+  --tab-well: rgba(14, 10, 9, 0.62);
+  --shadow-1: 0 2px 10px rgba(0, 0, 0, 0.34);
+  --shadow-2: 0 24px 56px rgba(0, 0, 0, 0.52);
+  --topbar-bg: rgba(18, 14, 13, 0.82);
+  --composer-bg: linear-gradient(180deg, transparent, rgba(18, 14, 13, 0.92) 34%);
+  --msg-me-bg: linear-gradient(135deg, rgba(226, 90, 60, 0.18), rgba(227, 177, 91, 0.10));
+  --msg-me-line: rgba(227, 177, 91, 0.34);
+  --canvas-bg: #120e0d;
+}
+
+:root[data-theme="arctic-glass"] {
+  color-scheme: dark;
+  --bg: #0a141c;
+  --bg-2: #0f1d28;
+  --surface: rgba(16, 30, 42, 0.76);
+  --surface-solid: #101e2a;
+  --surface-2: rgba(22, 40, 55, 0.84);
+  --line: #233e51;
+  --line-soft: #182c3a;
+  --ink: #e4f1f6;
+  --ink-dim: #95b3c4;
+  --ink-faint: #648496;
+  --accent: #52d3e0;
+  --accent-2: #9ae8f0;
+  --accent-ink: #05181d;
+  --accent-soft: rgba(82, 211, 224, 0.13);
+  --accent-glow: rgba(82, 211, 224, 0.25);
+  --sand: #c6dce4;
+  --wash-1: rgba(82, 211, 224, 0.10);
+  --wash-2: rgba(94, 232, 183, 0.08);
+  --crimson: #e06c75;
+  --danger: #ee828a;
+  --warn: #e0c078;
+  --ok: #6ad8b4;
+  --glass: rgba(14, 27, 38, 0.82);
+  --dot-grid: rgba(154, 232, 240, 0.045);
+  --input-bg: rgba(7, 15, 22, 0.68);
+  --tab-well: rgba(7, 15, 22, 0.58);
+  --shadow-1: 0 2px 10px rgba(0, 0, 0, 0.30);
+  --shadow-2: 0 24px 58px rgba(0, 0, 0, 0.48);
+  --topbar-bg: rgba(10, 20, 28, 0.80);
+  --composer-bg: linear-gradient(180deg, transparent, rgba(10, 20, 28, 0.92) 34%);
+  --msg-me-bg: linear-gradient(135deg, rgba(82, 211, 224, 0.16), rgba(94, 232, 183, 0.08));
+  --msg-me-line: rgba(82, 211, 224, 0.34);
+  --canvas-bg: #0a141c;
+}
+
+:root[data-theme="tactical-carbon"] {
+  color-scheme: dark;
+  --bg: #111315;
+  --bg-2: #171a1d;
+  --surface: rgba(27, 31, 35, 0.88);
+  --surface-solid: #1b1f23;
+  --surface-2: rgba(34, 39, 44, 0.92);
+  --line: #323940;
+  --line-soft: #252a30;
+  --ink: #e6eaee;
+  --ink-dim: #9aa3ad;
+  --ink-faint: #6d7680;
+  --accent: #e0a238;
+  --accent-2: #c2cbd4;
+  --accent-ink: #151007;
+  --accent-soft: rgba(224, 162, 56, 0.13);
+  --accent-glow: rgba(224, 162, 56, 0.24);
+  --sand: #c2cbd4;
+  --wash-1: rgba(224, 162, 56, 0.08);
+  --wash-2: rgba(194, 203, 212, 0.06);
+  --crimson: #d95b5b;
+  --danger: #e87777;
+  --warn: #e0a238;
+  --ok: #62c496;
+  --glass: rgba(22, 25, 29, 0.86);
+  --dot-grid: rgba(194, 203, 212, 0.045);
+  --input-bg: rgba(12, 14, 16, 0.72);
+  --tab-well: rgba(12, 14, 16, 0.62);
+  --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.34);
+  --shadow-2: 0 22px 52px rgba(0, 0, 0, 0.50);
+  --topbar-bg: rgba(17, 19, 21, 0.86);
+  --composer-bg: linear-gradient(180deg, transparent, rgba(17, 19, 21, 0.94) 34%);
+  --msg-me-bg: linear-gradient(135deg, rgba(224, 162, 56, 0.16), rgba(194, 203, 212, 0.07));
+  --msg-me-line: rgba(224, 162, 56, 0.34);
+  --canvas-bg: #111315;
+}
+
+:root[data-theme="stealth-mono"] {
+  color-scheme: dark;
+  --bg: #0d0f10;
+  --bg-2: #121517;
+  --surface: rgba(22, 26, 28, 0.92);
+  --surface-solid: #161a1c;
+  --surface-2: rgba(28, 33, 36, 0.95);
+  --line: #2a3034;
+  --line-soft: #202529;
+  --ink: #d4dade;
+  --ink-dim: #909aa1;
+  --ink-faint: #656f76;
+  --accent: #c5ced4;
+  --accent-2: #9ea9b0;
+  --accent-ink: #0c0e0f;
+  --accent-soft: rgba(197, 206, 212, 0.10);
+  --accent-glow: rgba(197, 206, 212, 0.18);
+  --sand: #a6b0b6;
+  --wash-1: rgba(197, 206, 212, 0.04);
+  --wash-2: rgba(158, 169, 176, 0.04);
+  --crimson: #c96b6b;
+  --danger: #d98282;
+  --warn: #c4ad74;
+  --ok: #8fb8a3;
+  --glass: rgba(18, 21, 23, 0.88);
+  --dot-grid: rgba(212, 218, 222, 0.03);
+  --input-bg: rgba(9, 11, 12, 0.72);
+  --tab-well: rgba(9, 11, 12, 0.62);
+  --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --shadow-2: 0 20px 48px rgba(0, 0, 0, 0.44);
+  --topbar-bg: rgba(13, 15, 16, 0.90);
+  --composer-bg: linear-gradient(180deg, transparent, rgba(13, 15, 16, 0.96) 34%);
+  --msg-me-bg: linear-gradient(135deg, rgba(197, 206, 212, 0.12), rgba(158, 169, 176, 0.05));
+  --msg-me-line: rgba(197, 206, 212, 0.24);
+  --canvas-bg: #0d0f10;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+/* Layered atmosphere: ambient wash + live theme canvas + dot-matrix */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background:
+    radial-gradient(960px 560px at 8% -6%, var(--wash-1), transparent 58%),
+    radial-gradient(900px 640px at 96% 106%, var(--wash-2), transparent 56%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+}
+#themeBgCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  pointer-events: none;
+  display: block;
+  opacity: 0.92;
+  transition: opacity 0.28s ease;
+}
+#themeBgCanvas.paused { opacity: 0; }
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+::selection { background: var(--accent-soft); color: var(--ink); }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 22px;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line-soft);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.mark-svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 2px 6px rgba(195, 18, 28, 0.32));
+}
+.brand .wordmark {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: capitalize;
+}
+.brand .tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  border: 1px solid var(--line);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 2px 8px;
+  letter-spacing: 0.06em;
+}
+
+.stage-indicator { display: flex; gap: 8px; margin-left: 6px; }
+.stage-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--line);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.stage-dot.on { background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+.stage-dot.done { background: var(--accent-2); }
+
+.topbar .spacer { flex: 1; }
+.topbar-tools { display: flex; gap: 8px; align-items: center; }
+
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-width: 40px; height: 40px; padding: 0 10px;
+  background: var(--surface);
+  color: var(--ink-dim);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  transition: color 0.16s, border-color 0.16s, background 0.16s, transform 0.1s;
+}
+.icon-btn:hover { color: var(--ink); border-color: var(--accent); }
+.icon-btn:active { transform: scale(0.97); }
+.icon-btn[aria-expanded="true"],
+.icon-btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+.theme-pill-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.theme-pill-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.theme-btn-label {
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+.shield-svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+/* ---------- Theme Studio Popover ---------- */
+.theme-popover {
+  position: fixed;
+  top: 66px;
+  right: 22px;
+  width: min(92vw, 376px);
+  z-index: 45;
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow-2);
+}
+.theme-popover[hidden] { display: none; }
+.theme-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.theme-pop-head h2 {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+}
+.theme-pop-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-dim);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+.theme-pop-close:hover { color: var(--ink); border-color: var(--accent); }
+
+.theme-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 11px;
+  background: var(--tab-well);
+  border: 1px solid var(--line-soft);
+  font-size: 13px;
+}
+.theme-toggle-row .toggle-meta { display: grid; gap: 2px; }
+.theme-toggle-row .toggle-meta strong { font-weight: 600; color: var(--ink); font-size: 13px; }
+.theme-toggle-row .toggle-meta span { font-size: 11px; color: var(--ink-faint); }
+
+.switch-btn {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-solid);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s, border-color 0.18s;
+}
+.switch-btn::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink-dim);
+  transition: transform 0.18s, background 0.18s;
+}
+.switch-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.switch-btn[aria-pressed="true"]::after {
+  transform: translateX(20px);
+  background: var(--accent);
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+.theme-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 11px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 0.16s, background 0.16s, transform 0.08s;
+}
+.theme-card:hover { border-color: var(--accent); }
+.theme-card:active { transform: scale(0.99); }
+.theme-card[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.theme-card-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 5px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  flex-shrink: 0;
+}
+.swatches i {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+.theme-card-info {
+  display: grid;
+  gap: 1px;
+}
+.theme-card-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.theme-card-desc {
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+.theme-card-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-dim);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 7px;
+  flex-shrink: 0;
+}
+.theme-card[aria-pressed="true"] .theme-card-tag {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 16px;
+  min-height: 42px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.08s, border-color 0.16s, background 0.16s, filter 0.16s;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink);
+  border-color: transparent;
+  box-shadow: 0 6px 20px var(--accent-glow);
+}
+.btn.primary:hover { filter: brightness(1.05); }
+.btn.ghost { background: transparent; }
+.btn.danger { color: var(--danger); border-color: rgba(217, 91, 102, 0.45); }
+.btn.danger:hover { background: rgba(217, 91, 102, 0.10); border-color: var(--danger); }
+.btn.small { padding: 6px 12px; min-height: 34px; font-size: 13px; border-radius: 9px; }
+
+/* ---------- layout ---------- */
+main { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 34px 22px 64px; }
+
+.stage { animation: rise 0.32s ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- forge (stage 1) ---------- */
+.forge-grid {
+  display: grid;
+  grid-template-columns: 5fr 8fr;
+  gap: 42px;
+  align-items: start;
+}
+.forge-intro h1 {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 4.4vw, 48px);
+  line-height: 1.08;
+  font-weight: 700;
+  margin: 0 0 18px;
+  letter-spacing: -0.025em;
+}
+.forge-intro .lede {
+  font-size: 16px;
+  color: var(--ink-dim);
+  max-width: 39ch;
+  margin: 0 0 24px;
+}
+.assurances {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.assurances li {
+  position: relative;
+  padding-left: 22px;
+  color: var(--ink-dim);
+  font-size: 14px;
+}
+.assurances li::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 7px;
+  width: 8px; height: 8px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, var(--accent), var(--sand));
+}
+
+.ram-card {
+  background: var(--surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow-1);
+}
+.ram-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ram-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+}
+.ram-pulse {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+.ram-stat { color: var(--sand); }
+#appKeyCanvas {
+  display: block;
+  width: 100%;
+  height: 72px;
+  border-radius: 8px;
+  background: var(--canvas-bg);
+  border: 1px solid var(--line-soft);
+}
+
+.forge-panel {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--surface), var(--surface-2));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow-2);
+}
+.forge-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(460px circle at var(--mx) var(--my), var(--accent-soft), transparent 55%);
+  z-index: 0;
+}
+.forge-panel > *:not(.pixel-wipe) {
+  position: relative;
+  z-index: 1;
+}
+
+/* 16x8 kinetic pixel curtain */
+.pixel-wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  pointer-events: none;
+  opacity: 0;
+}
+.pixel-wipe.active { opacity: 1; }
+.pixel-wipe .px-cell {
+  background: var(--surface-solid);
+  opacity: 0;
+}
+.pixel-wipe.active .px-cell {
+  animation: pxSweep 380ms steps(2, end) forwards;
+}
+.pixel-wipe.active .px-cell.accent {
+  background: var(--accent);
+}
+.pixel-wipe.active .px-cell.crimson {
+  background: var(--sand);
+}
+@keyframes pxSweep {
+  0% { opacity: 0; }
+  38% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+.mode-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  background: var(--tab-well);
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+.mode-tab {
+  flex: 1;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 40px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-dim);
+  cursor: pointer;
+  transition: background 0.16s, color 0.16s, box-shadow 0.16s;
+}
+.mode-tab[aria-selected="true"] {
+  background: var(--surface-solid);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+.mode-pane { display: none; }
+.mode-pane[data-active="true"] { display: block; }
+
+.role-row { display: flex; gap: 8px; margin-bottom: 16px; }
+.role-btn {
+  flex: 1;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 40px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-dim);
+  cursor: pointer;
+  transition: border-color 0.16s, color 0.16s, background 0.16s;
+}
+.role-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.field { margin-bottom: 16px; }
+.field > label,
+.field-head {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 7px;
+}
+.field-head { display: flex; justify-content: space-between; align-items: baseline; }
+.field-tools { display: flex; gap: 6px; }
+
+textarea, input[type="text"], input[type="url"] {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--input-bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 11px 12px;
+  resize: vertical;
+  transition: border-color 0.16s, background 0.16s;
+}
+textarea { min-height: 84px; line-height: 1.45; }
+textarea:focus, input:focus { border-color: var(--accent); outline: none; }
+textarea[readonly] { color: var(--ink-dim); }
+
+.hint { font-size: 13px; color: var(--ink-faint); margin: 8px 0 0; }
+.state-line { font-size: 13px; color: var(--ink-dim); margin: 10px 0 0; min-height: 18px; }
+.state-line.err { color: var(--danger); }
+.state-line.ok { color: var(--ok); }
+
+.room-code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 30px;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  text-align: center;
+  padding: 14px;
+  border: 1px dashed var(--line);
+  border-radius: 11px;
+  margin: 6px 0 12px;
+}
+
+.link-row { display: flex; gap: 8px; align-items: center; }
+.link-row input { flex: 1; }
+
+/* ---------- verify (stage 2) ---------- */
+.verify-wrap {
+  max-width: 660px;
+  margin: 20px auto 0;
+  text-align: center;
+  background: var(--surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  box-shadow: var(--shadow-2);
+}
+.verify-wrap h2 {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+}
+.verify-wrap .sub { color: var(--ink-dim); margin: 0 0 24px; }
+.sas-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 0 0 26px;
+}
+.sas-cell {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  padding: 12px 0;
+  background: var(--surface-solid);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+.verify-actions { display: flex; gap: 10px; justify-content: center; }
+.verify-state { margin-top: 16px; font-size: 14px; color: var(--ink-dim); min-height: 20px; }
+
+/* ---------- live (stage 3) ---------- */
+.live-wrap {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  height: calc(100vh - 140px);
+  min-height: 420px;
+  gap: 14px;
+}
+.chat-log {
+  overflow-y: auto;
+  padding: 10px 6px 10px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.msg {
+  max-width: 72%;
+  padding: 11px 15px;
+  border-radius: 14px;
+  background: var(--surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 15px;
+  box-shadow: var(--shadow-1);
+}
+.msg.me {
+  align-self: flex-end;
+  background: var(--msg-me-bg);
+  border-color: var(--msg-me-line);
+}
+.msg.sys {
+  align-self: center;
+  max-width: 90%;
+  background: var(--surface);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  padding: 5px 14px;
+  box-shadow: none;
+  color: var(--ink-dim);
+  font-size: 12px;
+  font-family: var(--font-mono);
+}
+.msg .who { display: block; font-size: 11px; color: var(--ink-faint); margin-bottom: 3px; font-family: var(--font-mono); }
+
+.composer {
+  position: sticky;
+  bottom: 0;
+  padding: 10px;
+  background: var(--composer-bg);
+}
+.composer-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  background: var(--surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow: var(--shadow-1);
+}
+.composer textarea {
+  flex: 1;
+  min-height: 44px;
+  max-height: 140px;
+  border: 0;
+  background: transparent;
+  resize: none;
+  padding: 10px 8px;
+}
+.composer textarea:focus { outline: none; }
+.composer .btn { align-self: flex-end; }
+
+/* ---------- drawer ---------- */
+.drawer {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: min(90vw, 390px);
+  z-index: 40;
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-left: 1px solid var(--line);
+  transform: translateX(100%);
+  transition: transform 0.25s ease;
+  padding: 24px;
+  overflow-y: auto;
+}
+.drawer.open { transform: translateX(0); }
+.drawer h3 { font-family: var(--font-display); font-weight: 700; margin: 0 0 10px; font-size: 17px; }
+.drawer .drawer-sec {
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.drawer .drawer-sec:last-child { border-bottom: 0; padding-bottom: 0; }
+.drawer .drawer-sec p { color: var(--ink-dim); font-size: 13.5px; margin: 0 0 12px; }
+.drawer .stack { display: grid; gap: 9px; }
+.drawer .btn-row { display: flex; gap: 8px; }
+.drawer .btn-row .btn { flex: 1; }
+
+.drawer-swatches {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.drawer-swatch-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.16s, background 0.16s;
+}
+.drawer-swatch-btn:hover { border-color: var(--accent); }
+.drawer-swatch-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.drawer-swatch-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.build-stamp {
+  margin-top: 12px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  background: var(--tab-well);
+  border: 1px solid var(--line-soft);
+}
+.build-stamp-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-dim);
+  margin-bottom: 6px;
+}
+.build-stamp-row strong { color: var(--ink); }
+.build-stamp-hash {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.build-stamp-hash code {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  word-break: break-all;
+  line-height: 1.35;
+}
+
+.scrim {
+  position: fixed; inset: 0; z-index: 35;
+  background: rgba(0, 0, 0, 0.48);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+}
+.scrim.show { opacity: 1; pointer-events: auto; }
+
+/* ---------- Panic Camouflage Decoy Overlay ---------- */
+.camo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: #f5f6f7;
+  color: #1f2933;
+  overflow-y: auto;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.camo-overlay[hidden] { display: none; }
+.camo-bar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 24px;
+  background: #ffffff;
+  border-bottom: 1px solid #d8dee4;
+  font-size: 13px;
+}
+.camo-title {
+  font-weight: 700;
+  color: #1f2933;
+  letter-spacing: -0.01em;
+}
+.camo-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #52606d;
+}
+.camo-body {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+}
+.camo-body h1 {
+  font-size: 24px;
+  margin: 0 0 8px;
+  color: #102a43;
+}
+.camo-lead {
+  margin: 0 0 22px;
+  color: #486581;
+  font-size: 14px;
+}
+.camo-section {
+  background: #ffffff;
+  border: 1px solid #d9e2ec;
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.camo-section h2 {
+  font-size: 15px;
+  margin: 0 0 10px;
+  color: #243b53;
+}
+.camo-list {
+  margin: 0;
+  padding-left: 18px;
+  color: #334e68;
+  font-size: 14px;
+  display: grid;
+  gap: 6px;
+}
+.camo-code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: #f0f4f8;
+  border: 1px solid #d9e2ec;
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: #243b53;
+  overflow-x: auto;
+  margin: 10px 0 0;
+}
+.camo-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #d9e2ec;
+  font-size: 12px;
+  color: #627d98;
+}
+.camo-actions { display: flex; gap: 8px; }
+.camo-btn {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid #bcccdc;
+  background: #ffffff;
+  color: #334e68;
+  cursor: pointer;
+}
+.camo-btn:hover { border-color: #486581; color: #102a43; }
+
+/* ---------- toast ---------- */
+.toast {
+  position: fixed;
+  left: 50%; bottom: 26px;
+  transform: translateX(-50%) translateY(20px);
+  z-index: 60;
+  background: var(--surface-solid);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 18px;
+  font-size: 14px;
+  box-shadow: var(--shadow-2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  max-width: 90vw;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 860px) {
+  .topbar { padding: 10px 14px; gap: 10px; }
+  .theme-btn-label { display: none; }
+  .theme-popover { right: 12px; left: 12px; width: auto; top: 62px; }
+  .forge-grid { grid-template-columns: 1fr; gap: 24px; }
+  .forge-intro .lede { max-width: none; }
+  .forge-panel { padding: 16px; }
+  main { padding: 18px 14px 36px; }
+  .sas-grid { grid-template-columns: repeat(3, 1fr); }
+  .msg { max-width: 88%; }
+  .live-wrap { height: calc(100vh - 120px); }
+  .composer { padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
+  .composer textarea { min-height: 48px; }
+  .btn, .mode-tab, .role-btn { min-height: 44px; }
+  .icon-btn { min-width: 44px; height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+  .pixel-wipe { display: none !important; }
+}
+
+</style>
+</head>
+<body>
+  <canvas id="themeBgCanvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="mark-svg" width="24" height="24" viewBox="140 130 744 764" fill="none" aria-hidden="true"><defs><linearGradient id="appBrandKnot" x1="210" y1="180" x2="820" y2="830" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff5e57"/><stop offset="55%" stop-color="#d91e27"/><stop offset="100%" stop-color="#8b0a12"/></linearGradient></defs><g transform="translate(190.97 182.00) scale(0.74687)" fill="url(#appBrandKnot)"><path d="M412.62,691.4c-2.19,1.68-4.42,3.35-6.67,4.99-40.74,29.92-86.18,52.36-135.05,66.7-29.6,8.69-59.7,14.18-90.05,16.47-1.65.13-3.31.24-4.96.34-1.66.11-3.32.21-4.98.3-4.28.22-8.55.38-12.84.47-1.67.04-3.34.07-5.01.08-1.67.03-3.35.03-5.03.03-14.35-.01-28.72-.73-43.11-2.18-11.6-1.16-23.31-2.82-34.8-4.92-3.54-.64-7.03-1.32-10.38-2.02l-.24-.06c-.28-.06-.56-.11-.84-.17l-.78-.17c-4.21-.89-8.31-1.83-12.22-2.79-.64-.15-1.28-.3-1.97-.48-.71-.17-1.42-.34-2.18-.55-.64-.16-1.29-.32-1.95-.49-2.02-.52-4.06-1.06-6.09-1.63l-.19-.05c-.95-.26-1.9-.52-2.85-.79-1.01-.29-2.01-.57-3.04-.88-2.08-.6-4.16-1.22-6.2-1.85l-.98-.3c-.62-.19-1.24-.38-1.92-.6-.78-.24-1.56-.49-2.34-.74l-.4-.13c-.28-.09-.55-.18-.76-.25l-3.43-1.12c-.67-.23-1.35-.45-2.08-.71-.76-.25-1.53-.51-2.29-.77-2.29-.79-4.63-1.62-6.99-2.48.4-3.19.86-6.46,1.36-9.77.36-2.45.77-4.98,1.19-7.49.23-1.33.46-2.66.69-3.99.73-4.03,1.5-8.04,2.31-11.91.96-4.64,2.01-9.27,3.11-13.8.95-3.93,2-8.01,3.11-12.08l.44-1.6c.94-3.42,1.96-6.92,3.02-10.41,3.36-11.06,7.26-22.23,11.59-33.19,5.26-13.29,11.2-26.39,17.75-39.11,4.04,13.49,8.83,26.79,14.36,39.87,2.32,5.48,4.75,10.89,7.31,16.24-3.83,9.8-7.27,19.74-10.28,29.81-1.13,3.76-2.25,7.74-3.36,11.91-.03.09-.06.19-.08.28-1.08,4.1-2.09,8.21-3.01,12.21l-.76,3.32,3.3.85c3.93,1.01,7.95,1.97,12.34,2.94l.25.06c3.86.85,7.91,1.68,12.05,2.46,10.34,1.93,20.78,3.43,31.26,4.51,1.59.16,3.17.31,4.76.45,1.58.15,3.17.28,4.75.39,4.04.33,8.09.58,12.15.76,1.57.08,3.14.14,4.71.19,1.57.06,3.13.1,4.7.13,40.29.89,80.86-4.43,119.77-15.85,40.45-11.87,78.28-29.84,112.44-53.41,2.6-1.77,5.25-3.65,8.07-5.7,10.53,10,21.71,19.63,33.32,28.68Z"/><path d="M859.67,734.34c-.67.28-1.34.56-2.04.84-.66.28-1.33.56-2.08.85-1.51.63-3.04,1.24-4.48,1.81l-.55.21c-1.48.59-2.97,1.16-4.46,1.73l-.22.08c-.68.26-1.36.52-2.09.78-2.13.8-4.21,1.56-6.21,2.26-1.2.44-2.4.86-3.62,1.27-1.98.69-3.97,1.37-5.99,2.03-.73.25-1.46.49-2.22.73-1.52.49-3.05.97-4.59,1.45-2.04.65-4.2,1.3-6.43,1.95-3.74,1.1-7.69,2.2-12.06,3.35l-1.57.41c-3.4.89-6.94,1.76-10.54,2.59-11.33,2.63-22.95,4.84-34.52,6.56-16.75,2.48-33.66,3.98-50.56,4.49,13.69-14.46,26.17-29.83,37.4-46.03,13.17-1.7,26.23-4.07,39.12-7.11,3.89-.91,7.9-1.92,11.92-3.01l.32-.09c3.89-1.05,7.85-2.19,12.11-3.49l3.27-1-.92-3.29c-1.13-4.03-2.34-8.08-3.59-12.05-.04-.14-.08-.27-.12-.4-1.18-3.72-2.45-7.53-3.89-11.62-4.53-12.84-9.76-25.46-15.64-37.77-.69-1.44-1.38-2.87-2.08-4.29-.7-1.43-1.42-2.85-2.14-4.26-1.83-3.61-3.72-7.19-5.67-10.74-.75-1.38-1.51-2.75-2.28-4.12-.77-1.36-1.54-2.71-2.32-4.06-18.66-32.23-41.96-61.91-69.07-87.77-30.5-29.08-64.98-52.86-102.47-70.67-2.95-1.41-5.96-2.79-8.97-4.13,3.41-14.19,6.15-28.69,8.16-43.2,2.47,1.03,5,2.12,7.66,3.28,46.31,20.34,88.47,48.47,125.3,83.61,19.8,18.9,37.63,39.38,53.36,61.31.99,1.34,1.95,2.7,2.89,4.06.97,1.36,1.91,2.73,2.84,4.11,2.43,3.54,4.8,7.11,7.1,10.72.92,1.41,1.82,2.83,2.7,4.26.89,1.42,1.77,2.85,2.64,4.28,9.23,15.16,17.53,30.92,24.89,47.24,4.84,10.75,9.26,21.72,13.14,32.63,1.15,3.18,2.3,6.54,3.53,10.27.17.5.33,1,.49,1.53,1.34,4.06,2.58,8.08,3.7,11.95.56,1.88,1.09,3.77,1.63,5.67l.09.36c.05.19.11.38.16.57.41,1.47.8,2.95,1.19,4.39.16.64.33,1.28.51,1.96.39,1.5.78,3.03,1.15,4.56l.07.3c.3,1.21.59,2.42.88,3.66.32,1.3.62,2.6.93,3.99.05.19.09.38.13.58l.03.14c.33,1.39.63,2.76.93,4.18.34,1.53.65,3.05.97,4.62.1.48.2.97.29,1.46l.16.79c.01.07.03.15.05.23.33,1.7.66,3.4.96,5.1l.03.12c.04.21.08.42.12.63l.57,3.15Z"/><path d="M519.05,384.13c-1.46,14.22-3.78,28.47-6.92,42.46-3.14-.65-6.1-1.23-8.99-1.76-26.52-4.89-53.78-7.05-81-6.4-27.21.64-54.33,4.08-80.61,10.22-3.94.91-7.93,1.91-11.89,2.96l-.36.1c-4.1,1.1-8.19,2.26-12.12,3.46-16.11,4.88-32.04,10.87-47.35,17.8-4.24,1.91-8.01,3.7-11.48,5.43-.64.3-1.28.61-1.89.92-3.46,1.73-6.6,3.36-9.58,4.96-36.64,19.58-69.95,44.96-99.02,75.43-22.57,23.65-42.09,49.92-58.02,78.08-3.91,6.93-7.62,13.98-11.09,21.14-7.56-18.34-13.57-37.12-18.03-56.28,15.98-25.98,34.77-50.35,56.02-72.62,35.14-36.84,75.92-66.92,121.22-89.42,3.65-1.82,7.55-3.69,11.61-5.56.89-.42,1.78-.83,2.69-1.23.2-.09.39-.17.54-.23,3.03-1.37,5.79-2.58,8.43-3.71,15.39-6.54,31.35-12.27,47.42-17,4.07-1.19,8.12-2.31,12.13-3.36.48-.14.96-.27,1.48-.4,3.48-.9,7.02-1.76,10.55-2.58,28.66-6.65,58.38-10.39,88.34-11.1,29.91-.71,59.76,1.62,88.75,6.92,3.26.6,6.28,1.18,9.17,1.77Z"/><path d="M712.34,724.42c-9.53,12.29-19.87,24.02-31,35.15-2.7,2.7-5.43,5.35-8.2,7.95-.22-.01-.45-.02-.67-.03-13.87-.63-27.78-1.95-41.65-3.95-13.86-1.99-27.67-4.65-41.34-7.97-49.5-12.01-95.95-32.28-138.07-60.25-3.34-2.22-6.81-4.59-10.6-7.26l-.22-.16c-.72-.51-1.45-1.02-2.12-1.51l-.49-.37c-2.5-1.79-5.02-3.64-7.49-5.5-13.46-10.13-26.39-21.09-38.43-32.58-3.04-2.9-6.03-5.85-8.95-8.81-.38-.36-.74-.73-1.1-1.1-2.57-2.61-5.1-5.25-7.51-7.84-20.13-21.53-38.23-45.4-53.79-70.94-15.57-25.55-28.48-52.57-38.38-80.34-1.02-2.84-2.05-5.79-3.05-8.82,13.09-5.86,26.6-10.98,40.23-15.23.98,2.98,1.98,5.89,2.97,8.67,9.03,25.41,20.79,50.09,34.96,73.35,14.17,23.26,30.71,45.03,49.14,64.71,2.89,3.08,5.74,6.02,8.46,8.75.07.07.15.15.22.22l.11.1c3.1,3.1,6.06,5.97,9.04,8.76,12.28,11.5,25.43,22.31,39.11,32.13,3.4,2.43,6.93,4.88,10.45,7.23.4.27.79.53,1.19.79l.54.36c2.99,1.98,6.05,3.94,9.08,5.83,35.29,21.94,73.92,38.1,114.84,48.03,36.91,8.96,75.02,12.5,112.72,10.63Z"/><path d="M582.58,373.07c-.28,4.53-.61,8.72-1.01,12.84-.09,1.1-.19,2.19-.3,3.3l-.09.86c-.26,2.63-.57,5.42-.95,8.52-2.03,16.72-5.06,33.4-8.99,49.59-.94,3.9-1.96,7.86-3.15,12.15-.13.51-.26,1-.4,1.49-1,3.61-2.02,7.12-3.04,10.43-8.58,28.19-20.21,55.8-34.56,82.06-14.3,26.2-31.25,50.9-50.36,73.42-2,2.36-4.05,4.72-6.11,7.05-11.61-8.39-22.79-17.53-33.33-27.23,2.07-2.32,4.08-4.63,6.01-6.9,17.49-20.5,32.99-43.03,46.06-66.95,13.06-23.91,23.65-49.12,31.46-74.94,1.14-3.73,2.24-7.57,3.34-11.64.03-.11.06-.22.09-.34l.04-.14c1.09-4.07,2.12-8.19,3.06-12.24,3.83-16.37,6.61-33.16,8.27-49.91.45-4.58.79-8.75,1.03-12.65.04-.51.07-1.01.1-1.51l.04-.57c.22-3.55.39-7.18.5-10.8,1.37-41.47-3.94-83.01-15.81-123.46-10.56-35.98-26.26-70.32-46.35-101.68,19.54,3.06,38.75,7.7,57.54,13.89,12.3,24.08,22.35,49.36,30.07,75.68,14.34,48.88,20.01,99.24,16.84,149.68Z"/><path d="M519.62,119.02c-19.41-5.08-39.19-8.64-59.26-10.67-8.24-10.86-17.04-21.27-26.36-31.16-2.6-2.77-5.4-5.65-8.52-8.76-.11-.11-.22-.23-.34-.34-2.99-2.98-6.03-5.91-9.04-8.69l-2.5-2.32-2.38,2.44c-2.88,2.94-5.8,6.02-8.67,9.16l-.09.09c-.05.06-.1.12-.15.17-2.94,3.21-5.6,6.22-8.12,9.19-8.59,10.02-16.66,20.51-24.18,31.39-.89,1.28-1.77,2.57-2.64,3.87-.87,1.29-1.74,2.59-2.59,3.9-2.19,3.33-4.32,6.69-6.39,10.08-.82,1.32-1.62,2.64-2.39,3.96-.81,1.32-1.59,2.65-2.35,3.98-19.03,32.7-33.39,68.25-42.37,105.22-9.94,40.93-13.29,82.68-9.97,124.08.28,3.43.58,6.66.92,9.84-13.97,4.12-27.9,8.99-41.5,14.51-.36-2.72-.69-5.48-.99-8.27-5.54-50.25-2.25-100.82,9.76-150.3,6.71-27.68,16.06-54.51,27.89-80.12.68-1.48,1.37-2.95,2.07-4.42.7-1.48,1.41-2.95,2.13-4.42,1.86-3.79,3.76-7.55,5.73-11.28.76-1.45,1.53-2.9,2.31-4.34.79-1.45,1.59-2.91,2.39-4.35.49-.88.98-1.76,1.48-2.64,7.73-13.67,16.33-27.1,25.55-39.93,6.88-9.56,14.17-18.88,21.66-27.69,2.39-2.82,4.79-5.57,7.11-8.16l.38-.41c.22-.25.45-.5.73-.81,2.75-3.07,5.61-6.15,8.5-9.16,1.37-1.43,2.74-2.86,4.13-4.28l.07-.07.19-.19c.86-.89,1.73-1.76,2.62-2.65.5-.5,1.01-.99,1.51-1.49l.33-.32c.72-.72,1.45-1.44,2.18-2.15,2.57-2.5,5.19-4.98,7.78-7.37.94-.88,1.9-1.76,2.88-2.65.99-.91,1.99-1.81,3-2.7,1.01-.91,2.02-1.8,3.03-2.69.92-.8,1.85-1.61,2.78-2.41l.28-.24c1.03-.88,2.06-1.76,3.09-2.63.32-.27.65-.55.97-.82.18.14.35.27.53.41l.09.07c.6.46,1.21.92,1.81,1.39l1.81,1.4c1.04.8,2.06,1.62,3.11,2.46l.45.35c.85.67,1.69,1.35,2.53,2.04l.23.18c1.51,1.22,3,2.45,4.5,3.7l.45.37c.65.55,1.31,1.1,2,1.69l.23.2c.74.62,1.48,1.25,2.23,1.89.79.68,1.57,1.36,2.38,2.07l.17.15c.57.49,1.15.99,1.78,1.56.59.52,1.19,1.04,1.81,1.6.81.72,1.62,1.44,2.47,2.23.27.24.54.49.83.75,1.56,1.42,3.1,2.85,4.67,4.32.25.23.5.46.74.7l.14.13c.2.17.39.35.57.53l.81.78c2.93,2.78,5.93,5.73,8.96,8.8.37.36.73.73,1.1,1.11,2.48,2.51,5,5.15,7.51,7.83,8.01,8.57,15.73,17.53,22.94,26.63,11.1,13.99,21.28,28.57,30.5,43.68Z"/><path d="M777.78,642.14c-.85,2.11-1.71,4.21-2.6,6.3-9.94,23.51-22.08,45.8-36.33,66.69-.88,1.29-1.76,2.58-2.67,3.86-.88,1.27-1.78,2.54-2.69,3.8-11.41,15.91-24.07,30.97-37.94,45.13-.96.99-1.93,1.97-2.91,2.95-.2.2-.39.39-.59.58-1.17,1.17-2.35,2.33-3.53,3.47-34.43,33.46-74.21,59.85-118.31,78.5-47.49,20.09-97.93,30.27-149.93,30.27s-102.44-10.18-149.93-30.27c-38.44-16.26-73.6-38.39-104.79-65.97,4.32-.16,8.64-.4,12.95-.7,28.7,24.14,60.65,43.71,95.34,58.39,46.38,19.62,95.64,29.56,146.43,29.56s100.05-9.94,146.43-29.56c40.32-17.06,76.95-40.74,109.06-70.51,1.21-1.11,2.41-2.23,3.61-3.38,1.19-1.12,2.38-2.27,3.55-3.41,1.13-1.1,2.25-2.21,3.36-3.32,12.79-12.8,24.57-26.38,35.29-40.68.93-1.22,1.84-2.46,2.74-3.7.92-1.25,1.82-2.5,2.72-3.77,15.81-22.21,29.15-46.09,39.87-71.43,1.9-4.48,3.7-9,5.42-13.54,1.88,3.55,3.69,7.13,5.45,10.74Z"/><path d="M805.46,498.51c0,22.77-1.96,45.24-5.84,67.3-2.39-3.61-4.84-7.19-7.35-10.73,2.79-18.59,4.2-37.48,4.2-56.57,0-50.78-9.95-100.05-29.56-146.42-18.95-44.8-46.08-85.03-80.62-119.58-34.55-34.55-74.79-61.68-119.58-80.62-8.61-3.64-17.32-6.95-26.11-9.92-1.59-.54-3.19-1.07-4.79-1.58-1.59-.52-3.18-1.02-4.78-1.52-18.98-5.84-38.36-10.15-58.06-12.9-1.54-.21-3.08-.42-4.62-.61-1.56-.2-3.11-.39-4.67-.57-14.32-1.64-28.8-2.46-43.4-2.46-17.8,0-35.41,1.22-52.78,3.65,2.11-3.34,4.28-6.64,6.51-9.9,15.26-1.83,30.69-2.74,46.27-2.74,12.2,0,24.32.56,36.34,1.68,1.57.14,3.15.3,4.72.47,1.56.16,3.13.33,4.68.53,19.91,2.34,39.52,6.22,58.75,11.64,1.61.45,3.22.92,4.83,1.4,1.62.47,3.23.96,4.83,1.46,12.1,3.75,24.03,8.12,35.78,13.09,45.87,19.4,87.06,47.17,122.43,82.54,35.37,35.38,63.14,76.57,82.54,122.44,20.09,47.48,30.28,97.93,30.28,149.92Z"/><path d="M297.88,133.18c-1.93,3.8-3.8,7.63-5.6,11.49-6.19,2.23-12.33,4.64-18.43,7.22-44.79,18.94-85.02,46.07-119.57,80.62-34.55,34.55-61.68,74.78-80.63,119.58-19.61,46.37-29.56,95.64-29.56,146.42,0,28.19,3.07,55.91,9.15,82.93.37,1.64.75,3.28,1.14,4.92.39,1.62.78,3.23,1.2,4.84,4.63,18.28,10.66,36.22,18.07,53.74.35.83.7,1.66,1.07,2.48.61,1.45,1.25,2.88,1.89,4.32.63,1.43,1.28,2.85,1.94,4.27,12.18,26.43,27.29,51.18,45.17,74.01-4.02-.24-8.03-.56-12.04-.94-14.53-19.39-27.16-40.08-37.79-61.94-.71-1.42-1.39-2.85-2.06-4.29-.68-1.42-1.34-2.85-1.99-4.29-1.54-3.35-3.02-6.72-4.46-10.12-6.38-15.06-11.75-30.42-16.11-46.03-.46-1.62-.9-3.24-1.32-4.86-.44-1.63-.87-3.26-1.28-4.9-7.68-30.57-11.56-62.06-11.56-94.14,0-51.99,10.18-102.44,30.27-149.92,19.4-45.87,47.17-87.06,82.54-122.44,35.37-35.37,76.57-63.14,122.43-82.54,9.07-3.84,18.25-7.32,27.53-10.43Z"/></g></svg>
+      <span class="wordmark">ephemeral</span>
+      <span class="tag">v3.2.0</span>
+    </div>
+    <div class="stage-indicator" id="stageIndicator" role="status" aria-label="Progress">
+      <span class="stage-dot" data-stage="forge" title="Forge room"></span>
+      <span class="stage-dot" data-stage="verify" title="Verify safety number"></span>
+      <span class="stage-dot" data-stage="live" title="Live room"></span>
+    </div>
+    <div class="spacer"></div>
+    <div class="topbar-tools">
+      <button class="icon-btn" id="btnCamo" type="button" aria-label="Panic camouflage (press Esc twice)" aria-pressed="false" title="Panic camouflage (Esc twice)">
+        <svg class="shield-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/>
+          <path d="M9.5 12.5l1.8 1.8 3.6-4.2"/>
+        </svg>
+      </button>
+      <button class="icon-btn theme-btn" id="btnTheme" type="button" aria-label="Open Theme Studio" aria-expanded="false" aria-controls="themePopover" title="Theme Studio">
+        <span class="theme-pill-dots" id="activeThemeDots" aria-hidden="true">
+          <span style="background:#0c1219"></span>
+          <span style="background:#6ad8b4"></span>
+        </span>
+        <span class="theme-btn-label" id="activeThemeName">Mineral Dusk</span>
+      </button>
+      <button class="icon-btn" id="btnDrawer" type="button" aria-label="Session controls" aria-expanded="false" aria-controls="drawer">&#9776;</button>
+    </div>
+  </header>
+
+  <section class="theme-popover" id="themePopover" aria-label="Theme Studio" hidden>
+    <div class="theme-pop-head">
+      <h2>Theme Studio</h2>
+      <button class="theme-pop-close" id="btnCloseTheme" type="button" aria-label="Close Theme Studio">&times;</button>
+    </div>
+    <div class="theme-toggle-row">
+      <div class="toggle-meta">
+        <strong>Animated canvas</strong>
+        <span>Self-contained RAM backdrop, zero disk writes</span>
+      </div>
+      <button class="switch-btn" id="btnBgCanvas" type="button" aria-label="Toggle animated canvas" aria-pressed="true"></button>
+    </div>
+    <div class="theme-grid" role="group" aria-label="Color themes">
+      <button class="theme-card" type="button" data-theme-pick="mineral-dusk" aria-pressed="true">
+        <span class="theme-card-left">
+          <span class="swatches" aria-hidden="true"><i style="background:#0c1219"></i><i style="background:#6ad8b4"></i><i style="background:#d8c8b0"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Mineral Dusk</span><span class="theme-card-desc">Soft deep slate, sage-mint, warm sand</span></span>
+        </span>
+        <span class="theme-card-tag">Default</span>
+      </button>
+      <button class="theme-card" type="button" data-theme-pick="limestone-paper" aria-pressed="false">
+        <span class="theme-card-left">
+          <span class="swatches" aria-hidden="true"><i style="background:#f4f6f3"></i><i style="background:#17684f"></i><i style="background:#8a7962"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Limestone Paper</span><span class="theme-card-desc">Daylight mineral paper, pine-emerald</span></span>
+        </span>
+        <span class="theme-card-tag">Daylight</span>
+      </button>
+      <button class="theme-card" type="button" data-theme-pick="matrix-rain" aria-pressed="false">
+        <span class="theme-card-left">
+          <span class="swatches" aria-hidden="true"><i style="background:#060d09"></i><i style="background:#3ee885"></i><i style="background:#1d442d"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Matrix Rain</span><span class="theme-card-desc">Falling katakana and hex behind frosted glass</span></span>
+        </span>
+        <span class="theme-card-tag">Canvas</span>
+      </button>
+      <button class="theme-card" type="button" data-theme-pick="kyoto-ember" aria-pressed="false">
+        <span class="theme-card-left">
+          <span class="swatches" aria-hidden="true"><i style="background:#120e0d"></i><i style="background:#e25a3c"></i><i style="background:#e3b15b"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Kyoto Ember</span><span class="theme-card-desc">Volcanic charcoal with drifting ember sparks</span></span>
+        </span>
+        <span class="theme-card-tag">Embers</span>
+      </button>
+      <button class="theme-card" type="button" data-theme-pick="arctic-glass" aria-pressed="false">
+        <span class="theme-card-left">
+          <span class="swatches" aria-hidden="true"><i style="background:#0a141c"></i><i style="background:#52d3e0"></i><i style="background:#9ae8f0"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Arctic Glass</span><span class="theme-card-desc">Nordic fjord slate with teal ice aurora</span></span>
+        </span>
+        <span class="theme-card-tag">Aurora</span>
+      </button>
+      <button class="theme-card" type="button" data-theme-pick="tactical-carbon" aria-pressed="false">
+        <span class="theme-card-left">
+          <span class="swatches" aria-hidden="true"><i style="background:#111315"></i><i style="background:#e0a238"></i><i style="background:#c2cbd4"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Tactical Carbon</span><span class="theme-card-desc">Brushed gunmetal, amber and titanium HUD</span></span>
+        </span>
+        <span class="theme-card-tag">Ops HUD</span>
+      </button>
+      <button class="theme-card" type="button" data-theme-pick="stealth-mono" aria-pressed="false">
+        <span class="theme-card-left">
+          <span class="swatches" aria-hidden="true"><i style="background:#0d0f10"></i><i style="background:#c5ced4"></i><i style="background:#656f76"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Stealth Mono</span><span class="theme-card-desc">Ultra-calm low-glare monochrome terminal</span></span>
+        </span>
+        <span class="theme-card-tag">Calm</span>
+      </button>
+    </div>
+  </section>
+
+  <main>
+    <!-- Stage 1: Forge Room -->
+    <section class="stage" id="stageForge" data-stage="forge">
+      <div class="forge-grid">
+        <div class="forge-intro">
+          <h1>A room that exists only while you are both here.</h1>
+          <p class="lede">Keys are born in this tab and erased with it. No account, no cookies, no disk. Compare the safety number, then talk.</p>
+          <ul class="assurances">
+            <li>WebCrypto X25519, HKDF, and AES-256-GCM</li>
+            <li>60-digit safety number, verified out of band</li>
+            <li>Panic camouflage (Esc twice), lock, and burn one tap away</li>
+          </ul>
+          <div class="ram-card" aria-hidden="true">
+            <div class="ram-card-head">
+              <span class="ram-chip"><span class="ram-pulse"></span>Volatile RAM Key State</span>
+              <span class="ram-stat">0 B on disk</span>
+            </div>
+            <canvas id="appKeyCanvas" width="380" height="72"></canvas>
+          </div>
+        </div>
+
+        <div class="forge-panel" id="forgePanel">
+          <div class="pixel-wipe" id="forgeWipe" aria-hidden="true"></div>
+          <div class="mode-tabs" role="tablist" aria-label="Connection mode">
+            <button class="mode-tab" type="button" role="tab" data-mode="direct" aria-selected="true">Direct code</button>
+            <button class="mode-tab" type="button" role="tab" data-mode="relay" aria-selected="false">Relay room</button>
+          </div>
+
+          <div class="mode-pane" data-pane="direct" data-active="true" role="tabpanel">
+            <div class="role-row" role="group" aria-label="Role">
+              <button class="role-btn" type="button" data-role="host" aria-pressed="true">Create invite</button>
+              <button class="role-btn" type="button" data-role="join" aria-pressed="false">Join session</button>
+            </div>
+
+            <div id="hostPane">
+              <button class="btn primary" id="createInviteBtn" type="button" style="margin-bottom:16px">Create invite</button>
+              <div class="field">
+                <div class="field-head"><span>1. Your invite</span><span class="field-tools"><button class="btn ghost small" id="copyOffer" type="button">Copy</button></span></div>
+                <textarea id="offerOut" readonly placeholder="Press Create invite to generate" spellcheck="false" aria-label="Invite code"></textarea>
+                <p class="hint" id="offerState">Send this over any channel, then paste their reply below.</p>
+                <div class="link-row" id="directLinkRow" hidden>
+                  <input id="directLink" type="text" readonly aria-label="One click invite link">
+                  <button class="btn small" id="copyDirectLink" type="button">Copy link</button>
+                </div>
+              </div>
+              <div class="field">
+                <div class="field-head"><span>2. Their reply</span></div>
+                <textarea id="answerIn" placeholder="Paste the reply they sent back" spellcheck="false" aria-label="Reply code"></textarea>
+                <p class="state-line" id="hostState" aria-live="polite"></p>
+                <button class="btn primary" id="connectBtn" type="button" disabled>Connect</button>
+              </div>
+            </div>
+
+            <div id="joinPane" hidden>
+              <div class="field">
+                <div class="field-head"><span>1. Their invite</span></div>
+                <textarea id="offerIn" placeholder="Paste the invite code" spellcheck="false" aria-label="Invite code"></textarea>
+                <p class="state-line" id="joinState" aria-live="polite"></p>
+                <button class="btn primary" id="replyBtn" type="button">Create reply</button>
+              </div>
+              <div class="field">
+                <div class="field-head"><span>2. Your reply</span><span class="field-tools"><button class="btn ghost small" id="copyReply" type="button">Copy</button></span></div>
+                <textarea id="answerOut" readonly placeholder="Your reply appears here" spellcheck="false" aria-label="Reply code"></textarea>
+                <p class="hint">Send this back. It carries your keys and the answer.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-pane" data-pane="relay" role="tabpanel">
+            <div class="field">
+              <div class="field-head"><span>Signal server</span></div>
+              <input id="relayUrl" type="url" placeholder="https://signal.example.org or http://127.0.0.1:8787" spellcheck="false" autocomplete="off" aria-label="Signal server URL">
+              <p class="hint">Run <code>./launch.sh</code> on your VPS, or point at any hardened private relay. Only sealed ciphertext passes through.</p>
+            </div>
+            <div class="role-row" role="group" aria-label="Role">
+              <button class="role-btn" type="button" data-rrole="host" aria-pressed="true">Host a room</button>
+              <button class="role-btn" type="button" data-rrole="join" aria-pressed="false">Join a room</button>
+            </div>
+
+            <div id="relayHostPane">
+              <button class="btn primary" id="relayCreate" type="button">Create room</button>
+              <div id="relayHostOut" hidden>
+                <div class="room-code" id="relayRoomCode" aria-label="Room code"></div>
+                <div class="link-row">
+                  <input id="relayInviteLink" type="text" readonly aria-label="Invite link">
+                  <button class="btn small" id="relayCopyLink" type="button">Copy link</button>
+                </div>
+                <canvas id="relayQr" width="0" height="0" hidden aria-label="Invite QR code" style="margin-top:12px;border-radius:8px"></canvas>
+                <p class="state-line" id="relayHostState" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <div id="relayJoinPane" hidden>
+              <div class="field">
+                <div class="field-head"><span>Room code</span></div>
+                <input id="relayRoomIn" type="text" placeholder="K7M-2QD" spellcheck="false" autocomplete="off" aria-label="Room code">
+                <button class="btn primary" id="relayJoin" type="button">Join room</button>
+                <p class="state-line" id="relayJoinState" aria-live="polite"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage 2: Handshake / SAS Verify -->
+    <section class="stage" id="stageVerify" data-stage="verify" hidden>
+      <div class="verify-wrap">
+        <h2>Read these digits aloud.</h2>
+        <p class="sub">Compare with the other person over a call or in person. Messages stay locked until both sides confirm.</p>
+        <div class="sas-grid" id="sasGrid" aria-label="Safety number"></div>
+        <div class="verify-actions">
+          <button class="btn primary" id="sasMatch" type="button">It matches</button>
+          <button class="btn danger" id="sasMismatch" type="button">It does not match</button>
+        </div>
+        <p class="verify-state" id="sasState" aria-live="polite">Waiting for the other side.</p>
+      </div>
+    </section>
+
+    <!-- Stage 3: Live Encrypted Room -->
+    <section class="stage" id="stageLive" data-stage="live" hidden>
+      <div class="live-wrap">
+        <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
+        <footer class="composer">
+          <div class="composer-row">
+            <textarea id="chatInput" rows="1" placeholder="Write a message. Enter sends, Shift+Enter for a new line." aria-label="Message" disabled></textarea>
+            <button class="btn primary" id="chatSend" type="button" disabled>Send</button>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" aria-label="Session controls" aria-hidden="true">
+    <div class="drawer-sec">
+      <h3>Session</h3>
+      <p id="drawerSuite">No session yet.</p>
+      <div class="stack">
+        <button class="btn" id="btnLock" type="button" disabled>Lock room</button>
+        <button class="btn" id="btnDrawerCamo" type="button">Panic camouflage (Esc twice)</button>
+        <button class="btn danger" id="btnBurn" type="button" disabled>Burn room</button>
+        <button class="btn danger" id="btnPanic" type="button">Panic wipe</button>
+      </div>
+    </div>
+
+    <div class="drawer-sec">
+      <h3>Theme Studio</h3>
+      <p>Memory-only appearance presets. Switching writes nothing to disk.</p>
+      <div class="drawer-swatches" role="group" aria-label="Quick theme switcher">
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="mineral-dusk" aria-pressed="true"><span class="drawer-swatch-dot" style="background:#6ad8b4"></span>Mineral Dusk</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="limestone-paper" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#17684f"></span>Limestone</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="matrix-rain" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#3ee885"></span>Matrix Rain</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="kyoto-ember" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#e25a3c"></span>Kyoto Ember</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="arctic-glass" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#52d3e0"></span>Arctic Glass</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="tactical-carbon" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#e0a238"></span>Tactical Carbon</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="stealth-mono" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#c5ced4"></span>Stealth Mono</button>
+      </div>
+      <div class="theme-toggle-row" style="margin-bottom:0">
+        <div class="toggle-meta">
+          <strong>Animated canvas</strong>
+          <span>Live backdrop effects</span>
+        </div>
+        <button class="switch-btn" id="btnBgCanvasDrawer" type="button" aria-label="Toggle animated canvas" aria-pressed="true"></button>
+      </div>
+    </div>
+
+    <div class="drawer-sec">
+      <h3>Sovereign Groups &amp; Custom Relay</h3>
+      <p>Point Ephemeral Chat at a private dedicated RAM relay for hardened rooms and upcoming invite-only 3-16 peer Sovereign Group Vaults.</p>
+      <div class="field" style="margin-bottom:10px">
+        <label for="drawerRelayUrl">Private relay URL</label>
+        <input id="drawerRelayUrl" type="url" placeholder="https://relay.your-vault.example" spellcheck="false" autocomplete="off">
+      </div>
+      <div class="btn-row">
+        <button class="btn primary small" id="btnApplyRelay" type="button">Use relay</button>
+        <button class="btn ghost small" id="btnClearRelay" type="button">Clear</button>
+      </div>
+      <p class="state-line" id="drawerRelayState" aria-live="polite"></p>
+      <div class="build-stamp">
+        <div class="build-stamp-row">
+          <span>Version <strong>v3.2.0</strong></span>
+          <span>Commit <strong>298d104+dirty</strong></span>
+        </div>
+        <div class="build-stamp-hash">
+          <code id="buildShaStamp" title="Deterministic source bundle SHA-256">db0446cea829a6af8d5486d41c83f9209cb570c79167d028288a85cf42fd1363</code>
+          <button class="btn ghost small" id="btnCopyBuildSha" type="button">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-sec">
+      <h3>Updates</h3>
+      <p>Version 3.2.0, build 298d104+dirty. Nothing is checked until you press the button. Pressing it shows your IP address to GitHub.</p>
+      <div class="stack">
+        <button class="btn" id="btnUpdate" type="button">Check for Updates</button>
+      </div>
+      <p class="state-line" id="updateState" aria-live="polite"></p>
+      <div id="updateResult" hidden>
+        <div class="stack">
+          <button class="btn primary" id="btnUpdateGet" type="button">Download verified file</button>
+        </div>
+        <p class="hint">Or update the launcher from a terminal:</p>
+        <div class="link-row">
+          <input id="updateCmd" type="text" readonly aria-label="Launcher update command">
+          <button class="btn small" id="updateCmdCopy" type="button">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-sec">
+      <h3>How it works</h3>
+      <p>Keys are derived with ECDH and HKDF, messages sealed with AES-GCM, and the relay only ever sees an opaque slot and ciphertext. Close this tab and everything is gone.</p>
+    </div>
+  </aside>
+
+  <!-- Volatile Panic Camouflage Overlay -->
+  <section class="camo-overlay" id="camoOverlay" aria-label="Maintenance notes" hidden>
+    <header class="camo-bar">
+      <span class="camo-title">Infrastructure Maintenance Notes</span>
+      <span class="camo-meta">Release 4.2.1 / Internal Change Log</span>
+    </header>
+    <div class="camo-body">
+      <h1>Quarterly Node Maintenance and DNS Audit</h1>
+      <p class="camo-lead">Standard operating record for regional edge pools, TLS renewal windows, and kernel package verification.</p>
+
+      <div class="camo-section">
+        <h2>1. Resolver Cache and TTL Alignment</h2>
+        <ul class="camo-list">
+          <li>Standardized authoritative A/AAAA record TTL at 300 seconds across primary zones.</li>
+          <li>Verified unbound recursive cache hit ratio above 94.2% under steady load.</li>
+          <li>Confirmed DNSSEC validation keys rotate cleanly 14 days ahead of expiry.</li>
+        </ul>
+      </div>
+
+      <div class="camo-section">
+        <h2>2. Reverse Proxy and TLS Certificate Rotation</h2>
+        <ul class="camo-list">
+          <li>Renewed edge leaf certificates with 30-day overlap window and OCSP stapling check.</li>
+          <li>Adjusted worker keepalive timeout from 65s to 45s to reclaim idle descriptors faster.</li>
+          <li>Verified HTTP/2 header compression tables stay within 16 KiB memory ceiling.</li>
+        </ul>
+        <pre class="camo-code">nginx -t &amp;&amp; systemctl reload nginx
+# check active worker memory footprint
+ps -o pid,rss,comm -C nginx</pre>
+      </div>
+
+      <div class="camo-section">
+        <h2>3. Kernel LTS and Filesystem Scrubbing</h2>
+        <ul class="camo-list">
+          <li>Scheduled monthly btrfs scrub during low-traffic UTC window (02:00 to 04:00).</li>
+          <li>Zero uncorrectable sector errors reported across nvme0n1 and mirror pools.</li>
+          <li>Archived package manifest checksums to read-only verification volume.</li>
+        </ul>
+      </div>
+
+      <footer class="camo-foot">
+        <span>Volatile view only. Press Esc twice to return to your workspace.</span>
+        <div class="camo-actions">
+          <button class="camo-btn" id="btnCamoResume" type="button">Resume workspace</button>
+          <button class="camo-btn" id="btnCamoWipe" type="button">Reset tab</button>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+// Ephemeral Chat v3 crypto core. WebCrypto only, zero dependencies.
+// Runs in the browser and in Node 18+ (globalThis.crypto.subtle).
+const TE = new TextEncoder();
+const TD = new TextDecoder();
+const Z32 = new Uint8Array(32);
+function concat(...parts) {
+  let n = 0;
+  for (const p of parts) n += p.length;
+  const out = new Uint8Array(n);
+  let off = 0;
+  for (const p of parts) { out.set(p, off); off += p.length; }
+  return out;
+}
+
+// base64url without padding.
+function b64u(bytes) {
+  const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+// base64url decode, tolerant of missing padding.
+function ub64u(text) {
+  const s = String(text).replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(s + '==='.slice((s.length + 3) % 4));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function sha256(bytes) {
+  return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+}
+async function sha256Hex(bytes) {
+  const d = await sha256(bytes);
+  let out = '';
+  for (const b of d) out += b.toString(16).padStart(2, '0');
+  return out;
+}
+async function hkdf(ikm, salt, info, len) {
+  const k = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, k, len * 8);
+  return new Uint8Array(bits);
+}
+
+// Derive a 256-bit AES-GCM key from arbitrary keying material.
+async function hkdfKey(ikm, salt, info) {
+  const raw = await hkdf(ikm, salt, info, 32);
+  const key = await crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+  raw.fill(0);
+  return key;
+}
+async function importAesKey(rawBytes) {
+  return crypto.subtle.importKey('raw', rawBytes, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+}
+async function hmac(keyBytes, data) {
+  const k = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return new Uint8Array(await crypto.subtle.sign('HMAC', k, data));
+}
+
+// Generate an ephemeral or static key pair. suite is 'X25519' or 'P-256'.
+async function genKeyPair(suite) {
+  const alg = suite === 'X25519' ? { name: 'X25519' } : { name: 'ECDH', namedCurve: 'P-256' };
+  const kp = await crypto.subtle.generateKey(alg, false, ['deriveBits']);
+  const pub = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
+  return { priv: kp.privateKey, pub };
+}
+
+// Pick the strongest suite this browser supports.
+async function pickSuite() {
+  try {
+    await crypto.subtle.generateKey({ name: 'X25519' }, false, ['deriveBits']);
+    return 'X25519';
+  } catch (_) {
+    return 'P-256';
+  }
+}
+async function deriveShared(priv, pubBytes, suite) {
+  const alg = suite === 'X25519' ? { name: 'X25519' } : { name: 'ECDH', namedCurve: 'P-256' };
+  const pub = await crypto.subtle.importKey('raw', pubBytes, alg, false, []);
+  const bits = await crypto.subtle.deriveBits(
+    suite === 'X25519' ? { name: 'X25519', public: pub } : { name: 'ECDH', public: pub },
+    priv,
+    256
+  );
+  return new Uint8Array(bits);
+}
+async function aesSeal(key, plain, aad) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv, additionalData: aad || new Uint8Array(0) },
+    key,
+    plain
+  ));
+  return { iv, ct };
+}
+async function aesOpen(key, iv, ct, aad) {
+  return new Uint8Array(await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv, additionalData: aad || new Uint8Array(0) },
+    key,
+    ct
+  ));
+}
+
+// Room key material from a 6 character room code (Crockford-ish alphabet).
+// slot is the public relay pointer, wrapKey/wrapBytes are the decryption secret.
+async function roomKeymat(code) {
+  const clean = String(code).toUpperCase().replace(/[^2-9A-HJ-NP-Z]/g, '');
+  if (clean.length !== 6) throw new Error('Room code must be 6 characters, like K7M-2QD');
+  const slot = await sha256Hex(TE.encode('eph-v3-slot|' + clean));
+  const wrapBytes = await hkdf(TE.encode(clean), Z32, TE.encode('eph-v3-wrap'), 32);
+  const wrapKey = await importAesKey(wrapBytes);
+  return { clean, slot, wrapKey, wrapBytes };
+}
+
+// One-shot room token: 32 random bytes, hex encoded, for burn/replace auth.
+function newRoomToken() {
+  const b = new Uint8Array(32);
+  crypto.getRandomValues(b);
+  let out = '';
+  for (const x of b) out += x.toString(16).padStart(2, '0');
+  return out;
+}
+
+
+// Short authentication string: the 60 digit safety number both peers compare.
+
+
+// Derive a 60 digit number (12 groups of 5) from the handshake transcript.
+// Both sides compute the same value from the same ordered transcript bytes.
+async function sasFrom(transcriptBytes) {
+  const block = await sha256(concat(TE.encode('eph-v3-sas'), transcriptBytes));
+  const stream = concat(block, await sha256(block));
+  let out = '';
+  for (let i = 0; i < 12; i++) {
+    const off = i * 4;
+    const n = ((stream[off] << 24) | (stream[off + 1] << 16) | (stream[off + 2] << 8) | stream[off + 3]) >>> 0;
+    out += String(n % 100000).padStart(5, '0');
+  }
+  return out;
+}
+
+// Group a raw digit string into readable blocks of 5 for display.
+function groupSas(digits) {
+  const groups = [];
+  for (let i = 0; i < digits.length; i += 5) groups.push(digits.slice(i, i + 5));
+  return groups;
+}
+
+
+// Invite fragments carried in the URL hash, so the decryption secret never
+// reaches the HTTP server. Two shapes:
+//   #k=<wrapKeyB64>.<sealedEnvelopeB64>     direct, fully self contained
+//   #slot=<slotHex>.<wrapKeyB64>            relay pointer plus secret
+
+
+// Seal an envelope object with a raw 32 byte wrap key. Returns base64url of
+// iv(12) || ciphertext, so one string carries both.
+async function sealEnvelope(wrapBytes, envelope) {
+  const key = await importAesKey(wrapBytes);
+  const plain = TE.encode(JSON.stringify(envelope));
+  const { iv, ct } = await aesSeal(key, plain);
+  const packed = new Uint8Array(iv.length + ct.length);
+  packed.set(iv, 0);
+  packed.set(ct, iv.length);
+  return b64u(packed);
+}
+async function openEnvelope(wrapBytes, sealedB64) {
+  const key = await importAesKey(wrapBytes);
+  const packed = ub64u(sealedB64);
+  if (packed.length < 13) throw new Error('Damaged invite fragment');
+  const iv = packed.subarray(0, 12);
+  const ct = packed.subarray(12);
+  const plain = await aesOpen(key, iv, ct);
+  const env = JSON.parse(TD.decode(plain));
+  if (!env || env.v !== 3) throw new Error('This invite is from a different app version');
+  return env;
+}
+
+// Build the direct invite fragment body (no leading hash).
+function buildKeyFragment(wrapBytes, sealedB64) {
+  return 'k=' + b64u(wrapBytes) + '.' + sealedB64;
+}
+
+// Parse "#k=..." or "k=..." from a hash string. Returns null if not a key fragment.
+function parseKeyFragment(hash) {
+  const s = String(hash || '').replace(/^#/, '');
+  if (!s.startsWith('k=')) return null;
+  const body = s.slice(2);
+  const dot = body.indexOf('.');
+  if (dot < 0) return null;
+  const wrapB64 = body.slice(0, dot);
+  const sealedB64 = body.slice(dot + 1);
+  if (!wrapB64 || !sealedB64) return null;
+  let wrapBytes;
+  try {
+    wrapBytes = ub64u(wrapB64);
+  } catch (_) {
+    return null;
+  }
+  if (wrapBytes.length !== 32) return null;
+  return { wrapBytes, sealedB64 };
+}
+
+// Build a relay slot fragment body: slot plus the wrap secret.
+function buildSlotFragment(slotHex, wrapBytes) {
+  return 'slot=' + slotHex + '.' + b64u(wrapBytes);
+}
+function parseSlotFragment(hash) {
+  const s = String(hash || '').replace(/^#/, '');
+  if (!s.startsWith('slot=')) return null;
+  const body = s.slice(5);
+  const dot = body.indexOf('.');
+  if (dot < 0) return null;
+  const slot = body.slice(0, dot);
+  const wrapB64 = body.slice(dot + 1);
+  if (!/^[0-9a-f]{64}$/.test(slot) || !wrapB64) return null;
+  let wrapBytes;
+  try {
+    wrapBytes = ub64u(wrapB64);
+  } catch (_) {
+    return null;
+  }
+  if (wrapBytes.length !== 32) return null;
+  return { slot, wrapBytes };
+}
+
+
+// Relay transport. Talks to the hardened vps-signal server over plain fetch.
+// The relay only ever sees { v:1, iv, ct } ciphertext plus the opaque slot.
+
+
+function normBase(url) {
+  let u = String(url || '').trim();
+  if (!u) throw new Error('Enter a signal server URL first');
+  u = u.replace(/\/+$/, '');
+  if (!/^https?:\/\//i.test(u)) u = 'http://' + u;
+  return u;
+}
+
+// Seal plaintext with a raw wrap key into the relay envelope shape.
+async function sealRelay(wrapBytes, plaintext) {
+  const key = await importAesKey(wrapBytes);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, TE.encode(plaintext)));
+  return JSON.stringify({ v: 1, iv: b64u(iv), ct: b64u(ct) });
+}
+async function openRelay(wrapBytes, bodyText) {
+  const o = JSON.parse(bodyText);
+  const key = await importAesKey(wrapBytes);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64u(o.iv) }, key, ub64u(o.ct));
+  return TD.decode(pt);
+}
+
+// Publish the sealed offer. Returns the server issued burn token.
+async function putOffer(url, slot, wrapBytes, plaintext) {
+  const body = await sealRelay(wrapBytes, plaintext);
+  const res = await fetch(normBase(url) + '/room/' + slot + '/offer', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body
+  });
+  if (!res.ok) throw new Error('Signal server said ' + res.status);
+  const j = await res.json().catch(() => ({}));
+  return j.token || '';
+}
+
+// Fetch and open the sealed offer.
+async function getOffer(url, slot, wrapBytes) {
+  const res = await fetch(normBase(url) + '/room/' + slot + '/offer');
+  if (!res.ok) throw new Error(res.status === 404 ? 'No invite in that room yet' : 'Signal server said ' + res.status);
+  return openRelay(wrapBytes, await res.text());
+}
+
+// Publish the sealed answer. Returns the server issued burn token.
+async function putAnswer(url, slot, wrapBytes, plaintext) {
+  const body = await sealRelay(wrapBytes, plaintext);
+  const res = await fetch(normBase(url) + '/room/' + slot + '/answer', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body
+  });
+  if (!res.ok) throw new Error('Could not post the reply: ' + res.status);
+  const j = await res.json().catch(() => ({}));
+  return j.token || '';
+}
+
+// One shot pickup of the sealed answer. Returns null when not ready yet.
+async function getAnswer(url, slot, wrapBytes) {
+  const res = await fetch(normBase(url) + '/room/' + slot + '/answer');
+  if (res.status === 204) return null;
+  if (!res.ok) throw new Error('Signal server said ' + res.status);
+  return openRelay(wrapBytes, await res.text());
+}
+
+// Burn a room with a creator or peer token. Constant time checked server side.
+async function burnRoom(url, slot, token) {
+  const res = await fetch(normBase(url) + '/room/' + slot, {
+    method: 'DELETE',
+    headers: { 'X-Room-Token': token }
+  });
+  if (!res.ok) throw new Error('Burn rejected: ' + res.status);
+  return true;
+}
+
+
+// Compact QR encoder, byte mode, ECC level L, versions 1..25.
+// Ported from the proven v2 generator, exposed as a module.
+const BLOCKS = [
+  [[1, 26, 19]],
+  [[1, 44, 34]],
+  [[1, 70, 55]],
+  [[1, 100, 80]],
+  [[1, 134, 108]],
+  [[2, 86, 68]],
+  [[2, 98, 78]],
+  [[2, 121, 97]],
+  [[2, 146, 116]],
+  [[2, 86, 68], [2, 87, 69]],
+  [[4, 101, 81]],
+  [[2, 116, 92], [2, 117, 93]],
+  [[4, 133, 107]],
+  [[3, 145, 115], [1, 146, 116]],
+  [[5, 109, 87], [1, 110, 88]],
+  [[5, 122, 98], [1, 123, 99]],
+  [[1, 135, 107], [5, 136, 108]],
+  [[5, 150, 120], [1, 151, 121]],
+  [[3, 141, 113], [4, 142, 114]],
+  [[3, 135, 107], [5, 136, 108]],
+  [[4, 144, 116], [4, 145, 117]],
+  [[2, 139, 111], [7, 140, 112]],
+  [[4, 151, 121], [5, 152, 122]],
+  [[6, 147, 117], [4, 148, 118]],
+  [[8, 132, 106], [4, 133, 107]]
+];
+const EXP = new Uint8Array(512);
+const LOG = new Uint8Array(256);
+(function () {
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    EXP[i] = x;
+    LOG[x] = i;
+    x <<= 1;
+    if (x & 0x100) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+})();
+
+function mul(a, b) {
+  if (!a || !b) return 0;
+  return EXP[LOG[a] + LOG[b]];
+}
+
+function rsGen(n) {
+  let g = [1];
+  for (let i = 0; i < n; i++) {
+    const next = new Array(g.length + 1).fill(0);
+    for (let j = 0; g.length > j; j++) {
+      next[j] ^= mul(g[j], EXP[i]);
+      next[j + 1] ^= g[j];
+    }
+    g = next;
+  }
+  g.pop();
+  return g.reverse();
+}
+
+function rsEncode(data, n) {
+  const g = rsGen(n);
+  const rem = new Uint8Array(n);
+  for (const b of data) {
+    const factor = b ^ rem[0];
+    rem.copyWithin(0, 1);
+    rem[n - 1] = 0;
+    for (let i = 0; i < g.length; i++) rem[i] ^= mul(g[i], factor);
+  }
+  return rem;
+}
+
+function alignPositions(ver) {
+  if (ver === 1) return [];
+  const numAlign = Math.floor(ver / 7) + 2;
+  const step = Math.floor((ver * 4 + numAlign * 2) / (numAlign * 2 - 2)) * 2;
+  const out = [6];
+  for (let i = numAlign - 1, pos = ver * 4 + 10; i >= 1; i--, pos -= step) out[i] = pos;
+  return out;
+}
+
+function maskBit(mask, row, col) {
+  switch (mask) {
+    case 0: return (row + col) % 2 === 0;
+    case 1: return row % 2 === 0;
+    case 2: return col % 3 === 0;
+    case 3: return (row + col) % 3 === 0;
+    case 4: return (Math.floor(row / 2) + Math.floor(col / 3)) % 2 === 0;
+    case 5: return (row * col) % 2 + (row * col) % 3 === 0;
+    case 6: return ((row * col) % 2 + (row * col) % 3) % 2 === 0;
+    default: return ((row + col) % 2 + (row * col) % 3) % 2 === 0;
+  }
+}
+
+function penalty(mat, size) {
+  let score = 0;
+  for (let y = 0; size > y; y++) {
+    let run = 1;
+    for (let x = 1; size > x; x++) {
+      if (mat[y][x] === mat[y][x - 1]) run++;
+      else { if (run >= 5) score += run + (run > 5 ? run - 2 : 0); run = 1; }
+    }
+    if (run >= 5) score += run + (run > 5 ? run - 2 : 0);
+  }
+  for (let x = 0; size > x; x++) {
+    let run = 1;
+    for (let y = 1; size > y; y++) {
+      if (mat[y][x] === mat[y - 1][x]) run++;
+      else { if (run >= 5) score += run + (run > 5 ? run - 2 : 0); run = 1; }
+    }
+    if (run >= 5) score += run + (run > 5 ? run - 2 : 0);
+  }
+  let dark = 0;
+  for (let y = 0; size > y; y++) for (let x = 0; size > x; x++) if (mat[y][x]) dark++;
+  score += Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+  for (let y = 0; size - 1 > y; y++) {
+    for (let x = 0; size - 1 > x; x++) {
+      const v = mat[y][x];
+      if (mat[y][x] === mat[y][x + 1] && mat[y][x] === mat[y + 1][x] && mat[y][x] === mat[y + 1][x + 1]) score += 3;
+    }
+  }
+  return score;
+}
+
+// Encode a Uint8Array payload into a boolean matrix.
+function qrEncode(data) {
+  if (dataTooBig(data)) throw new Error('payload too large for the QR ceiling');
+  let ver = 0;
+  for (let v = 1; ver === 0 && 25 >= v; v++) {
+    let cap = 0;
+    for (const grp of BLOCKS[v - 1]) cap += grp[0] * grp[2];
+    const countBits = v < 10 ? 8 : 16;
+    if (cap * 8 >= 4 + countBits + data.length * 8) ver = v;
+  }
+  if (!ver) throw new Error('payload too large');
+  const groups = BLOCKS[ver - 1];
+  let dataCw = 0;
+  for (const grp of groups) dataCw += grp[0] * grp[2];
+  const bits = [];
+  const push = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+  push(4, 4);
+  push(data.length, ver < 10 ? 8 : 16);
+  for (const b of data) push(b, 8);
+  const capBits = dataCw * 8;
+  push(0, Math.max(0, Math.min(4, capBits - bits.length)));
+  while (bits.length % 8) bits.push(0);
+  while (bits.length < capBits) { push(0xec, 8); if (bits.length < capBits) push(0x11, 8); }
+  const dataBytes = [];
+  for (let i = 0; bits.length > i; i += 8) {
+    let b = 0;
+    for (let j = 0; 8 > j; j++) b = (b << 1) | bits[i + j];
+    dataBytes.push(b);
+  }
+  const blocks = [];
+  let off = 0;
+  for (const grp of groups) {
+    for (let i = 0; grp[0] > i; i++) {
+      const d = dataBytes.slice(off, off + grp[2]);
+      off += grp[2];
+      blocks.push({ d: d, e: rsEncode(d, grp[1] - grp[2]) });
+    }
+  }
+  const seq = [];
+  let maxD = 0;
+  for (const b of blocks) maxD = Math.max(maxD, b.d.length);
+  for (let i = 0; maxD > i; i++) for (const b of blocks) if (i < b.d.length) seq.push(b.d[i]);
+  let maxE = 0;
+  for (const b of blocks) maxE = Math.max(maxE, b.e.length);
+  for (let i = 0; maxE > i; i++) for (const b of blocks) if (i < b.e.length) seq.push(b.e[i]);
+  const size = ver * 4 + 17;
+  const m = [];
+  const fn = [];
+  for (let y = 0; size > y; y++) { m.push(new Array(size).fill(false)); fn.push(new Array(size).fill(false)); }
+  const setFn = (x, y, v) => {
+    if (y >= 0 && size > y && x >= 0 && size > x) { m[y][x] = v; fn[y][x] = true; }
+  };
+  const finderAt = (ox, oy) => {
+    for (let y = 0; 7 > y; y++) {
+      for (let x = 0; 7 > x; x++) {
+        const edge = x === 0 || x === 6 || y === 0 || y === 6;
+        const core = x >= 2 && x <= 4 && y >= 2 && y <= 4;
+        setFn(ox + x, oy + y, edge || core);
+      }
+    }
+    for (let i = -1; 7 >= i; i++) {
+      setFn(ox + i, oy - 1, false);
+      setFn(ox + i, oy + 7, false);
+      setFn(ox - 1, oy + i, false);
+      setFn(ox + 7, oy + i, false);
+    }
+  };
+  finderAt(0, 0);
+  finderAt(size - 7, 0);
+  finderAt(0, size - 7);
+  for (let i = 8; size - 8 > i; i++) {
+    setFn(i, 6, i % 2 === 0);
+    setFn(6, i, i % 2 === 0);
+  }
+  const ap = alignPositions(ver);
+  for (const cy of ap) {
+    for (const cx of ap) {
+      if ((cx <= 8 && cy <= 8) || (cx <= 8 && cy >= size - 9) || (cx >= size - 9 && cy <= 8)) continue;
+      for (let dy = -2; 2 >= dy; dy++) {
+        for (let dx = -2; 2 >= dx; dx++) {
+          const d = Math.max(Math.abs(dx), Math.abs(dy));
+          setFn(cx + dx, cy + dy, d !== 1);
+        }
+      }
+    }
+  }
+  setFn(8, size - 8, true);
+  for (let i = 0; 9 > i; i++) {
+    if (i !== 6) { setFn(i, 8, false); setFn(8, i, false); }
+  }
+  for (let i = 0; 8 > i; i++) { setFn(size - 1 - i, 8, false); setFn(8, size - 1 - i, false); }
+  setFn(8, 7, false);
+  if (ver >= 7) {
+    for (let i = 0; 18 > i; i++) {
+      setFn(Math.floor(i / 3), size - 11 + (i % 3), false);
+      setFn(size - 11 + (i % 3), Math.floor(i / 3), false);
+    }
+  }
+  let best = null;
+  let bestScore = Infinity;
+  for (let mask = 0; 8 > mask; mask++) {
+    const mat = m.map((r) => r.slice());
+    let inc = -1;
+    let row = size - 1;
+    let bitIndex = 7;
+    let byteIndex = 0;
+    for (let col = size - 1; col >= 1; col -= 2) {
+      const c0 = col <= 6 ? col - 1 : col;
+      for (;;) {
+        for (const c of [c0, c0 - 1]) {
+          if (fn[row][c]) continue;
+          let dark = false;
+          if (byteIndex < seq.length) dark = ((seq[byteIndex] >> bitIndex) & 1) === 1;
+          if (maskBit(mask, row, c)) dark = !dark;
+          mat[row][c] = dark;
+          bitIndex--;
+          if (bitIndex === -1) { byteIndex++; bitIndex = 7; }
+        }
+        row += inc;
+        if (row < 0 || size <= row) { row -= inc; inc = -inc; break; }
+      }
+    }
+    const fdata = (1 << 3) | mask;
+    const dig = (v) => { let d = 0; while (v) { d++; v >>>= 1; } return d; };
+    let rem = fdata << 10;
+    while (dig(rem) - dig(0x537) >= 0) rem ^= 0x537 << (dig(rem) - dig(0x537));
+    const fbits = ((fdata << 10) | rem) ^ 0x5412;
+    for (let i = 0; 6 > i; i++) mat[i][8] = ((fbits >>> i) & 1) === 1;
+    mat[7][8] = ((fbits >>> 6) & 1) === 1;
+    mat[8][8] = ((fbits >>> 7) & 1) === 1;
+    mat[8][7] = ((fbits >>> 8) & 1) === 1;
+    for (let i = 9; 15 > i; i++) mat[8][14 - i] = ((fbits >>> i) & 1) === 1;
+    for (let i = 0; 8 > i; i++) mat[8][size - 1 - i] = ((fbits >>> i) & 1) === 1;
+    for (let i = 8; 15 > i; i++) mat[size - 15 + i][8] = ((fbits >>> i) & 1) === 1;
+    mat[size - 8][8] = true;
+    if (ver >= 7) {
+      let vrem = ver << 12;
+      while (dig(vrem) - dig(0x1f25) >= 0) vrem ^= 0x1f25 << (dig(vrem) - dig(0x1f25));
+      const vbits = (ver << 12) | vrem;
+      for (let i = 0; 18 > i; i++) {
+        const v = ((vbits >>> i) & 1) === 1;
+        mat[size - 11 + (i % 3)][Math.floor(i / 3)] = v;
+        mat[Math.floor(i / 3)][size - 11 + (i % 3)] = v;
+      }
+    }
+    const score = penalty(mat, size);
+    if (score < bestScore) { bestScore = score; best = mat; }
+  }
+  return best;
+}
+
+function dataTooBig(data) {
+  return data.length > 1273;
+}
+
+// Draw a boolean matrix onto a canvas with a quiet zone.
+function qrDraw(canvas, matrix, fg, bg) {
+  const n = matrix.length;
+  const quiet = 4;
+  const scale = Math.max(2, Math.floor(320 / (n + quiet * 2)));
+  const size = (n + quiet * 2) * scale;
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = bg || '#0a0c0d';
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = fg || '#7df0c0';
+  for (let y = 0; n > y; y++) {
+    for (let x = 0; n > x; x++) {
+      if (matrix[y][x]) ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale);
+    }
+  }
+}
+
+
+// Small DOM helpers, memory-only Multi-Theme Studio, animated canvas engine,
+// and volatile Panic Camouflage shared by the app. Zero disk writes, zero external assets.
+function $(id) {
+  return document.getElementById(id);
+}
+
+let toastTimer = 0;
+function toast(msg, ms) {
+  const t = $('toast');
+  if (!t) return;
+  t.textContent = String(msg);
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), ms || 3200);
+}
+function randHex(byteLen) {
+  const b = new Uint8Array(byteLen);
+  crypto.getRandomValues(b);
+  let out = '';
+  for (const x of b) out += x.toString(16).padStart(2, '0');
+  return out;
+}
+
+const THEMES = {
+  'mineral-dusk': {
+    label: 'Mineral Dusk',
+    dots: ['#0c1219', '#6ad8b4'],
+    ramBg: '#0c1219',
+    ramPrimary: 'rgba(106, 216, 180, 0.72)',
+    ramSpark: '#d8c8b0',
+    qrFg: '#9ae8cd',
+    qrBg: '#0c1219'
+  },
+  'limestone-paper': {
+    label: 'Limestone Paper',
+    dots: ['#f4f6f3', '#17684f'],
+    ramBg: '#ebefe9',
+    ramPrimary: 'rgba(23, 104, 79, 0.72)',
+    ramSpark: '#8a7962',
+    qrFg: '#17684f',
+    qrBg: '#fbfcf9'
+  },
+  'matrix-rain': {
+    label: 'Matrix Rain',
+    dots: ['#060d09', '#3ee885'],
+    ramBg: '#060d09',
+    ramPrimary: 'rgba(62, 232, 133, 0.78)',
+    ramSpark: '#b9ffd6',
+    qrFg: '#3ee885',
+    qrBg: '#060d09'
+  },
+  'kyoto-ember': {
+    label: 'Kyoto Ember',
+    dots: ['#120e0d', '#e25a3c'],
+    ramBg: '#120e0d',
+    ramPrimary: 'rgba(226, 90, 60, 0.78)',
+    ramSpark: '#e3b15b',
+    qrFg: '#f0e7df',
+    qrBg: '#120e0d'
+  },
+  'arctic-glass': {
+    label: 'Arctic Glass',
+    dots: ['#0a141c', '#52d3e0'],
+    ramBg: '#0a141c',
+    ramPrimary: 'rgba(82, 211, 224, 0.76)',
+    ramSpark: '#9ae8f0',
+    qrFg: '#9ae8f0',
+    qrBg: '#0a141c'
+  },
+  'tactical-carbon': {
+    label: 'Tactical Carbon',
+    dots: ['#111315', '#e0a238'],
+    ramBg: '#111315',
+    ramPrimary: 'rgba(224, 162, 56, 0.76)',
+    ramSpark: '#c2cbd4',
+    qrFg: '#e0a238',
+    qrBg: '#111315'
+  },
+  'stealth-mono': {
+    label: 'Stealth Mono',
+    dots: ['#0d0f10', '#c5ced4'],
+    ramBg: '#0d0f10',
+    ramPrimary: 'rgba(197, 206, 212, 0.64)',
+    ramSpark: '#8f99a0',
+    qrFg: '#d4dade',
+    qrBg: '#0d0f10'
+  }
+};
+
+let currentTheme = 'mineral-dusk';
+let bgCanvasEnabled = true;
+let camoActive = false;
+let reducedMotion = false;
+let bgRaf = 0;
+let bgLastTime = 0;
+let bgResizePending = true;
+let matrixDrops = [];
+let matrixFontSize = 15;
+let embers = [];
+let auroraT = 0;
+let hudScanY = 0;
+let ramFrameFn = null;
+
+const MATRIX_GLYPHS = '0123456789ABCDEFｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ';
+function getActiveTheme() {
+  return currentTheme;
+}
+function getQrPalette() {
+  const meta = THEMES[currentTheme] || THEMES['mineral-dusk'];
+  return { fg: meta.qrFg, bg: meta.qrBg };
+}
+function isCamoActive() {
+  return camoActive;
+}
+function setCamo(on) {
+  const next = Boolean(on);
+  camoActive = next;
+  const overlay = $('camoOverlay');
+  const btnCamo = $('btnCamo');
+  if (overlay) overlay.hidden = !next;
+  if (btnCamo) btnCamo.setAttribute('aria-pressed', next ? 'true' : 'false');
+  if (typeof document !== 'undefined') {
+    document.title = next ? 'Infrastructure Maintenance Notes - Release 4.2.1' : 'Ephemeral Chat';
+    if (next) {
+      const pop = $('themePopover');
+      if (pop) pop.hidden = true;
+      const btnTheme = $('btnTheme');
+      if (btnTheme) btnTheme.setAttribute('aria-expanded', 'false');
+    }
+  }
+  syncCanvasLoop();
+}
+function toggleCamo() {
+  setCamo(!camoActive);
+}
+function setTheme(name) {
+  if (!THEMES[name]) return;
+  currentTheme = name;
+  const meta = THEMES[name];
+  document.documentElement.dataset.theme = name;
+
+  const label = $('activeThemeName');
+  if (label) label.textContent = meta.label;
+  const dotsWrap = $('activeThemeDots');
+  if (dotsWrap) {
+    const spans = dotsWrap.querySelectorAll('span');
+    if (spans[0]) spans[0].style.background = meta.dots[0];
+    if (spans[1]) spans[1].style.background = meta.dots[1];
+  }
+
+  document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
+    btn.setAttribute('aria-pressed', btn.dataset.themePick === name ? 'true' : 'false');
+  });
+
+  bgResizePending = true;
+  if (ramFrameFn) ramFrameFn(0);
+  syncCanvasLoop();
+}
+function setBgCanvasEnabled(on) {
+  bgCanvasEnabled = Boolean(on);
+  const b1 = $('btnBgCanvas');
+  const b2 = $('btnBgCanvasDrawer');
+  const c = $('themeBgCanvas');
+  if (b1) b1.setAttribute('aria-pressed', bgCanvasEnabled ? 'true' : 'false');
+  if (b2) b2.setAttribute('aria-pressed', bgCanvasEnabled ? 'true' : 'false');
+  if (c) c.classList.toggle('paused', !bgCanvasEnabled);
+  syncCanvasLoop();
+}
+
+function resetThemeParticles(w, h) {
+  const cols = Math.max(12, Math.floor(w / matrixFontSize));
+  matrixDrops = new Array(cols);
+  for (let i = 0; i < cols; i++) {
+    matrixDrops[i] = {
+      y: Math.random() * (h / matrixFontSize),
+      speed: 0.35 + Math.random() * 0.65
+    };
+  }
+  const emberCount = Math.min(68, Math.max(24, Math.floor((w * h) / 24000)));
+  embers = new Array(emberCount);
+  for (let i = 0; i < emberCount; i++) {
+    embers[i] = {
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 1.1 + Math.random() * 2.4,
+      vy: 0.25 + Math.random() * 0.65,
+      vx: (Math.random() - 0.5) * 0.35,
+      phase: Math.random() * Math.PI * 2,
+      gold: Math.random() > 0.58
+    };
+  }
+  hudScanY = 0;
+}
+
+function drawStaticBackdrop(ctx, w, h) {
+  ctx.clearRect(0, 0, w, h);
+  if (currentTheme === 'mineral-dusk') {
+    const g1 = ctx.createRadialGradient(w * 0.16, h * 0.14, 10, w * 0.16, h * 0.14, Math.max(w, h) * 0.55);
+    g1.addColorStop(0, 'rgba(106, 216, 180, 0.09)');
+    g1.addColorStop(1, 'rgba(106, 216, 180, 0)');
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, w, h);
+    const g2 = ctx.createRadialGradient(w * 0.84, h * 0.82, 10, w * 0.84, h * 0.82, Math.max(w, h) * 0.48);
+    g2.addColorStop(0, 'rgba(216, 200, 176, 0.08)');
+    g2.addColorStop(1, 'rgba(216, 200, 176, 0)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, w, h);
+  } else if (currentTheme === 'limestone-paper') {
+    const g = ctx.createRadialGradient(w * 0.82, h * 0.12, 10, w * 0.82, h * 0.12, Math.max(w, h) * 0.52);
+    g.addColorStop(0, 'rgba(23, 104, 79, 0.07)');
+    g.addColorStop(1, 'rgba(23, 104, 79, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  } else if (currentTheme === 'stealth-mono') {
+    ctx.strokeStyle = 'rgba(197, 206, 212, 0.025)';
+    ctx.lineWidth = 1;
+    for (let y = 0; y < h; y += 28) {
+      ctx.beginPath();
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(w, y + 0.5);
+      ctx.stroke();
+    }
+  }
+}
+
+function stepBgCanvas(now) {
+  bgRaf = 0;
+  const canvas = $('themeBgCanvas');
+  if (!canvas || !bgCanvasEnabled || camoActive) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  if (bgResizePending || canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    resetThemeParticles(w, h);
+    ctx.clearRect(0, 0, w, h);
+    if (currentTheme === 'matrix-rain') {
+      ctx.fillStyle = '#060d09';
+      ctx.fillRect(0, 0, w, h);
+    }
+    bgResizePending = false;
+  }
+
+  const dt = Math.min(0.06, Math.max(0.008, (now - (bgLastTime || now)) / 1000));
+  bgLastTime = now;
+
+  if (reducedMotion) {
+    drawStaticBackdrop(ctx, w, h);
+    return;
+  }
+
+  if (currentTheme === 'matrix-rain') {
+    ctx.fillStyle = 'rgba(6, 13, 9, 0.09)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.font = matrixFontSize + 'px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+    for (let i = 0; i < matrixDrops.length; i++) {
+      const drop = matrixDrops[i];
+      const ch = MATRIX_GLYPHS[Math.floor(Math.random() * MATRIX_GLYPHS.length)];
+      const x = i * matrixFontSize;
+      const y = drop.y * matrixFontSize;
+      ctx.fillStyle = Math.random() > 0.90 ? 'rgba(186, 255, 214, 0.85)' : 'rgba(62, 232, 133, 0.46)';
+      ctx.fillText(ch, x, y);
+      drop.y += drop.speed * (dt * 28);
+      if (y > h && Math.random() > 0.972) {
+        drop.y = 0;
+        drop.speed = 0.35 + Math.random() * 0.65;
+      }
+    }
+  } else if (currentTheme === 'kyoto-ember') {
+    ctx.clearRect(0, 0, w, h);
+    const warm = ctx.createRadialGradient(w * 0.5, h * 1.05, 10, w * 0.5, h * 1.05, Math.max(w, h) * 0.72);
+    warm.addColorStop(0, 'rgba(226, 90, 60, 0.14)');
+    warm.addColorStop(0.55, 'rgba(227, 177, 91, 0.05)');
+    warm.addColorStop(1, 'rgba(18, 14, 13, 0)');
+    ctx.fillStyle = warm;
+    ctx.fillRect(0, 0, w, h);
+
+    for (let i = 0; i < embers.length; i++) {
+      const p = embers[i];
+      p.phase += dt * 1.8;
+      p.y -= p.vy * (dt * 42);
+      p.x += (p.vx + Math.sin(p.phase) * 0.25) * (dt * 42);
+      if (p.y < -12) {
+        p.y = h + 12;
+        p.x = Math.random() * w;
+      }
+      if (p.x < -12) p.x = w + 12;
+      if (p.x > w + 12) p.x = -12;
+      const alpha = 0.24 + 0.32 * (0.5 + 0.5 * Math.sin(p.phase * 1.3));
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.gold
+        ? 'rgba(227, 177, 91, ' + alpha.toFixed(3) + ')'
+        : 'rgba(226, 90, 60, ' + alpha.toFixed(3) + ')';
+      ctx.fill();
+    }
+  } else if (currentTheme === 'arctic-glass') {
+    auroraT += dt * 0.42;
+    ctx.clearRect(0, 0, w, h);
+    const bands = [
+      { yBase: h * 0.24, amp: 44, freq: 0.0024, c1: 'rgba(82, 211, 224, 0.14)', c2: 'rgba(82, 211, 224, 0)' },
+      { yBase: h * 0.46, amp: 58, freq: 0.0019, c1: 'rgba(94, 232, 183, 0.11)', c2: 'rgba(94, 232, 183, 0)' },
+      { yBase: h * 0.68, amp: 38, freq: 0.0028, c1: 'rgba(154, 232, 240, 0.09)', c2: 'rgba(154, 232, 240, 0)' }
+    ];
+    for (let b = 0; b < bands.length; b++) {
+      const band = bands[b];
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 24) {
+        const y = band.yBase +
+          Math.sin(x * band.freq + auroraT + b * 1.4) * band.amp +
+          Math.cos(x * band.freq * 0.6 - auroraT * 0.8) * (band.amp * 0.45);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, band.yBase - band.amp * 1.4, 0, band.yBase + 190);
+      grad.addColorStop(0, band.c1);
+      grad.addColorStop(1, band.c2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+  } else if (currentTheme === 'tactical-carbon') {
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(194, 203, 212, 0.04)';
+    ctx.lineWidth = 1;
+    const step = 64;
+    for (let x = 0; x < w; x += step) {
+      ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, h); ctx.stroke();
+    }
+    for (let y = 0; y < h; y += step) {
+      ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(w, y + 0.5); ctx.stroke();
+    }
+    hudScanY = (hudScanY + dt * 36) % (h + 120);
+    const sy = hudScanY - 60;
+    const scanGrad = ctx.createLinearGradient(0, sy - 36, 0, sy + 36);
+    scanGrad.addColorStop(0, 'rgba(224, 162, 56, 0)');
+    scanGrad.addColorStop(0.5, 'rgba(224, 162, 56, 0.075)');
+    scanGrad.addColorStop(1, 'rgba(224, 162, 56, 0)');
+    ctx.fillStyle = scanGrad;
+    ctx.fillRect(0, sy - 36, w, 72);
+  } else if (currentTheme === 'mineral-dusk') {
+    auroraT += dt * 0.22;
+    ctx.clearRect(0, 0, w, h);
+    const x1 = w * (0.18 + Math.sin(auroraT) * 0.04);
+    const y1 = h * (0.16 + Math.cos(auroraT * 0.8) * 0.03);
+    const g1 = ctx.createRadialGradient(x1, y1, 10, x1, y1, Math.max(w, h) * 0.52);
+    g1.addColorStop(0, 'rgba(106, 216, 180, 0.085)');
+    g1.addColorStop(1, 'rgba(106, 216, 180, 0)');
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, w, h);
+
+    const x2 = w * (0.84 + Math.cos(auroraT * 0.7) * 0.04);
+    const y2 = h * (0.82 + Math.sin(auroraT * 0.9) * 0.03);
+    const g2 = ctx.createRadialGradient(x2, y2, 10, x2, y2, Math.max(w, h) * 0.46);
+    g2.addColorStop(0, 'rgba(216, 200, 176, 0.075)');
+    g2.addColorStop(1, 'rgba(216, 200, 176, 0)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, w, h);
+  } else {
+    drawStaticBackdrop(ctx, w, h);
+    return;
+  }
+
+  bgRaf = window.requestAnimationFrame(stepBgCanvas);
+}
+
+function syncCanvasLoop() {
+  if (typeof window === 'undefined') return;
+  if (bgRaf) {
+    window.cancelAnimationFrame(bgRaf);
+    bgRaf = 0;
+  }
+  const canvas = $('themeBgCanvas');
+  if (!canvas) return;
+  if (!bgCanvasEnabled || camoActive) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    return;
+  }
+  bgLastTime = 0;
+  bgRaf = window.requestAnimationFrame(stepBgCanvas);
+}
+
+function initPremiumShell() {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+  reducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  bgCanvasEnabled = !reducedMotion;
+
+  const btnTheme = $('btnTheme');
+  const pop = $('themePopover');
+  const btnCloseTheme = $('btnCloseTheme');
+  const setPopOpen = (open) => {
+    if (!pop || !btnTheme) return;
+    pop.hidden = !open;
+    btnTheme.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+
+  if (btnTheme && pop) {
+    btnTheme.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setPopOpen(pop.hidden);
+    });
+    if (btnCloseTheme) btnCloseTheme.addEventListener('click', () => setPopOpen(false));
+    document.addEventListener('click', (e) => {
+      if (!pop.hidden && !pop.contains(e.target) && !btnTheme.contains(e.target)) {
+        setPopOpen(false);
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setTheme(btn.dataset.themePick);
+    });
+  });
+
+  const onToggleCanvas = () => {
+    if (reducedMotion && !bgCanvasEnabled) {
+      toast('Reduced motion is enabled in your OS settings. Static backdrop active.');
+    }
+    setBgCanvasEnabled(!bgCanvasEnabled);
+  };
+  const b1 = $('btnBgCanvas');
+  const b2 = $('btnBgCanvasDrawer');
+  if (b1) b1.addEventListener('click', onToggleCanvas);
+  if (b2) b2.addEventListener('click', onToggleCanvas);
+
+  window.addEventListener('resize', () => {
+    bgResizePending = true;
+    if (bgCanvasEnabled && !camoActive && !bgRaf) syncCanvasLoop();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (bgRaf) { window.cancelAnimationFrame(bgRaf); bgRaf = 0; }
+    } else if (bgCanvasEnabled && !camoActive) {
+      syncCanvasLoop();
+    }
+  });
+
+  const panel = $('forgePanel');
+  if (panel && !reducedMotion) {
+    panel.addEventListener('pointermove', (e) => {
+      const r = panel.getBoundingClientRect();
+      panel.style.setProperty('--mx', (e.clientX - r.left).toFixed(1) + 'px');
+      panel.style.setProperty('--my', (e.clientY - r.top).toFixed(1) + 'px');
+    });
+  }
+
+  const wipe = $('forgeWipe');
+  let wipeTimer = 0;
+  if (wipe && !reducedMotion) {
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 128; i++) {
+      const cell = document.createElement('span');
+      const delay = ((i % 16) * 14 + Math.floor(i / 16) * 11) % 160;
+      const cls = i % 17 === 0 ? 'px-cell crimson' : (i % 11 === 0 ? 'px-cell accent' : 'px-cell');
+      cell.className = cls;
+      cell.style.animationDelay = delay + 'ms';
+      frag.appendChild(cell);
+    }
+    wipe.appendChild(frag);
+    const triggerWipe = () => {
+      wipe.classList.remove('active');
+      void wipe.offsetWidth;
+      wipe.classList.add('active');
+      clearTimeout(wipeTimer);
+      wipeTimer = setTimeout(() => wipe.classList.remove('active'), 420);
+    };
+    document.querySelectorAll('.mode-tab, .role-btn').forEach((btn) => {
+      btn.addEventListener('click', triggerWipe);
+    });
+  }
+
+  const canvas = $('appKeyCanvas');
+  const bayer = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5]
+  ];
+  let tick = 0;
+  function renderRamFrame(step) {
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const meta = THEMES[currentTheme] || THEMES['mineral-dusk'];
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.fillStyle = meta.ramBg;
+    ctx.fillRect(0, 0, w, h);
+
+    const cell = 6;
+    const cols = Math.floor(w / cell);
+    const rows = Math.floor(h / cell);
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const wave = Math.sin((x + step * 0.6) * 0.24) * Math.cos((y - step * 0.2) * 0.38);
+        const val = 0.5 + 0.5 * wave;
+        const threshold = (bayer[y & 3][x & 3] + 0.5) / 16;
+        if (val > threshold) {
+          const hot = ((x * 7 + y * 13 + step) % 29) === 0;
+          ctx.fillStyle = hot ? meta.ramSpark : meta.ramPrimary;
+          ctx.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2);
+        }
+      }
+    }
+  }
+  ramFrameFn = renderRamFrame;
+
+  setTheme('mineral-dusk');
+  setBgCanvasEnabled(!reducedMotion);
+
+  if (canvas) {
+    renderRamFrame(0);
+    if (!reducedMotion) {
+      setInterval(() => {
+        if (document.hidden || camoActive) return;
+        tick = (tick + 1) & 1023;
+        renderRamFrame(tick);
+      }, 65);
+    }
+  }
+}
+
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPremiumShell, { once: true });
+  } else {
+    initPremiumShell();
+  }
+}
+
+
+// Opt-in update check. Nothing here runs until the user clicks, and nothing about the session is sent.
+
+
+const UPDATE_API = 'https://api.github.com/repos/nexuslinkproductions/ephemeral-chat/commits/main';
+const UPDATE_RAW = 'https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/';
+
+async function updateGet(fetchFn, url, headers) {
+  const r = await fetchFn(url, {
+    cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+    headers: headers || {}, signal: AbortSignal.timeout(8000)
+  });
+  if (!r.ok) throw new Error('GitHub answered ' + r.status);
+  return r;
+}
+
+// A committed build cannot contain the SHA of the commit that ships it, so head != app commit proves
+// nothing. The release manifest at head says which build is current.
+async function checkForUpdate(currentCommit, fetchFn = fetch) {
+  const res = await updateGet(fetchFn, UPDATE_API, { Accept: 'application/vnd.github.sha' });
+  const head = (await res.text()).trim();
+  if (!/^[0-9a-f]{40}$/.test(head)) throw new Error('Unexpected answer from GitHub');
+  // Pinned to head, so manifest and file always come from the same commit.
+  const base = UPDATE_RAW + head + '/03-build/output/';
+  const m = await (await updateGet(fetchFn, base + 'latest.json')).json();
+  if (!m || !/^[0-9a-f]{64}$/.test(m.sha256) || !/^[0-9a-f]{7}(\+dirty)?$/.test(m.commit)) {
+    throw new Error('Release manifest is damaged');
+  }
+  return {
+    upToDate: m.commit === currentCommit,
+    commit: m.commit,
+    sha256: m.sha256,
+    url: base + 'ephemeral-chat-v3.html'
+  };
+}
+async function downloadVerified(update, fetchFn = fetch) {
+  const bytes = new Uint8Array(await (await updateGet(fetchFn, update.url)).arrayBuffer());
+  if (await sha256Hex(bytes) !== update.sha256) throw new Error('Hash mismatch. Nothing was saved.');
+  return bytes;
+}
+
+
+// Ephemeral Chat v3 application. Wires WebCrypto E2EE, WebRTC transport,
+// SAS verification, relay signaling, invite fragments and the room controls.
+
+
+
+
+
+
+
+
+// Filled in by build-v3.mjs.
+const APP_VERSION = '3.2.0';
+const APP_COMMIT = '298d104+dirty';
+const APP_BUILD_SHA256 = 'db0446cea829a6af8d5486d41c83f9209cb570c79167d028288a85cf42fd1363';
+const LAUNCHER_RAW = 'https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/';
+
+const VPS_CHARS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+// Zero external network: no STUN server, no CDN. Host candidates are gathered
+// as mDNS (.local) addresses by the browser, which keeps every byte on the LAN.
+const PEER_CFG = { iceCandidatePoolSize: 2 };
+
+// ---- state ----
+let phase = 'forge';
+let role = 'offer';           // 'offer' host, 'join' peer
+let pc = null;
+let dc = null;
+let sid = '';
+let myEph = null;
+let myStat = null;
+let suite = '';
+let rk = null;
+let ckS = null;
+let ckR = null;
+let nS = 0;
+let nR = 0;
+let sendDir = 0;
+let recvDir = 1;
+let sasText = '';
+let localConfirmed = false;
+let peerConfirmed = false;
+let sasOkSent = false;
+let unlocked = false;
+let pendingFrames = [];
+let relayUrl = '';
+let relaySlot = '';
+let relayWrapBytes = null;
+let relayClean = '';
+let relayToken = '';
+let pollTimer = 0;
+let lastOfferCode = '';
+let lastAnswerCode = '';
+let ended = false;
+
+// ---- dom refs (filled in boot) ----
+const el = {};
+function cacheEls() {
+  const ids = [
+    'stageForge', 'stageVerify', 'stageLive', 'sasGrid', 'sasState', 'sasMatch', 'sasMismatch',
+    'chatLog', 'chatInput', 'chatSend', 'offerOut', 'offerState', 'answerIn', 'hostState',
+    'connectBtn', 'offerIn', 'joinState', 'replyBtn', 'answerOut', 'copyReply', 'copyOffer',
+    'createInviteBtn', 'directLink', 'copyDirectLink', 'directLinkRow',
+    'relayUrl', 'relayCreate', 'relayRoomCode', 'relayInviteLink', 'relayCopyLink',
+    'relayHostOut', 'relayHostState', 'relayRoomIn', 'relayJoin', 'relayJoinState', 'relayQr',
+    'btnDrawer', 'drawer', 'scrim', 'btnLock', 'btnBurn', 'btnPanic', 'drawerSuite', 'toast',
+    'btnCamo', 'btnDrawerCamo', 'btnCamoResume', 'btnCamoWipe', 'themePopover', 'btnTheme',
+    'drawerRelayUrl', 'btnApplyRelay', 'btnClearRelay', 'drawerRelayState', 'buildShaStamp', 'btnCopyBuildSha',
+    'btnUpdate', 'updateState', 'updateResult', 'btnUpdateGet', 'updateCmd', 'updateCmdCopy'
+  ];
+  for (const id of ids) el[id] = $(id);
+}
+
+// ---- stage machine ----
+function setPhase(p) {
+  phase = p;
+  const map = { forge: 'stageForge', verify: 'stageVerify', live: 'stageLive' };
+  for (const key of Object.keys(map)) {
+    const sec = el[map[key]];
+    if (sec) sec.hidden = key !== p;
+  }
+  if (p === 'verify' || p === 'live') {
+    if (el.btnLock) el.btnLock.disabled = false;
+    if (el.btnBurn) el.btnBurn.disabled = false;
+  }
+  const order = ['forge', 'verify', 'live'];
+  const idx = order.indexOf(p);
+  document.querySelectorAll('.stage-dot').forEach((d, i) => {
+    d.classList.toggle('on', i === idx);
+    d.classList.toggle('done', i < idx);
+  });
+}
+
+// ---- crypto helpers ----
+async function initKeys(prefer) {
+  suite = prefer || (await pickSuite());
+  if (suite !== 'P-256') {
+    try {
+      myEph = await genKeyPair('X25519');
+      myStat = await genKeyPair('X25519');
+      suite = 'X25519';
+    } catch (_) {
+      suite = 'P-256';
+    }
+  }
+  if (suite === 'P-256') {
+    myEph = await genKeyPair('P-256');
+    myStat = await genKeyPair('P-256');
+  }
+  return { eph: b64u(myEph.pub), stat: b64u(myStat.pub), suite };
+}
+
+function fpOf(sdp) {
+  const m = /a=fingerprint:sha-256\s+([0-9A-Fa-f:]+)/.exec(String(sdp || ''));
+  return m ? m[1].replace(/:/g, '').toLowerCase() : '';
+}
+
+async function deriveKeys(r, env) {
+  const ephPeer = ub64u(env.eph);
+  const statPeer = ub64u(env.stat);
+  let d1, d2, d3;
+  if (r === 'offer') {
+    d1 = await deriveShared(myEph.priv, ephPeer, suite);
+    d2 = await deriveShared(myEph.priv, statPeer, suite);
+    d3 = await deriveShared(myStat.priv, ephPeer, suite);
+  } else {
+    d1 = await deriveShared(myEph.priv, ephPeer, suite);
+    d2 = await deriveShared(myStat.priv, ephPeer, suite);
+    d3 = await deriveShared(myEph.priv, statPeer, suite);
+  }
+  if (env.suite && env.suite !== suite) throw new Error('Incompatible cipher suite');
+  const fps = [String(env.fpSelf || '').toLowerCase(), String(env.fpPeer || '').toLowerCase()].sort();
+  const ephs = [b64u(myEph.pub), env.eph].sort();
+  const stats = [b64u(myStat.pub), env.stat].sort();
+  const th = await sha256(concat(
+    TE.encode('eph-v3-transcript'),
+    TE.encode(fps[0]), TE.encode(fps[1]),
+    TE.encode(ephs[0]), TE.encode(ephs[1]),
+    TE.encode(stats[0]), TE.encode(stats[1]),
+    TE.encode(suite)
+  ));
+  sasText = await sasFrom(th);
+  rk = await hkdf(concat(d1, d2, d3), Z32, TE.encode('eph-v3-root'), 32);
+  d1.fill(0); d2.fill(0); d3.fill(0);
+  const o2j = await hkdf(TE.encode('eph-v3-chain'), rk, TE.encode('o2j'), 32);
+  const j2o = await hkdf(TE.encode('eph-v3-chain'), rk, TE.encode('j2o'), 32);
+  if (r === 'offer') { ckS = o2j; ckR = j2o; } else { ckS = j2o; ckR = o2j; }
+  sendDir = r === 'offer' ? 0 : 1;
+  recvDir = 1 - sendDir;
+  nS = 0; nR = 0;
+  return sasText;
+}
+
+async function stepSend() {
+  const mk = await hmac(ckS, Uint8Array.of(1));
+  const next = await hmac(ckS, Uint8Array.of(2));
+  ckS.fill(0);
+  ckS = next;
+  return { mk, counter: nS++ };
+}
+
+async function stepRecv() {
+  const mk = await hmac(ckR, Uint8Array.of(1));
+  const next = await hmac(ckR, Uint8Array.of(2));
+  ckR.fill(0);
+  ckR = next;
+  return { mk, counter: nR++ };
+}
+
+function frameIv(counter, dir) {
+  const b = new Uint8Array(12);
+  b[0] = dir;
+  new DataView(b.buffer).setBigUint64(4, BigInt(counter));
+  return b;
+}
+
+// ---- codes ----
+function packCode(env) {
+  return 'E3.1.' + b64u(TE.encode(JSON.stringify(env)));
+}
+
+function unpackCode(text) {
+  let t = String(text || '').trim();
+  t = t.replace(/^```[a-z0-9]*\s*/i, '').replace(/\s*```$/i, '').replace(/[`'"]/g, '').replace(/\s+/g, '');
+  const parts = t.split('.');
+  if (parts.length !== 3 || parts[0] !== 'E3' || parts[1] !== '1') throw new Error('That is not a v3 code');
+  let env;
+  try { env = JSON.parse(TD.decode(ub64u(parts[2]))); } catch (_) { throw new Error('That code is damaged'); }
+  if (!env || env.v !== 3) throw new Error('That code is from a different version');
+  return env;
+}
+
+// ---- webrtc ----
+function newPeer() {
+  return new RTCPeerConnection(PEER_CFG);
+}
+
+function iceDone(p) {
+  return new Promise((resolve) => {
+    if (p.iceGatheringState === 'complete') return resolve();
+    const to = setTimeout(done, 2500);
+    function done() { p.removeEventListener('icegatheringstatechange', check); clearTimeout(to); resolve(); }
+    function check() { if (p.iceGatheringState === 'complete') done(); }
+    p.addEventListener('icegatheringstatechange', check);
+  });
+}
+
+function bindChannel(ch) {
+  dc = ch;
+  ch.onopen = () => {
+    addSys('Channel open. Verifying the safety number.');
+    if (localConfirmed && !sasOkSent) {
+      sasOkSent = true;
+      sendMsg({ t: 'sas-ok' }).catch(() => { sasOkSent = false; });
+    }
+  };
+  ch.onmessage = (ev) => onFrame(ev.data);
+  ch.onclose = () => { if (!ended) addSys('Connection closed.'); };
+}
+
+async function onFrame(data) {
+  let f;
+  try {
+    const o = JSON.parse(data);
+    if (!o || o.t !== 'f' || typeof o.iv !== 'string' || typeof o.ct !== 'string' || typeof o.c !== 'number') return;
+    f = o;
+  } catch (_) { return; }
+  if (!ckR || f.c !== nR) {
+    addSys('A frame failed sequence check.');
+    return;
+  }
+  let mk;
+  let next;
+  try {
+    mk = await hmac(ckR, Uint8Array.of(1));
+    const key = await hkdfKey(mk, Z32, TE.encode('eph-v3-aead'));
+    const iv = ub64u(f.iv);
+    const aad = TE.encode('eph-v3|' + recvDir + '|' + nR);
+    const plain = new Uint8Array(await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv, additionalData: aad }, key, ub64u(f.ct)
+    ));
+    next = await hmac(ckR, Uint8Array.of(2));
+    ckR.fill(0);
+    ckR = next;
+    nR++;
+    const obj = JSON.parse(TD.decode(plain));
+    mk.fill(0);
+    handleObj(obj);
+  } catch (_) {
+    if (mk) mk.fill(0);
+    if (next) next.fill(0);
+    addSys('A frame failed to authenticate.');
+  }
+}
+
+function handleObj(obj) {
+  if (!obj || typeof obj !== 'object') return;
+  if (obj.t === 'sas-ok') {
+    peerConfirmed = true;
+    maybeUnlock();
+  } else if (obj.t === 'msg') {
+    if (!unlocked) {
+      addSys('Blocked an encrypted message received before both sides verified safety numbers.');
+      return;
+    }
+    addMsg(obj.text, false);
+  } else if (obj.t === 'lock') {
+    lockRoom(false);
+  }
+}
+
+async function sendMsg(obj) {
+  if (!dc || dc.readyState !== 'open') throw new Error('not connected');
+  const plain = TE.encode(JSON.stringify(obj));
+  const step = await stepSend();
+  const key = await hkdfKey(step.mk, Z32, TE.encode('eph-v3-aead'));
+  const iv = frameIv(step.counter, sendDir);
+  const aad = TE.encode('eph-v3|' + sendDir + '|' + step.counter);
+  const ct = new Uint8Array(await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv, additionalData: aad }, key, plain
+  ));
+  dc.send(JSON.stringify({ t: 'f', c: step.counter, iv: b64u(iv), ct: b64u(ct) }));
+  step.mk.fill(0);
+}
+
+// ---- rendering ----
+function addMsg(text, mine) {
+  const div = document.createElement('div');
+  div.className = 'msg' + (mine ? ' me' : '');
+  div.textContent = String(text);
+  el.chatLog.appendChild(div);
+  div.scrollIntoView({ block: 'end' });
+}
+
+function addSys(text) {
+  const div = document.createElement('div');
+  div.className = 'msg sys';
+  div.textContent = String(text);
+  el.chatLog.appendChild(div);
+  div.scrollIntoView({ block: 'end' });
+}
+
+function renderSas() {
+  el.sasGrid.textContent = '';
+  for (const g of groupSas(sasText)) {
+    const cell = document.createElement('div');
+    cell.className = 'sas-cell';
+    cell.textContent = g;
+    el.sasGrid.appendChild(cell);
+  }
+  el.drawerSuite.textContent = 'Suite ' + suite + ' / session ' + sid.slice(0, 8);
+}
+
+function maybeUnlock() {
+  if (unlocked || !localConfirmed || !peerConfirmed) return;
+  unlocked = true;
+  setPhase('live');
+  for (const t of pendingFrames) addMsg(t, false);
+  pendingFrames = [];
+  el.chatInput.disabled = false;
+  el.chatSend.disabled = false;
+  el.chatInput.focus();
+}
+
+// ---- direct flow ----
+async function createInvite() {
+  try {
+    ended = false;
+    await initKeys();
+    pc = newPeer();
+    bindChannel(pc.createDataChannel('chat', { ordered: true, negotiated: true, id: 0 }));
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await iceDone(pc);
+    sid = randHex(16);
+    const env = { v: 3, sid, ts: Date.now(), sdp: pc.localDescription.sdp, eph: b64u(myEph.pub), stat: b64u(myStat.pub), suite };
+    lastOfferCode = packCode(env);
+    el.offerOut.value = lastOfferCode;
+    el.offerState.textContent = 'Invite ready. Send it, then paste their reply.';
+    // one click link carrying the sealed offer
+    const wrap = crypto.getRandomValues(new Uint8Array(32));
+    const sealed = await sealEnvelope(wrap, env);
+    const link = location.href.split('#')[0] + '#' + buildKeyFragment(wrap, sealed);
+    el.directLink.value = link;
+    el.directLinkRow.hidden = false;
+    el.connectBtn.disabled = false;
+    setMode('direct');
+    setRole('host');
+  } catch (e) {
+    toast(e && e.message ? e.message : 'Could not create an invite');
+  }
+}
+
+async function acceptReply() {
+  try {
+    if (!pc) throw new Error('Create an invite first');
+    const env = unpackCode(el.answerIn.value);
+    if (env.sid !== sid) throw new Error('That reply is for a different invite');
+    await pc.setRemoteDescription({ type: 'answer', sdp: env.sdp });
+    env.fpSelf = fpOf(pc.localDescription.sdp);
+    env.fpPeer = fpOf(env.sdp);
+    await deriveKeys('offer', env);
+    renderSas();
+    setPhase('verify');
+  } catch (e) {
+    el.hostState.textContent = e && e.message ? e.message : 'Could not connect';
+    el.hostState.classList.add('err');
+  }
+}
+
+async function createReply() {
+  try {
+    ended = false;
+    const env = unpackCode(el.offerIn.value);
+    await initKeys(env.suite);
+    pc = newPeer();
+    bindChannel(pc.createDataChannel('chat', { ordered: true, negotiated: true, id: 0 }));
+    await pc.setRemoteDescription({ type: 'offer', sdp: env.sdp });
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    await iceDone(pc);
+    env.fpSelf = fpOf(pc.localDescription.sdp);
+    env.fpPeer = fpOf(env.sdp);
+    await deriveKeys('join', env);
+    lastAnswerCode = packCode({ v: 3, sid: env.sid, ts: Date.now(), sdp: pc.localDescription.sdp, eph: b64u(myEph.pub), stat: b64u(myStat.pub), suite });
+    el.answerOut.value = lastAnswerCode;
+    renderSas();
+    setPhase('verify');
+    el.joinState.textContent = 'Reply ready. Send it back.';
+  } catch (e) {
+    el.joinState.textContent = e && e.message ? e.message : 'Could not read that invite';
+    el.joinState.classList.add('err');
+  }
+}
+
+// ---- relay flow ----
+function randRoomCode() {
+  const b = new Uint8Array(6);
+  crypto.getRandomValues(b);
+  let out = '';
+  for (const x of b) out += VPS_CHARS[x % VPS_CHARS.length];
+  return out;
+}
+
+function fmtRoom(clean) {
+  return clean.slice(0, 3) + '-' + clean.slice(3);
+}
+
+async function relayCreate() {
+  try {
+    ended = false;
+    relayUrl = String(el.relayUrl.value || '').trim();
+    if (!relayUrl) throw new Error('Enter a signal server URL first');
+    await initKeys();
+    pc = newPeer();
+    bindChannel(pc.createDataChannel('chat', { ordered: true, negotiated: true, id: 0 }));
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await iceDone(pc);
+    sid = randHex(16);
+    const mat = await roomKeymat(randRoomCode());
+    relaySlot = mat.slot;
+    relayWrapBytes = mat.wrapBytes;
+    relayClean = mat.clean;
+    const env = { v: 3, sid, ts: Date.now(), sdp: pc.localDescription.sdp, eph: b64u(myEph.pub), stat: b64u(myStat.pub), suite };
+    relayToken = await putOffer(relayUrl, relaySlot, relayWrapBytes, JSON.stringify(env));
+    el.relayRoomCode.textContent = fmtRoom(mat.clean);
+    const link = location.href.split('#')[0] + '#' + buildSlotFragment(relaySlot, relayWrapBytes);
+    el.relayInviteLink.value = link;
+    el.relayHostOut.hidden = false;
+    el.relayHostState.textContent = 'Room live. Waiting for the other person to join.';
+    drawRelayQr(link);
+    startPoll();
+  } catch (e) {
+    el.relayHostState.textContent = e && e.message ? e.message : 'Could not create the room';
+    el.relayHostState.classList.add('err');
+  }
+}
+
+function drawRelayQr(link) {
+  try {
+    const m = qrEncode(TE.encode(link));
+    const pal = getQrPalette();
+    el.relayQr.hidden = false;
+    qrDraw(el.relayQr, m, pal.fg, pal.bg);
+  } catch (_) {
+    el.relayQr.hidden = true;
+  }
+}
+
+function startPoll() {
+  stopPoll();
+  const deadline = Date.now() + 120000;
+  pollTimer = setInterval(async () => {
+    if (ended) { stopPoll(); return; }
+    if (Date.now() > deadline) {
+      el.relayHostState.textContent = 'Room expired with no answer. Create a new room.';
+      stopPoll();
+      return;
+    }
+    try {
+      const ans = await getAnswer(relayUrl, relaySlot, relayWrapBytes);
+      if (!ans) return;
+      stopPoll();
+      const env = JSON.parse(ans);
+      await pc.setRemoteDescription({ type: 'answer', sdp: env.sdp });
+      env.fpSelf = fpOf(pc.localDescription.sdp);
+      env.fpPeer = fpOf(env.sdp);
+      await deriveKeys('offer', env);
+      renderSas();
+      setPhase('verify');
+    } catch (_) { /* keep polling */ }
+  }, 1200);
+}
+
+function stopPoll() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = 0; }
+}
+
+async function relayJoin() {
+  try {
+    relayUrl = String(el.relayUrl.value || '').trim();
+    if (!relayUrl) throw new Error('Enter a signal server URL first');
+    const mat = await roomKeymat(el.relayRoomIn.value);
+    relaySlot = mat.slot;
+    relayWrapBytes = mat.wrapBytes;
+    relayClean = mat.clean;
+    await relayJoinBySlot();
+  } catch (e) {
+    el.relayJoinState.textContent = e && e.message ? e.message : 'Could not join that room';
+    el.relayJoinState.classList.add('err');
+  }
+}
+
+async function relayJoinBySlot() {
+  ended = false;
+  const offerText = await getOffer(relayUrl, relaySlot, relayWrapBytes);
+  const env = JSON.parse(offerText);
+  await initKeys(env.suite);
+  pc = newPeer();
+  bindChannel(pc.createDataChannel('chat', { ordered: true, negotiated: true, id: 0 }));
+  await pc.setRemoteDescription({ type: 'offer', sdp: env.sdp });
+  const answer = await pc.createAnswer();
+  await pc.setLocalDescription(answer);
+  await iceDone(pc);
+  sid = env.sid;
+  env.fpSelf = fpOf(pc.localDescription.sdp);
+  env.fpPeer = fpOf(env.sdp);
+  await deriveKeys('join', env);
+  const replyEnv = {
+    v: 3, sid: env.sid, ts: Date.now(),
+    sdp: pc.localDescription.sdp,
+    eph: b64u(myEph.pub), stat: b64u(myStat.pub), suite
+  };
+  relayToken = await putAnswer(relayUrl, relaySlot, relayWrapBytes, JSON.stringify(replyEnv));
+  renderSas();
+  setPhase('verify');
+}
+
+// ---- incoming fragments ----
+async function autoJoinFromEnv(env) {
+  try {
+    ended = false;
+    setMode('direct');
+    setRole('join');
+    await initKeys(env.suite);
+    pc = newPeer();
+    bindChannel(pc.createDataChannel('chat', { ordered: true, negotiated: true, id: 0 }));
+    await pc.setRemoteDescription({ type: 'offer', sdp: env.sdp });
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    await iceDone(pc);
+    env.fpSelf = fpOf(pc.localDescription.sdp);
+    env.fpPeer = fpOf(env.sdp);
+    await deriveKeys('join', env);
+    lastAnswerCode = packCode({ v: 3, sid: env.sid, ts: Date.now(), sdp: pc.localDescription.sdp, eph: b64u(myEph.pub), stat: b64u(myStat.pub), suite });
+    el.answerOut.value = lastAnswerCode;
+    renderSas();
+    setPhase('verify');
+    toast('Invite imported. Send your reply back to the host.');
+  } catch (e) {
+    toast(e && e.message ? e.message : 'Could not open that invite');
+  }
+}
+
+async function autoJoinRelay(slot, wrapBytes) {
+  try {
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+      throw new Error('Open the invite link from the relay server to join automatically');
+    }
+    setMode('relay');
+    setRRole('join');
+    relayUrl = location.origin;
+    relaySlot = slot;
+    relayWrapBytes = wrapBytes;
+    await relayJoinBySlot();
+  } catch (e) {
+    toast(e && e.message ? e.message : 'Could not join that room');
+  }
+}
+
+// ---- room controls ----
+function lockRoom(byMe) {
+  if (!unlocked) return;
+  unlocked = false;
+  el.chatInput.disabled = true;
+  el.chatSend.disabled = true;
+  if (byMe) sendMsg({ t: 'lock' }).catch(() => {});
+  addSys(byMe ? 'Room locked. Messages are off.' : 'Room locked by the other side.');
+}
+
+async function burnRoomNow() {
+  ended = true;
+  stopPoll();
+  try { if (dc) dc.close(); } catch (_) {}
+  try { if (pc) pc.close(); } catch (_) {}
+  if (relaySlot && relayToken) {
+    try { await burnRoom(relayUrl, relaySlot, relayToken); } catch (_) {}
+  }
+  resetSession('Room burned. Everything is gone.');
+}
+
+function panicWipe() {
+  try {
+    if (rk) rk.fill(0);
+    if (ckS) ckS.fill(0);
+    if (ckR) ckR.fill(0);
+    if (relayWrapBytes) relayWrapBytes.fill(0);
+  } catch (_) {}
+  ended = true;
+  stopPoll();
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+  location.reload();
+}
+
+function resetSession(note) {
+  try {
+    if (rk) rk.fill(0);
+    if (ckS) ckS.fill(0);
+    if (ckR) ckR.fill(0);
+    if (relayWrapBytes) relayWrapBytes.fill(0);
+  } catch (_) {}
+  ended = false;
+  role = 'offer';
+  pc = null; dc = null; sid = '';
+  myEph = null; myStat = null; suite = '';
+  rk = null; ckS = null; ckR = null;
+  nS = 0; nR = 0; sendDir = 0; recvDir = 1;
+  sasText = ''; localConfirmed = false; peerConfirmed = false; sasOkSent = false; unlocked = false;
+  pendingFrames = []; relaySlot = ''; relayWrapBytes = null; relayClean = ''; relayToken = '';
+  lastOfferCode = ''; lastAnswerCode = '';
+  el.sasState.textContent = '';
+  el.chatLog.textContent = '';
+  el.chatInput.value = '';
+  el.chatInput.disabled = true;
+  el.chatSend.disabled = true;
+  el.offerOut.value = '';
+  el.answerIn.value = '';
+  el.offerIn.value = '';
+  el.answerOut.value = '';
+  el.relayRoomIn.value = '';
+  el.relayHostOut.hidden = true;
+  el.directLinkRow.hidden = true;
+  el.relayQr.hidden = true;
+  el.btnLock.disabled = true;
+  el.btnBurn.disabled = true;
+  setPhase('forge');
+  if (note) addSys(note);
+}
+
+// ---- ui wiring ----
+function setMode(mode) {
+  document.querySelectorAll('.mode-tab').forEach((b) => {
+    const on = b.dataset.mode === mode;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('.mode-pane').forEach((p) => {
+    p.dataset.active = p.dataset.pane === mode ? 'true' : 'false';
+  });
+}
+
+function setRole(r) {
+  role_ui = r;
+  document.querySelectorAll('[data-role]').forEach((b) => {
+    b.setAttribute('aria-pressed', b.dataset.role === r ? 'true' : 'false');
+  });
+  document.getElementById('hostPane').hidden = r !== 'host';
+  document.getElementById('joinPane').hidden = r !== 'join';
+}
+
+function setRRole(r) {
+  rrole = r;
+  document.querySelectorAll('[data-rrole]').forEach((b) => {
+    b.setAttribute('aria-pressed', b.dataset.rrole === r ? 'true' : 'false');
+  });
+  document.getElementById('relayHostPane').hidden = r !== 'host';
+  document.getElementById('relayJoinPane').hidden = r !== 'join';
+}
+
+let role_ui = 'host';
+let rrole = 'host';
+
+function openDrawer(open) {
+  el.drawer.classList.toggle('open', open);
+  el.drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+  el.scrim.classList.toggle('show', open);
+  el.btnDrawer.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+let lastEscAt = 0;
+
+function normalizePrivateRelay(raw) {
+  let u = String(raw || '').trim();
+  if (!u) return '';
+  u = u.replace(/\/+$/, '');
+  if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+  let parsed;
+  try {
+    parsed = new URL(u);
+  } catch (_) {
+    throw new Error('Enter a valid https:// or http:// relay URL');
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    throw new Error('Relay URL must use https:// or http://');
+  }
+  return parsed.origin + parsed.pathname.replace(/\/+$/, '');
+}
+
+function applyPrivateRelay() {
+  try {
+    const normalized = normalizePrivateRelay(el.drawerRelayUrl ? el.drawerRelayUrl.value : '');
+    if (!normalized) {
+      throw new Error('Enter a private relay URL first');
+    }
+    relayUrl = normalized;
+    if (el.relayUrl) el.relayUrl.value = normalized;
+    if (el.drawerRelayUrl) el.drawerRelayUrl.value = normalized;
+    if (el.drawerRelayState) {
+      el.drawerRelayState.textContent = 'Active private relay: ' + normalized + ' (RAM only).';
+      el.drawerRelayState.classList.remove('err');
+      el.drawerRelayState.classList.add('ok');
+    }
+    if (phase === 'forge') setMode('relay');
+    toast('Private relay configured in memory');
+  } catch (e) {
+    if (el.drawerRelayState) {
+      el.drawerRelayState.textContent = e && e.message ? e.message : 'Invalid relay URL';
+      el.drawerRelayState.classList.remove('ok');
+      el.drawerRelayState.classList.add('err');
+    }
+  }
+}
+
+function clearPrivateRelay() {
+  relayUrl = '';
+  if (el.relayUrl) el.relayUrl.value = '';
+  if (el.drawerRelayUrl) el.drawerRelayUrl.value = '';
+  if (el.drawerRelayState) {
+    el.drawerRelayState.textContent = 'Private relay cleared from memory.';
+    el.drawerRelayState.classList.remove('err', 'ok');
+  }
+  toast('Private relay cleared');
+}
+
+function wireEvents() {
+  document.querySelectorAll('.mode-tab').forEach((b) => {
+    b.addEventListener('click', () => setMode(b.dataset.mode));
+  });
+  document.querySelectorAll('[data-role]').forEach((b) => {
+    b.addEventListener('click', () => setRole(b.dataset.role));
+  });
+  document.querySelectorAll('[data-rrole]').forEach((b) => {
+    b.addEventListener('click', () => setRRole(b.dataset.rrole));
+  });
+  el.createInviteBtn.addEventListener('click', createInvite);
+  el.connectBtn.addEventListener('click', acceptReply);
+  el.replyBtn.addEventListener('click', createReply);
+  el.copyOffer.addEventListener('click', () => copyText(el.offerOut.value, 'Invite copied'));
+  el.copyReply.addEventListener('click', () => copyText(el.answerOut.value, 'Reply copied'));
+  el.copyDirectLink.addEventListener('click', () => copyText(el.directLink.value, 'Invite link copied'));
+  el.relayCopyLink.addEventListener('click', () => copyText(el.relayInviteLink.value, 'Invite link copied'));
+  el.relayCreate.addEventListener('click', relayCreate);
+  el.relayJoin.addEventListener('click', relayJoin);
+  el.chatSend.addEventListener('click', sendChat);
+  el.chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+  });
+  el.sasMatch.addEventListener('click', () => {
+    localConfirmed = true;
+    el.sasState.textContent = 'Confirmed on your side. Waiting for the other side.';
+    if (dc && dc.readyState === 'open' && !sasOkSent) {
+      sasOkSent = true;
+      sendMsg({ t: 'sas-ok' }).catch(() => { sasOkSent = false; });
+    }
+    maybeUnlock();
+  });
+  el.sasMismatch.addEventListener('click', () => {
+    ended = true;
+    stopPoll();
+    try { if (dc) dc.close(); } catch (_) {}
+    try { if (pc) pc.close(); } catch (_) {}
+    resetSession('The safety numbers did not match. Session ended before anything was shared.');
+    setPhase('forge');
+  });
+  el.btnDrawer.addEventListener('click', () => openDrawer(!el.drawer.classList.contains('open')));
+  el.scrim.addEventListener('click', () => openDrawer(false));
+  el.btnLock.addEventListener('click', () => lockRoom(true));
+  el.btnBurn.addEventListener('click', burnRoomNow);
+  el.btnPanic.addEventListener('click', panicWipe);
+  if (el.btnCamo) el.btnCamo.addEventListener('click', () => { openDrawer(false); toggleCamo(); });
+  if (el.btnDrawerCamo) el.btnDrawerCamo.addEventListener('click', () => { openDrawer(false); setCamo(true); });
+  if (el.btnCamoResume) el.btnCamoResume.addEventListener('click', () => setCamo(false));
+  if (el.btnCamoWipe) el.btnCamoWipe.addEventListener('click', panicWipe);
+  if (el.btnApplyRelay) el.btnApplyRelay.addEventListener('click', applyPrivateRelay);
+  if (el.btnClearRelay) el.btnClearRelay.addEventListener('click', clearPrivateRelay);
+  if (el.relayUrl && el.drawerRelayUrl) {
+    el.relayUrl.addEventListener('input', () => { el.drawerRelayUrl.value = el.relayUrl.value; });
+  }
+  if (el.btnCopyBuildSha) {
+    el.btnCopyBuildSha.addEventListener('click', () => copyText(APP_BUILD_SHA256, 'Build SHA-256 stamp copied'));
+  }
+  el.btnUpdate.addEventListener('click', onCheckUpdate);
+  el.btnUpdateGet.addEventListener('click', onDownloadUpdate);
+  el.updateCmdCopy.addEventListener('click', () => copyText(el.updateCmd.value, 'Command copied'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const now = Date.now();
+    if (now - lastEscAt <= 450) {
+      lastEscAt = 0;
+      openDrawer(false);
+      toggleCamo();
+      return;
+    }
+    lastEscAt = now;
+    if (!isCamoActive()) {
+      openDrawer(false);
+      if (el.themePopover && !el.themePopover.hidden) {
+        el.themePopover.hidden = true;
+        if (el.btnTheme) el.btnTheme.setAttribute('aria-expanded', 'false');
+      }
+    }
+  });
+  window.addEventListener('hashchange', handleHash);
+}
+
+async function sendChat() {
+  const t = el.chatInput.value.trim();
+  if (!t || !unlocked) return;
+  try {
+    await sendMsg({ t: 'msg', text: t });
+    addMsg(t, true);
+    el.chatInput.value = '';
+  } catch (e) {
+    toast(e && e.message ? e.message : 'Send failed');
+  }
+}
+
+function copyText(text, okMsg) {
+  if (!text) return;
+  const done = () => toast(okMsg);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+
+function fallbackCopy(text, done) {
+  const ta = document.createElement('textarea');
+  text = ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); } catch (_) {}
+  ta.remove();
+}
+
+// ---- updates (only ever started by a click) ----
+let update = null;
+
+function updateCommand() {
+  if (/Windows/.test(navigator.userAgent)) {
+    return 'irm ' + LAUNCHER_RAW + '03-build/output/icon/install-windows.ps1 | iex';
+  }
+  return 'd="$HOME/.local/share/ephemeral-chat"; mkdir -p "$d" && curl -fsSL -o "$d/launch-and-update.sh" ' +
+    LAUNCHER_RAW + 'scripts/launch-and-update.sh && bash "$d/launch-and-update.sh"';
+}
+
+async function onCheckUpdate() {
+  el.btnUpdate.disabled = true;
+  el.updateResult.hidden = true;
+  el.updateState.textContent = 'Asking GitHub.';
+  try {
+    update = await checkForUpdate(APP_COMMIT);
+    if (update.upToDate) {
+      el.updateState.textContent = 'Up to date (' + APP_COMMIT + ').';
+    } else {
+      el.updateState.textContent = 'Update available (' + update.commit + ').';
+      el.updateCmd.value = updateCommand();
+      el.updateResult.hidden = false;
+    }
+  } catch (e) {
+    el.updateState.textContent = 'Could not check for updates. ' + (e && e.message ? e.message : '');
+  }
+  el.btnUpdate.disabled = false;
+}
+
+// A plain link would only show the source (GitHub serves it as text), so verify and save it here.
+async function onDownloadUpdate() {
+  try {
+    const bytes = await downloadVerified(update);
+    const href = URL.createObjectURL(new Blob([bytes], { type: 'text/html' }));
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = 'ephemeral-chat-v3.html';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(href), 10000);
+    toast('Verified and saved. Open the new file to use it.');
+  } catch (e) {
+    toast(e && e.message ? e.message : 'Download failed');
+  }
+}
+
+// ---- boot & fragment routing ----
+async function handleHash() {
+  if (phase !== 'forge') return;
+  const h = location.hash;
+  if (!h || h.length < 4) return;
+  const kf = parseKeyFragment(h);
+  if (kf) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+    try {
+      const env = await openEnvelope(kf.wrapBytes, kf.sealedB64);
+      await autoJoinFromEnv(env);
+    } catch (e) {
+      toast('Could not open the invite link');
+    }
+    return;
+  }
+  const sf = parseSlotFragment(h);
+  if (sf) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+    await autoJoinRelay(sf.slot, sf.wrapBytes);
+  }
+}
+
+async function boot() {
+  document.documentElement.dataset.build = APP_VERSION + ' ' + APP_COMMIT;
+  cacheEls();
+  wireEvents();
+  if (el.buildShaStamp) el.buildShaStamp.textContent = APP_BUILD_SHA256;
+  setPhase('forge');
+  el.btnLock.disabled = false;
+  el.btnBurn.disabled = false;
+  await handleHash();
+}
+
+boot();
+
+})();
+</script>
+</body>
+
+</html>

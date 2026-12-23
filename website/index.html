@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://nexus-pulse-murex.vercel.app; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Private peer-to-peer WebCrypto chat in browser RAM with X25519, AES-256-GCM, 60-digit verification, seven custom themes, Panic Camouflage, zero accounts, and instant burn.">
+<title>Ephemeral Chat | Private Chat That Never Touches Disk</title>
+<link rel="canonical" href="https://ephemeral.nexuslink.gg/">
+<link rel="alternate" type="text/markdown" href="./index.md">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ephemeral Chat">
+<meta property="og:title" content="Ephemeral Chat | Private Chat That Never Touches Disk">
+<meta property="og:description" content="Browser-RAM encrypted rooms with 60-digit verification, seven built-in themes, Panic Camouflage, zero accounts, and instant mutual burn.">
+<meta property="og:url" content="https://ephemeral.nexuslink.gg/">
+<meta property="og:image" content="https://ephemeral.nexuslink.gg/img/live-proof-poster.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ephemeral Chat | Private Chat That Never Touches Disk">
+<meta name="twitter:description" content="Browser-RAM encrypted rooms with 60-digit verification, zero accounts, and instant mutual burn.">
+<meta name="twitter:image" content="https://ephemeral.nexuslink.gg/img/live-proof-poster.webp">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://ephemeral.nexuslink.gg/#app",
+      "name": "Ephemeral Chat v3",
+      "url": "https://ephemeral.nexuslink.gg/",
+      "description": "Single-file peer-to-peer WebCrypto messenger running strictly in browser RAM with X25519 key agreement, AES-256-GCM encryption, 60-digit verification, seven built-in themes, Panic Camouflage, zero accounts, and zero disk writes.",
+      "applicationCategory": "CommunicationApplication",
+      "operatingSystem": "MacOS, Windows, Linux, Web",
+      "softwareVersion": "3",
+      "softwareRequirements": "Chromium desktop or mobile browser, or modern browser with WebCrypto and WebRTC",
+      "isAccessibleForFree": true,
+      "featureList": [
+        "WebCrypto X25519 key agreement with P-256 fallback",
+        "AES-256-GCM authenticated encryption in browser RAM",
+        "60-digit safety code verification",
+        "120-second volatile RAM blind relay",
+        "Seven built-in self-contained themes and Esc x2 Panic Camouflage",
+        "SHA-256 verified opt-in updates and MacOS, Windows, and Linux launchers"
+      ],
+      "sameAs": "https://github.com/nexuslinkproductions/ephemeral-chat",
+      "publisher": { "@id": "https://nexuslink.gg/#organization" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://ephemeral.nexuslink.gg/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which browsers work best with Ephemeral Chat?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Chromium desktop and mobile browsers such as Chrome, Brave, Edge, and Chromium are the primary tested target, alongside modern browsers with WebCrypto and WebRTC DataChannel support. The MacOS, Windows, and Linux launchers open a dedicated Chromium profile with extensions disabled."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can the blind relay read messages or handshake keys?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The blind relay holds sealed E3.1 handshake blobs in volatile RAM for up to 120 seconds before purging them. Once paired, messages flow directly peer-to-peer over WebRTC."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do both peers prevent invite interception?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Both people compare the 60-digit safety code derived from their shared session keys over a separate voice call or trusted channel before chatting. Any middleman key changes the code immediately."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Ephemeral Chat write anything to disk or browser storage?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Zero bytes. Ephemeral Chat uses no cookies, no localStorage, no IndexedDB, and no service workers. Closing the tab or clicking Burn Room clears volatile session state immediately."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do verified updates work without background telemetry?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Inside the app, nothing connects while idle. Pressing Check for Updates contacts GitHub, verifies the SHA-256 digest from latest.json pinned to one commit, and downloads the updated file. The MacOS, Windows, and Linux launchers run the same SHA-256 check at start time unless EPHEMERAL_OFFLINE=1 is set."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://nexuslink.gg/#organization",
+      "name": "Nexus Link",
+      "url": "https://nexuslink.gg/",
+      "founder": [
+        { "@type": "Person", "name": "Marcel Spatz" },
+        { "@type": "Person", "name": "Aleksejs Zuravlovs" }
+      ],
+      "address": { "@type": "PostalAddress", "addressLocality": "Gozo", "addressCountry": "MT" }
+    }
+  ]
+}
+</script>
+<link rel="icon" type="image/svg+xml" href="./img/triquetra-icon.svg">
+<link rel="preload" href="./fonts/redhatdisplay.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./styles.css">
+<script defer src="./pulse.js" data-site="ephemeral-chat" data-endpoint="https://nexus-pulse-murex.vercel.app/api/collect"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to Content</a>
+
+<header class="topbar" id="top">
+  <div class="container topbar-inner">
+    <a class="brand" href="#top" aria-label="Ephemeral Chat Home">
+      <img class="brand-mark" src="./img/triquetra-icon.svg" alt="" width="28" height="28">
+      <span class="brand-name">Ephemeral Chat</span>
+    </a>
+
+    <nav class="nav-links" id="primaryNav" aria-label="Primary">
+      <a href="#how-it-works">How It Works</a>
+      <a href="#themes">Themes</a>
+      <a href="#platforms">Platforms</a>
+      <a href="#sovereign">Sovereign Groups</a>
+      <a href="#security">Security</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <a class="btn btn-primary btn-sm" href="./app.html" data-pulse-goal="launch_room_nav">Launch Private Room</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle Menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="hero" aria-labelledby="hero-title">
+    <canvas class="hero-ambient" id="heroAmbient" aria-hidden="true"></canvas>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-title">Private Chat That <span class="tone-sand">Never Touches Disk</span></h1>
+        <p class="hero-sub">Open an end-to-end encrypted room in browser RAM. Verify 60 digits, create zero accounts, and burn every key on exit.</p>
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" href="./app.html" data-pulse-goal="launch_room_hero">Launch Private Room</a>
+          <a class="btn btn-secondary" href="#platforms" data-pulse-goal="jump_platforms_hero">Download for MacOS, Windows &amp; Linux</a>
+        </div>
+        <dl class="hero-stats" aria-label="Core Guarantees">
+          <div class="hero-stat">
+            <dt>Disk Footprint</dt>
+            <dd>0 Bytes</dd>
+          </div>
+          <div class="hero-stat">
+            <dt>Encryption</dt>
+            <dd>X25519 + AES-256-GCM</dd>
+          </div>
+          <div class="hero-stat">
+            <dt>Relay TTL</dt>
+            <dd>120s RAM Only</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="sim-frame" id="simShell" data-sim-theme="mineral-dusk" data-sim-state="live" aria-label="Interactive Ephemeral Chat Room Simulator">
+        <canvas class="sim-canvas" id="simCanvas" aria-hidden="true"></canvas>
+        <div class="sim-surface">
+          <div class="sim-header">
+            <div class="sim-room-id">
+              <span class="sim-dot" id="simStatusDot" aria-hidden="true"></span>
+              <span class="sim-room-label" id="simRoomLabel">Room #E3.1</span>
+              <span class="sim-cipher-tag" id="simStateLabel">AES-256-GCM</span>
+            </div>
+            <div class="sim-telemetry" aria-live="polite">
+              <span id="simDiskStat">0 Bytes on Disk</span>
+              <span class="sim-sep" aria-hidden="true">/</span>
+              <span id="simMsgStat">2 RAM Frames</span>
+            </div>
+          </div>
+
+          <div class="sim-theme-bar" role="group" aria-label="Live Simulator Themes">
+            <button type="button" class="sim-theme-btn is-active" data-sim-pick="mineral-dusk" aria-pressed="true">Mineral Dusk</button>
+            <button type="button" class="sim-theme-btn" data-sim-pick="matrix-rain" aria-pressed="false">Matrix Rain</button>
+            <button type="button" class="sim-theme-btn" data-sim-pick="limestone-paper" aria-pressed="false">Limestone Paper</button>
+            <button type="button" class="sim-theme-btn" data-sim-pick="kyoto-ember" aria-pressed="false">Kyoto Ember</button>
+          </div>
+
+          <div class="sim-sas-drawer" id="simSasPanel" hidden>
+            <div class="sim-sas-head">
+              <strong>60-Digit Safety Code Match</strong>
+              <span class="sim-sas-status" id="simSasBadge">Verified Out of Band</span>
+            </div>
+            <code class="sim-sas-digits" id="simSasDigits">48291 07364 91528 60417 32895 14062 77319 85240 61903 24581 93047 56128</code>
+          </div>
+
+          <div class="sim-feed" id="simFeed" aria-live="polite" aria-label="Simulated Encrypted Messages">
+            <article class="sim-msg sim-msg-peer">
+              <div class="sim-msg-meta">
+                <span>Peer B</span>
+                <code>GCM #01</code>
+              </div>
+              <p>Handshake sealed over blind relay. Confirmed 60 digits on voice.</p>
+            </article>
+            <article class="sim-msg sim-msg-self">
+              <div class="sim-msg-meta">
+                <span>You (Tab RAM)</span>
+                <code>GCM #02</code>
+              </div>
+              <p>Keys locked in memory. Sending the audit credentials before we burn.</p>
+            </article>
+          </div>
+
+          <div class="sim-burn-panel" id="simBurnPanel" hidden aria-live="assertive">
+            <div class="sim-burn-head">
+              <strong>Room Burned &amp; Keys Zeroed</strong>
+              <span class="sim-burn-zero">0 Bytes on Disk</span>
+            </div>
+            <pre class="sim-zero-dump" aria-label="Zeroed Memory Buffer">X25519_PRIV : 0000 0000 0000 0000 0000 0000 0000 0000
+AES256_KEY  : 0000 0000 0000 0000 0000 0000 0000 0000
+FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
+            <button type="button" class="btn btn-primary btn-sm" id="simResetBtn">Forge Fresh Room</button>
+          </div>
+
+          <div class="sim-actions" id="simActions">
+            <button type="button" class="sim-act-btn sim-act-primary" id="simSendBtn" data-pulse-goal="sim_send">Send Encrypted Line</button>
+            <button type="button" class="sim-act-btn" id="simVerifyBtn" data-pulse-goal="sim_verify">Verify 60 Digits</button>
+            <button type="button" class="sim-act-btn sim-act-burn" id="simBurnBtn" data-pulse-goal="sim_burn">Burn Room</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="how-it-works" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="how-title">How a Private Session Works</h2>
+        <p class="section-lead">Every key is forged inside one browser tab and disappears the instant either person closes or burns the room.</p>
+      </div>
+
+      <figure class="arch-figure">
+        <svg class="arch-svg" viewBox="0 0 1080 280" role="img" aria-label="Architecture diagram showing Peer A tab RAM, 120-second blind relay for sealed E3.1 invites, direct WebRTC AES-256-GCM tunnel, and Peer B tab RAM with 60-digit SAS verification and mutual burn">
+          <defs>
+            <linearGradient id="tunnelGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#6ad8b4" stop-opacity="0.9"/>
+              <stop offset="50%" stop-color="#d8c8b0" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#6ad8b4" stop-opacity="0.9"/>
+            </linearGradient>
+            <pattern id="ramDots" width="16" height="16" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" fill="#d8c8b0" fill-opacity="0.16"/>
+            </pattern>
+          </defs>
+
+          <rect x="8" y="8" width="1064" height="264" rx="16" fill="#0d151e" stroke="#253646" stroke-width="1.5"/>
+          <rect x="16" y="16" width="1048" height="248" rx="12" fill="url(#ramDots)"/>
+
+          <g>
+            <rect x="44" y="42" width="268" height="196" rx="12" fill="#131f2b" stroke="#6ad8b4" stroke-opacity="0.55" stroke-width="1.5"/>
+            <rect x="62" y="60" width="232" height="32" rx="6" fill="#1a2a38"/>
+            <circle cx="78" cy="76" r="5" fill="#6ad8b4"/>
+            <text x="94" y="81" fill="#edf2ef" font-family="Red Hat Display, sans-serif" font-size="15" font-weight="700">Peer A Browser RAM</text>
+            <text x="64" y="122" fill="#a9bac0" font-family="Manrope, sans-serif" font-size="14">Ephemeral X25519 Keypair</text>
+            <text x="64" y="148" fill="#a9bac0" font-family="Manrope, sans-serif" font-size="14">Zero Cookies / IndexedDB</text>
+            <rect x="62" y="170" width="232" height="46" rx="8" fill="#0c131b" stroke="#293b4b" stroke-width="1"/>
+            <text x="76" y="198" fill="#6ad8b4" font-family="IBM Plex Mono, monospace" font-size="14">E3.1 Sealed Invite Out</text>
+          </g>
+
+          <g>
+            <rect x="406" y="34" width="268" height="104" rx="12" fill="#17232f" stroke="#d8c8b0" stroke-opacity="0.55" stroke-width="1.5"/>
+            <circle cx="428" cy="60" r="5" fill="#d8c8b0"/>
+            <text x="442" y="65" fill="#edf2ef" font-family="Red Hat Display, sans-serif" font-size="15" font-weight="700">120s Blind RAM Relay</text>
+            <text x="424" y="92" fill="#a9bac0" font-family="Manrope, sans-serif" font-size="14">Opaque handshake blob only</text>
+            <text x="424" y="116" fill="#d8c8b0" font-family="IBM Plex Mono, monospace" font-size="14">TTL 120s -> Auto Purge</text>
+          </g>
+
+          <path d="M 312 90 L 402 90" fill="none" stroke="#d8c8b0" stroke-width="2" stroke-dasharray="6 5"/>
+          <polygon points="404,90 394,84 394,96" fill="#d8c8b0"/>
+          <path d="M 674 90 L 764 90" fill="none" stroke="#d8c8b0" stroke-width="2" stroke-dasharray="6 5"/>
+          <polygon points="766,90 756,84 756,96" fill="#d8c8b0"/>
+
+          <g>
+            <rect x="382" y="168" width="316" height="72" rx="12" fill="#112126" stroke="#6ad8b4" stroke-width="1.75"/>
+            <text x="540" y="198" text-anchor="middle" fill="#6ad8b4" font-family="Red Hat Display, sans-serif" font-size="15" font-weight="700">Direct WebRTC P2P Tunnel</text>
+            <text x="540" y="222" text-anchor="middle" fill="#edf2ef" font-family="IBM Plex Mono, monospace" font-size="14">AES-256-GCM + 60-Digit SAS</text>
+          </g>
+
+          <line x1="314" y1="204" x2="378" y2="204" stroke="url(#tunnelGrad)" stroke-width="3"/>
+          <polygon points="312,204 322,198 322,210" fill="#6ad8b4"/>
+          <line x1="702" y1="204" x2="766" y2="204" stroke="url(#tunnelGrad)" stroke-width="3"/>
+          <polygon points="768,204 758,198 758,210" fill="#6ad8b4"/>
+
+          <g>
+            <rect x="768" y="42" width="268" height="196" rx="12" fill="#131f2b" stroke="#6ad8b4" stroke-opacity="0.55" stroke-width="1.5"/>
+            <rect x="786" y="60" width="232" height="32" rx="6" fill="#1a2a38"/>
+            <circle cx="802" cy="76" r="5" fill="#6ad8b4"/>
+            <text x="818" y="81" fill="#edf2ef" font-family="Red Hat Display, sans-serif" font-size="15" font-weight="700">Peer B Browser RAM</text>
+            <text x="788" y="122" fill="#a9bac0" font-family="Manrope, sans-serif" font-size="14">Confirm 60-Digit Safety Code</text>
+            <text x="788" y="148" fill="#a9bac0" font-family="Manrope, sans-serif" font-size="14">Fresh Key Per Message Frame</text>
+            <rect x="786" y="170" width="232" height="46" rx="8" fill="#1d1418" stroke="#e05348" stroke-opacity="0.65" stroke-width="1"/>
+            <text x="800" y="198" fill="#f39189" font-family="IBM Plex Mono, monospace" font-size="14">Mutual Burn -> 0 B Left</text>
+          </g>
+        </svg>
+      </figure>
+
+      <div class="flow-grid">
+        <article class="card">
+          <h3>Forge Keys in Tab RAM</h3>
+          <p>Both browsers generate fresh X25519 keypairs inside volatile memory. Cookies, IndexedDB, localStorage, and service workers stay empty.</p>
+        </article>
+        <article class="card">
+          <h3>Seal Invite via 120s Blind Relay</h3>
+          <p>Pass a single E3.1 invite code directly or through a 120-second RAM-only blind relay that sees only opaque encrypted handshake blobs.</p>
+        </article>
+        <article class="card">
+          <h3>Verify 60 Digits &amp; Burn on Exit</h3>
+          <p>Match the 60-digit safety code over voice or a trusted channel, chat peer-to-peer over WebRTC, and wipe every key the second either person exits.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="themes" aria-labelledby="themes-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="themes-title">Seven Themes &amp; Instant Panic Shield</h2>
+        <p class="section-lead">Switch between eye-comfort mineral slate, daylight paper, or live canvas rooms. All seven themes run inside the single HTML file with zero external assets.</p>
+      </div>
+
+      <div class="theme-grid" role="group" aria-label="Built-in Ephemeral Chat Themes">
+        <button type="button" class="theme-card is-selected" data-theme-card="mineral-dusk" aria-pressed="true">
+          <div class="theme-preview tp-mineral-dusk" aria-hidden="true">
+            <div class="tp-bar"><span></span><span></span></div>
+            <div class="tp-row tp-row-a"></div>
+            <div class="tp-row tp-row-b"></div>
+          </div>
+          <div class="theme-meta">
+            <h3>Mineral Dusk</h3>
+            <p>Default deep slate with frosted surfaces, muted sage-mint, and warm sand accents.</p>
+          </div>
+        </button>
+
+        <button type="button" class="theme-card" data-theme-card="limestone-paper" aria-pressed="false">
+          <div class="theme-preview tp-limestone-paper" aria-hidden="true">
+            <div class="tp-bar"><span></span><span></span></div>
+            <div class="tp-row tp-row-a"></div>
+            <div class="tp-row tp-row-b"></div>
+          </div>
+          <div class="theme-meta">
+            <h3>Limestone Paper</h3>
+            <p>Crisp daylight mineral paper with stone borders and high-contrast pine ink.</p>
+          </div>
+        </button>
+
+        <button type="button" class="theme-card" data-theme-card="matrix-rain" aria-pressed="false">
+          <div class="theme-preview tp-matrix-rain" aria-hidden="true">
+            <canvas class="tp-canvas" data-mini-canvas="matrix-rain" width="240" height="110"></canvas>
+            <div class="tp-bar"><span></span><span></span></div>
+            <div class="tp-row tp-row-a"></div>
+            <div class="tp-row tp-row-b"></div>
+          </div>
+          <div class="theme-meta">
+            <h3>Matrix Rain</h3>
+            <p>Animated green katakana and hex canvas flowing behind frosted glass chat panels.</p>
+          </div>
+        </button>
+
+        <button type="button" class="theme-card" data-theme-card="kyoto-ember" aria-pressed="false">
+          <div class="theme-preview tp-kyoto-ember" aria-hidden="true">
+            <canvas class="tp-canvas" data-mini-canvas="kyoto-ember" width="240" height="110"></canvas>
+            <div class="tp-bar"><span></span><span></span></div>
+            <div class="tp-row tp-row-a"></div>
+            <div class="tp-row tp-row-b"></div>
+          </div>
+          <div class="theme-meta">
+            <h3>Kyoto Ember</h3>
+            <p>Warm volcanic charcoal layered with drifting vermilion and gold ember sparks.</p>
+          </div>
+        </button>
+
+        <button type="button" class="theme-card" data-theme-card="arctic-glass" aria-pressed="false">
+          <div class="theme-preview tp-arctic-glass" aria-hidden="true">
+            <canvas class="tp-canvas" data-mini-canvas="arctic-glass" width="240" height="110"></canvas>
+            <div class="tp-bar"><span></span><span></span></div>
+            <div class="tp-row tp-row-a"></div>
+            <div class="tp-row tp-row-b"></div>
+          </div>
+          <div class="theme-meta">
+            <h3>Arctic Glass</h3>
+            <p>Cool Nordic fjord slate paired with soft animated teal and ice aurora waves.</p>
+          </div>
+        </button>
+
+        <button type="button" class="theme-card" data-theme-card="tactical-carbon" aria-pressed="false">
+          <div class="theme-preview tp-tactical-carbon" aria-hidden="true">
+            <div class="tp-bar"><span></span><span></span></div>
+            <div class="tp-row tp-row-a"></div>
+            <div class="tp-row tp-row-b"></div>
+          </div>
+          <div class="theme-meta">
+            <h3>Tactical Carbon</h3>
+            <p>Brushed gunmetal workspace with sharp amber and titanium instrument lines.</p>
+          </div>
+        </button>
+
+        <button type="button" class="theme-card" data-theme-card="stealth-mono" aria-pressed="false">
+          <div class="theme-preview tp-stealth-mono" aria-hidden="true">
+            <div class="tp-bar"><span></span><span></span></div>
+            <div class="tp-row tp-row-a"></div>
+            <div class="tp-row tp-row-b"></div>
+          </div>
+          <div class="theme-meta">
+            <h3>Stealth Mono</h3>
+            <p>Ultra-calm, low-glare monochrome terminal tuned for quiet late-night screens.</p>
+          </div>
+        </button>
+      </div>
+
+      <div class="panic-banner" id="panicDemo" data-panic="off">
+        <div class="panic-copy">
+          <div class="panic-header">
+            <h3>Panic Camouflage (Esc x2)</h3>
+            <span class="panic-status" id="panicStatus">Room Visible</span>
+          </div>
+          <p class="panic-desc">Tap Escape twice or click the topbar shield inside the app to instantaneously swap your active chat room for neutral technical release notes until dismissed.</p>
+          <div class="panic-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="panicToggleBtn" data-pulse-goal="panic_demo">Trigger Panic Camouflage</button>
+          </div>
+        </div>
+
+        <div class="panic-stage">
+          <div class="panic-viewport" id="panicRoomView">
+            <p class="panic-line-meta">Active Encrypted Session / 60-Digit SAS Verified</p>
+            <p class="panic-line">Board review notes ready. Burn the tab right after confirming wire routing.</p>
+          </div>
+
+          <div class="panic-viewport panic-decoy" id="panicDecoyView" hidden>
+            <p class="panic-line-meta">Release Changelog v3.4.2 / Build Pipeline Notes</p>
+            <p class="panic-line">Updated cache control headers, pinned lockfile checksums, and passed unit checks.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="platforms" aria-labelledby="platforms-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="platforms-title">Run Everywhere with <span class="tone-sand">SHA-256 Verified Updates</span></h2>
+        <p class="section-lead">Launch directly in browser memory or keep a local single-file copy synced to main with strict digest verification.</p>
+      </div>
+
+      <div class="platform-hub">
+        <div class="platform-tabs" role="tablist" aria-label="Supported Platforms">
+          <button type="button" class="platform-tab is-active" role="tab" id="tab-web" aria-selected="true" aria-controls="panel-web">Web Browser</button>
+          <button type="button" class="platform-tab" role="tab" id="tab-macos" aria-selected="false" aria-controls="panel-macos">MacOS</button>
+          <button type="button" class="platform-tab" role="tab" id="tab-windows" aria-selected="false" aria-controls="panel-windows">Windows</button>
+          <button type="button" class="platform-tab" role="tab" id="tab-linux" aria-selected="false" aria-controls="panel-linux">Linux</button>
+          <button type="button" class="platform-tab" role="tab" id="tab-mobile" aria-selected="false" aria-controls="panel-mobile">Mobile &amp; Offline HTML</button>
+        </div>
+
+        <div class="platform-panels">
+          <div class="platform-panel" id="panel-web" role="tabpanel" aria-labelledby="tab-web">
+            <div class="panel-top">
+              <div>
+                <h3>Web Browser (Instant RAM)</h3>
+                <p>Zero install required. Primary tested target is Chromium desktop and mobile (Chrome, Brave, Edge, Chromium), alongside modern browsers supporting WebCrypto and WebRTC.</p>
+              </div>
+              <div class="panel-actions">
+                <a class="btn btn-primary" href="./app.html" data-pulse-goal="platform_web_launch">Launch Private Room</a>
+                <a class="btn btn-secondary" href="./app.html" download="ephemeral-chat-v3.html" data-pulse-goal="platform_web_download">Download HTML File</a>
+              </div>
+            </div>
+            <div class="cmd-box">
+              <div class="cmd-head">
+                <span>Single-File Verification Flow</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-web">Copy Command</button>
+              </div>
+              <pre><code id="cmd-web">shasum -a 256 ephemeral-chat-v3.html</code></pre>
+            </div>
+          </div>
+
+          <div class="platform-panel" id="panel-macos" role="tabpanel" aria-labelledby="tab-macos" hidden>
+            <div class="panel-top">
+              <div>
+                <h3>MacOS (Intel &amp; Apple Silicon)</h3>
+                <p>Syncs the single-file app with main, verifies its SHA-256 against latest.json, and opens an isolated Chromium app window with extensions disabled.</p>
+              </div>
+              <div class="panel-actions">
+                <a class="btn btn-primary" href="./app.html" download="ephemeral-chat-v3.html" data-pulse-goal="platform_macos_download">Download Single-File HTML</a>
+                <a class="btn btn-secondary" href="./app.html" data-pulse-goal="platform_macos_launch">Open in Browser Now</a>
+              </div>
+            </div>
+            <div class="cmd-box">
+              <div class="cmd-head">
+                <span>MacOS Verified Launcher (./scripts/launch-and-update.sh)</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-macos">Copy Command</button>
+              </div>
+              <pre><code id="cmd-macos">d="$HOME/.local/share/ephemeral-chat"; mkdir -p "$d" &amp;&amp; curl -fsSL -o "$d/launch-and-update.sh" https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/scripts/launch-and-update.sh &amp;&amp; bash "$d/launch-and-update.sh"</code></pre>
+            </div>
+          </div>
+
+          <div class="platform-panel" id="panel-windows" role="tabpanel" aria-labelledby="tab-windows" hidden>
+            <div class="panel-top">
+              <div>
+                <h3>Windows (PowerShell 5.1 &amp; 7+)</h3>
+                <p>Installs the launcher with a desktop and Start menu shortcut, checks latest.json SHA-256 at launch, and opens Chrome or Edge with extensions off.</p>
+              </div>
+              <div class="panel-actions">
+                <a class="btn btn-primary" href="./app.html" download="ephemeral-chat-v3.html" data-pulse-goal="platform_win_download">Download Single-File HTML</a>
+                <a class="btn btn-secondary" href="./app.html" data-pulse-goal="platform_win_launch">Open in Browser Now</a>
+              </div>
+            </div>
+            <div class="cmd-box">
+              <div class="cmd-head">
+                <span>Windows Verified Installer &amp; Launcher (.\scripts\launch-and-update.ps1)</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-windows">Copy Command</button>
+              </div>
+              <pre><code id="cmd-windows">irm https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/03-build/output/icon/install-windows.ps1 | iex</code></pre>
+            </div>
+          </div>
+
+          <div class="platform-panel" id="panel-linux" role="tabpanel" aria-labelledby="tab-linux" hidden>
+            <div class="panel-top">
+              <div>
+                <h3>Linux (x86_64 &amp; arm64)</h3>
+                <p>Stores the verified HTML in XDG_DATA_HOME, swaps updates atomically after SHA-256 verification, and launches Chromium with --disable-extensions.</p>
+              </div>
+              <div class="panel-actions">
+                <a class="btn btn-primary" href="./app.html" download="ephemeral-chat-v3.html" data-pulse-goal="platform_linux_download">Download Single-File HTML</a>
+                <a class="btn btn-secondary" href="./app.html" data-pulse-goal="platform_linux_launch">Open in Browser Now</a>
+              </div>
+            </div>
+            <div class="cmd-box">
+              <div class="cmd-head">
+                <span>Linux Verified Launcher (./scripts/launch-and-update.sh)</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-linux">Copy Command</button>
+              </div>
+              <pre><code id="cmd-linux">d="$HOME/.local/share/ephemeral-chat"; mkdir -p "$d" &amp;&amp; curl -fsSL -o "$d/launch-and-update.sh" https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/scripts/launch-and-update.sh &amp;&amp; bash "$d/launch-and-update.sh"</code></pre>
+            </div>
+          </div>
+
+          <div class="platform-panel" id="panel-mobile" role="tabpanel" aria-labelledby="tab-mobile" hidden>
+            <div class="panel-top">
+              <div>
+                <h3>Mobile Browser &amp; Offline HTML</h3>
+                <p>Run directly in mobile Chromium or modern WebCrypto/WebRTC browsers, or carry ephemeral-chat-v3.html on an encrypted USB drive for offline rooms.</p>
+              </div>
+              <div class="panel-actions">
+                <a class="btn btn-primary" href="./app.html" data-pulse-goal="platform_mobile_launch">Launch Mobile Room</a>
+                <a class="btn btn-secondary" href="./app.html" download="ephemeral-chat-v3.html" data-pulse-goal="platform_mobile_download">Save Offline HTML</a>
+              </div>
+            </div>
+            <div class="cmd-box">
+              <div class="cmd-head">
+                <span>Skip Network Sync Completely (Offline Mode)</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-mobile">Copy Command</button>
+              </div>
+              <pre><code id="cmd-mobile">EPHEMERAL_OFFLINE=1 ./scripts/launch-and-update.sh</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="update-truth-grid">
+        <article class="truth-card">
+          <h3>In-App Check for Updates (Opt-In)</h3>
+          <p>Zero background traffic while idle. Clicking Check for Updates inside the menu pins one commit SHA from main, checks latest.json, verifies the SHA-256 hash in memory, and saves the new HTML only on match.</p>
+        </article>
+        <article class="truth-card">
+          <h3>Launcher Commit Sync (Start-Time)</h3>
+          <p>launch-and-update.sh and launch-and-update.ps1 run a 2-second SHA-256 check on launch and fall back to your cached copy offline. The launcher only replaces the HTML file and never overwrites itself.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sovereign" aria-labelledby="sovereign-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="sovereign-title">Sovereign Groups on <span class="tone-sand">Dedicated EU Relays</span></h2>
+        <p class="section-lead">Upcoming private subscription tier for legal teams, boards, and operational units running invite-only encrypted rooms for 3 to 16 peers.</p>
+      </div>
+
+      <div class="sovereign-grid">
+        <figure class="sovereign-visual">
+          <svg class="sovereign-svg" viewBox="0 0 540 340" role="img" aria-label="Sovereign Groups network diagram showing 6 verified peers connected across an isolated EU AppHaven RAM-only relay with custom domain and cryptographic RAM wipe">
+            <rect x="8" y="8" width="524" height="324" rx="16" fill="#0d151e" stroke="#263848" stroke-width="1.5"/>
+
+            <polygon points="270,56 426,112 426,228 270,284 114,228 114,112" fill="none" stroke="#6ad8b4" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="5 5"/>
+            <line x1="270" y1="56" x2="270" y2="170" stroke="#6ad8b4" stroke-opacity="0.6" stroke-width="1.75"/>
+            <line x1="426" y1="112" x2="270" y2="170" stroke="#6ad8b4" stroke-opacity="0.6" stroke-width="1.75"/>
+            <line x1="426" y1="228" x2="270" y2="170" stroke="#6ad8b4" stroke-opacity="0.6" stroke-width="1.75"/>
+            <line x1="270" y1="284" x2="270" y2="170" stroke="#6ad8b4" stroke-opacity="0.6" stroke-width="1.75"/>
+            <line x1="114" y1="228" x2="270" y2="170" stroke="#6ad8b4" stroke-opacity="0.6" stroke-width="1.75"/>
+            <line x1="114" y1="112" x2="270" y2="170" stroke="#6ad8b4" stroke-opacity="0.6" stroke-width="1.75"/>
+
+            <rect x="176" y="132" width="188" height="76" rx="12" fill="#13222b" stroke="#d8c8b0" stroke-width="1.75"/>
+            <text x="270" y="164" text-anchor="middle" fill="#edf2ef" font-family="Red Hat Display, sans-serif" font-size="15" font-weight="700">EU AppHaven Relay</text>
+            <text x="270" y="188" text-anchor="middle" fill="#6ad8b4" font-family="IBM Plex Mono, monospace" font-size="14">RAM-Only / 0 Logs</text>
+
+            <g fill="#15212d" stroke="#6ad8b4" stroke-width="1.5">
+              <rect x="216" y="28" width="108" height="36" rx="8"/>
+              <rect x="380" y="94" width="118" height="36" rx="8"/>
+              <rect x="380" y="210" width="118" height="36" rx="8"/>
+              <rect x="216" y="276" width="108" height="36" rx="8"/>
+              <rect x="42" y="210" width="118" height="36" rx="8"/>
+              <rect x="42" y="94" width="118" height="36" rx="8"/>
+            </g>
+
+            <g fill="#edf2ef" font-family="IBM Plex Mono, monospace" font-size="14" text-anchor="middle">
+              <text x="270" y="51">Peer 1</text>
+              <text x="439" y="117">Peer 2</text>
+              <text x="439" y="233">Peer 3</text>
+              <text x="270" y="299">Peer 4</text>
+              <text x="101" y="233">Peer 5</text>
+              <text x="101" y="117">Peer 6..16</text>
+            </g>
+          </svg>
+        </figure>
+
+        <div class="sovereign-copy">
+          <ul class="sovereign-list">
+            <li>
+              <h3>Invite-Only 3 to 16 Peer Vaults</h3>
+              <p>Closed encrypted group rooms with explicit member verification and zero public listing or search directory.</p>
+            </li>
+            <li>
+              <h3>Dedicated EU AppHaven RAM Relay</h3>
+              <p>Single-tenant European relay instance holding handshake state strictly in volatile memory with zero disk logging.</p>
+            </li>
+            <li>
+              <h3>Custom Domain &amp; Access Control</h3>
+              <p>Deploy under your organization domain with private invite policies and hardware-key entry gates.</p>
+            </li>
+            <li>
+              <h3>Cryptographic RAM-Wipe Guarantees</h3>
+              <p>Ephemeral group keys rotate during sessions and evaporate cleanly the moment the room closes.</p>
+            </li>
+          </ul>
+          <div class="sovereign-cta">
+            <a class="btn btn-primary" href="https://nexuslink.gg/contact/" target="_blank" rel="noopener" data-pulse-goal="sovereign_inquiry">Request Sovereign Group Access</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="security" aria-labelledby="security-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="security-title">Honest Security Proof in Your Browser</h2>
+        <p class="section-lead">Compare storage and key guarantees side by side, then run a live WebCrypto check inside this tab.</p>
+      </div>
+
+      <div class="table-wrap" role="region" aria-label="Security Comparison Table" tabindex="0">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Capability</th>
+              <th scope="col" class="col-featured">Ephemeral Chat</th>
+              <th scope="col">Signal</th>
+              <th scope="col">Threema</th>
+              <th scope="col">WhatsApp</th>
+              <th scope="col">Telegram</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Account or Phone Required</th>
+              <td class="col-featured">None</td>
+              <td>Phone number</td>
+              <td>Paid ID</td>
+              <td>Phone number</td>
+              <td>Phone number</td>
+            </tr>
+            <tr>
+              <th scope="row">Message Storage on Disk</th>
+              <td class="col-featured">0 Bytes (RAM only)</td>
+              <td>Local DB</td>
+              <td>Local DB</td>
+              <td>Local DB + Cloud</td>
+              <td>Cloud servers (default)</td>
+            </tr>
+            <tr>
+              <th scope="row">Default Encryption</th>
+              <td class="col-featured">X25519 + AES-256-GCM</td>
+              <td>Signal Protocol</td>
+              <td>NaCl</td>
+              <td>Signal Protocol</td>
+              <td>Opt-in Secret Chats</td>
+            </tr>
+            <tr>
+              <th scope="row">Relay Metadata Retention</th>
+              <td class="col-featured">120s RAM blind blob</td>
+              <td>Sealed sender + server</td>
+              <td>Queued until delivery</td>
+              <td>Server routing graph</td>
+              <td>Server account graph</td>
+            </tr>
+            <tr>
+              <th scope="row">Instant Mutual Burn</th>
+              <td class="col-featured">Yes (key zeroize)</td>
+              <td>Disappearing timers</td>
+              <td>Local delete</td>
+              <td>Disappearing timers</td>
+              <td>Both-sides delete</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bench-card" id="cryptoBench">
+        <div class="bench-top">
+          <div>
+            <h3>Live Browser WebCrypto Verification</h3>
+            <p>Execute an actual key agreement, AES-256-GCM roundtrip, 60-digit SAS digest, and zero-storage audit right here in your tab.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="runBenchBtn" data-pulse-goal="run_webcrypto_bench">Run Live X25519 + AES-256-GCM Check in This Browser</button>
+        </div>
+
+        <dl class="bench-results" id="benchResults" aria-live="polite">
+          <div class="bench-metric">
+            <dt>Key Agreement</dt>
+            <dd id="benchKey">Ready to run</dd>
+          </div>
+          <div class="bench-metric">
+            <dt>AES-256-GCM Roundtrip</dt>
+            <dd id="benchAes">Pending test</dd>
+          </div>
+          <div class="bench-metric">
+            <dt>Browser Storage Audit</dt>
+            <dd id="benchDisk">0 Ephemeral keys</dd>
+          </div>
+          <div class="bench-metric">
+            <dt>Measured Latency</dt>
+            <dd id="benchTime">Waiting</dd>
+          </div>
+        </dl>
+        <div class="bench-sas-bar" id="benchSasWrap" hidden>
+          <span>Derived 60-Digit SAS Sample</span>
+          <code id="benchSasCode"></code>
+        </div>
+      </div>
+
+      <div class="faq-block" aria-labelledby="faq-title">
+        <h3 id="faq-title">Frequently Asked Questions</h3>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Which browsers work best with Ephemeral Chat?</summary>
+            <p>Chromium desktop and mobile browsers (Chrome, Brave, Edge, and Chromium) are the primary tested target, alongside modern browsers that support WebCrypto and WebRTC DataChannels. The MacOS, Windows, and Linux launchers open a dedicated Chromium profile with extensions disabled.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can the blind relay read messages or handshake keys?</summary>
+            <p>No. The relay only holds sealed E3.1 handshake blobs in volatile RAM for up to 120 seconds before purging them. Once paired, messages travel directly peer-to-peer over WebRTC.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How do both people block invite interception?</summary>
+            <p>Both peers compare the 60-digit safety code derived from their shared session keys over voice or a trusted secondary channel before chatting. Any middleman key changes the code immediately.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does anything remain on disk after closing the tab?</summary>
+            <p>Zero bytes. Ephemeral Chat avoids cookies, localStorage, IndexedDB, and service workers. Closing the browser tab or clicking Burn Room wipes volatile session memory immediately.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How do verified updates work with zero idle telemetry?</summary>
+            <p>Inside the app, nothing calls out while idle. Clicking Check for Updates fetches latest.json pinned to one commit on main, checks the SHA-256 digest in RAM, and downloads the new HTML. The desktop launchers run the same SHA-256 check on launch unless EPHEMERAL_OFFLINE=1 is set.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p class="footer-signature">Built and maintained by <a href="https://nexuslink.gg/" rel="noopener">Nexus Link</a>, a private engineering team in Gozo, Malta.</p>
+  </div>
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <div class="brand">
+        <img class="brand-mark" src="./img/triquetra-icon.svg" alt="" width="26" height="26">
+        <span class="brand-name">Ephemeral Chat</span>
+      </div>
+      <p>Single-file WebCrypto rooms built strictly in browser memory.</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Product</h4>
+      <ul>
+        <li><a href="./app.html">Launch Private Room</a></li>
+        <li><a href="./app.html" download="ephemeral-chat-v3.html">Download Offline HTML</a></li>
+        <li><a href="https://github.com/nexuslinkproductions/ephemeral-chat" rel="noopener">GitHub Repository</a></li>
+        <li><a href="./llms.txt">AI Summary (llms.txt)</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Nexus Link</h4>
+      <ul>
+        <li><a href="https://nexuslink.gg/" rel="noopener">Nexus Link Home</a></li>
+        <li><a href="https://nexuslink.gg/projects/ephemeral-chat/" rel="noopener">Ephemeral Chat Case Study</a></li>
+        <li><a href="https://nexuslink.gg/services/" rel="noopener">Nexus Link Services</a></li>
+        <li><a href="https://nexuslink.gg/contact/" rel="noopener">Sovereign Groups Inquiry</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Ecosystem</h4>
+      <ul>
+        <li><a href="https://maltakings.com/" rel="noopener">Malta Kings</a></li>
+        <li><a href="https://toolticker.tools/" rel="noopener">ToolTicker AI Index</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>Ephemeral Chat v3 by Nexus Link (Gozo, Malta)</span>
+    <span>Zero Accounts. Zero Cookies. Zero Disk Writes.</span>
+  </div>
+</footer>
+</body>
+</html>

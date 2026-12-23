@@ -1,0 +1,87 @@
+# Ephemeral Chat v3: Full Technical and Product Digest
+
+Canonical URL: https://ephemeral.nexuslink.gg/
+Live App: https://ephemeral.nexuslink.gg/app.html
+Source Code: https://github.com/nexuslinkproductions/ephemeral-chat
+Publisher: Nexus Link (https://nexuslink.gg/)
+
+## Overview
+
+Ephemeral Chat v3 is a single-file, zero-disk peer-to-peer messenger built by Nexus Link in Gozo, Malta. Every session runs strictly inside browser RAM with no accounts, no phone numbers, no database, and no persistent browser storage.
+
+## How a Session Works
+
+1. Forge Keys in Tab RAM: Both browsers generate fresh X25519 keypairs (with ECDH P-256 fallback where required) inside volatile memory. Cookies, IndexedDB, localStorage, and service workers remain untouched.
+2. Seal Invite via 120s Blind Relay: Peers exchange a compact `E3.1` invite code directly out of band or through a 120-second RAM-only blind relay that holds only opaque ciphertext blobs and expires them automatically.
+3. Verify 60 Digits and Burn on Exit: Both peers confirm a 60-digit Short Authentication String (SAS) derived from their shared session keys over a separate channel. Messages travel peer-to-peer over WebRTC DataChannels encrypted with AES-256-GCM. Clicking Burn Room or closing the tab zeroes session state immediately.
+
+## Seven Built-In Self-Contained Themes and Panic Camouflage
+
+Every theme ships inside the standalone HTML file with zero external asset requests and full `prefers-reduced-motion` support:
+
+- Mineral Dusk (Default): Soft deep slate (`#0c1219`), frosted surfaces, muted sage-mint accent, and warm sand details tuned for long reading comfort.
+- Limestone Paper: Crisp daylight mineral paper (`#f4f6f3`) with warm stone borders and deep pine-emerald contrast.
+- Matrix Rain: Smooth animated `<canvas>` digital rain in green katakana and hex behind frosted glass chat surfaces.
+- Kyoto Ember: Warm volcanic charcoal paired with drifting vermilion and gold ember sparks.
+- Arctic Glass: Cool Nordic fjord slate layered over soft teal and ice aurora waves.
+- Tactical Carbon: Brushed gunmetal surface with crisp amber and titanium HUD accents.
+- Stealth Mono: Calm, low-glare monochrome terminal mode for discreet screens.
+- Panic Camouflage (Esc x2): Pressing Escape twice or clicking the topbar shield immediately masks the room behind neutral technical release notes until dismissed.
+
+## Platforms and SHA-256 Verified Auto-Update
+
+Ephemeral Chat runs across Web Browser (Instant RAM), MacOS, Windows, Linux, and Mobile Browser / Offline HTML.
+
+- Browser compatibility: Primary tested target is Chromium desktop and mobile (Chrome, Brave, Edge, Chromium), alongside modern browsers supporting WebCrypto and WebRTC DataChannels.
+- MacOS and Linux command:
+  `d="$HOME/.local/share/ephemeral-chat"; mkdir -p "$d" && curl -fsSL -o "$d/launch-and-update.sh" https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/scripts/launch-and-update.sh && bash "$d/launch-and-update.sh"`
+- Windows PowerShell installer:
+  `irm https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/03-build/output/icon/install-windows.ps1 | iex`
+- Local repository launchers: `./scripts/launch-and-update.sh` (MacOS and Linux) and `.\scripts\launch-and-update.ps1` (Windows).
+- Honest update model:
+  - In-app `Check for Updates` is strictly opt-in. It makes zero network calls while idle. When clicked, it checks `main`, reads `latest.json` at that exact commit SHA, verifies the SHA-256 digest in memory, and downloads the updated HTML.
+  - Launchers check `main` on start (2-second timeout), verify the SHA-256 digest before atomic replacement, open an extension-free Chromium window, and fall back to the local cached file when offline or when `EPHEMERAL_OFFLINE=1` is set. Launchers replace only the HTML file, never themselves.
+
+## Sovereign Groups (Dedicated Private Relay Tier)
+
+An upcoming subscription option for teams, legal counsel, and boards needing invite-only encrypted group rooms for 3 to 16 peers:
+
+- Dedicated EU AppHaven RAM-only relay instance
+- Custom domain routing and invite-only access policy
+- Zero disk logs and automatic volatile memory purge
+- Cryptographic RAM-wipe guarantees on room exit
+- Direct inquiry: https://nexuslink.gg/contact/
+
+## Honest Security Comparison
+
+- Account or Phone Required: Ephemeral Chat = None; Signal = Phone number; Threema = Paid ID; WhatsApp = Phone number; Telegram = Phone number.
+- Message Storage on Disk: Ephemeral Chat = 0 Bytes (RAM only); Signal = Local database; Threema = Local database; WhatsApp = Local database plus cloud backup; Telegram = Cloud servers by default.
+- Default End-to-End Encryption: Ephemeral Chat = X25519 + AES-256-GCM; Signal = Signal Protocol; Threema = NaCl; WhatsApp = Signal Protocol; Telegram = Opt-in Secret Chats only.
+- Relay Metadata Retention: Ephemeral Chat = 120s RAM blind blob; Signal = Sealed sender and server; Threema = Queued until delivery; WhatsApp = Server routing metadata; Telegram = Server account graph.
+- Instant Mutual Burn: Ephemeral Chat = Yes (volatile key zeroize); Signal = Disappearing timers; Threema = Local delete; WhatsApp = Disappearing timers; Telegram = Both-sides delete.
+
+## Frequently Asked Questions
+
+### Which browsers work best with Ephemeral Chat?
+Chromium-based desktop and mobile browsers (Chrome, Brave, Edge, Chromium) are the primary tested target, alongside modern browsers with WebCrypto and WebRTC DataChannel support. The MacOS, Windows, and Linux launchers open a dedicated Chromium profile with extensions disabled.
+
+### Can the blind relay read messages or handshake keys?
+No. The blind relay holds sealed `E3.1` handshake blobs in volatile RAM for up to 120 seconds and expires them automatically. Chat traffic runs directly peer-to-peer over WebRTC.
+
+### How do both peers prevent invite interception?
+Both peers verify a 60-digit safety code derived from their shared session keys over a separate voice call or trusted channel before chatting. Any middleman key changes the code immediately.
+
+### Does Ephemeral Chat leave any trace on disk after closing the tab?
+Zero bytes. Ephemeral Chat uses no cookies, no localStorage, no IndexedDB, and no service workers. Closing the tab or triggering Burn Room clears volatile memory immediately.
+
+### How do verified updates work without background telemetry?
+The app makes zero update requests while idle. Pressing Check for Updates checks GitHub, verifies the SHA-256 digest from `latest.json`, and saves the verified file. The desktop launchers run the same commit-pinned SHA-256 check at startup unless `EPHEMERAL_OFFLINE=1` is set.
+
+## Publisher and Links
+
+- Nexus Link: https://nexuslink.gg/
+- Ephemeral Chat Case Study: https://nexuslink.gg/projects/ephemeral-chat/
+- Nexus Link Services: https://nexuslink.gg/services/
+- Malta Kings: https://maltakings.com/
+- ToolTicker AI Index: https://toolticker.tools/
+- GitHub Source: https://github.com/nexuslinkproductions/ephemeral-chat

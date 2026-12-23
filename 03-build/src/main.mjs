@@ -11,7 +11,14 @@ import {
 } from '../crypto/fragment.mjs';
 import { putOffer, getOffer, putAnswer, getAnswer, burnRoom } from '../signal/relay.mjs';
 import { qrEncode, qrDraw } from './qr.mjs';
-import { $, toast, randHex } from './shell.mjs';
+import { $, toast, randHex, isCamoActive, setCamo, toggleCamo, getQrPalette } from './ui/shell.mjs';
+import { checkForUpdate, downloadVerified } from '../update.mjs';
+
+// Filled in by build-v3.mjs.
+const APP_VERSION = '__APP_VERSION__';
+const APP_COMMIT = '__APP_COMMIT__';
+const APP_BUILD_SHA256 = '__APP_BUILD_SHA256__';
+const LAUNCHER_RAW = 'https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/';
 
 const VPS_CHARS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 // Zero external network: no STUN server, no CDN. Host candidates are gathered
@@ -60,7 +67,10 @@ function cacheEls() {
     'createInviteBtn', 'directLink', 'copyDirectLink', 'directLinkRow',
     'relayUrl', 'relayCreate', 'relayRoomCode', 'relayInviteLink', 'relayCopyLink',
     'relayHostOut', 'relayHostState', 'relayRoomIn', 'relayJoin', 'relayJoinState', 'relayQr',
-    'btnDrawer', 'drawer', 'scrim', 'btnLock', 'btnBurn', 'btnPanic', 'drawerSuite', 'toast'
+    'btnDrawer', 'drawer', 'scrim', 'btnLock', 'btnBurn', 'btnPanic', 'drawerSuite', 'toast',
+    'btnCamo', 'btnDrawerCamo', 'btnCamoResume', 'btnCamoWipe', 'themePopover', 'btnTheme',
+    'drawerRelayUrl', 'btnApplyRelay', 'btnClearRelay', 'drawerRelayState', 'buildShaStamp', 'btnCopyBuildSha',
+    'btnUpdate', 'updateState', 'updateResult', 'btnUpdateGet', 'updateCmd', 'updateCmdCopy'
   ];
   for (const id of ids) el[id] = $(id);
 }
@@ -434,8 +444,9 @@ async function relayCreate() {
 function drawRelayQr(link) {
   try {
     const m = qrEncode(TE.encode(link));
+    const pal = getQrPalette();
     el.relayQr.hidden = false;
-    qrDraw(el.relayQr, m, '#7df0c0', '#0a0c0d');
+    qrDraw(el.relayQr, m, pal.fg, pal.bg);
   } catch (_) {
     el.relayQr.hidden = true;
   }
@@ -660,6 +671,61 @@ function openDrawer(open) {
   el.btnDrawer.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 
+let lastEscAt = 0;
+
+function normalizePrivateRelay(raw) {
+  let u = String(raw || '').trim();
+  if (!u) return '';
+  u = u.replace(/\/+$/, '');
+  if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+  let parsed;
+  try {
+    parsed = new URL(u);
+  } catch (_) {
+    throw new Error('Enter a valid https:// or http:// relay URL');
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    throw new Error('Relay URL must use https:// or http://');
+  }
+  return parsed.origin + parsed.pathname.replace(/\/+$/, '');
+}
+
+function applyPrivateRelay() {
+  try {
+    const normalized = normalizePrivateRelay(el.drawerRelayUrl ? el.drawerRelayUrl.value : '');
+    if (!normalized) {
+      throw new Error('Enter a private relay URL first');
+    }
+    relayUrl = normalized;
+    if (el.relayUrl) el.relayUrl.value = normalized;
+    if (el.drawerRelayUrl) el.drawerRelayUrl.value = normalized;
+    if (el.drawerRelayState) {
+      el.drawerRelayState.textContent = 'Active private relay: ' + normalized + ' (RAM only).';
+      el.drawerRelayState.classList.remove('err');
+      el.drawerRelayState.classList.add('ok');
+    }
+    if (phase === 'forge') setMode('relay');
+    toast('Private relay configured in memory');
+  } catch (e) {
+    if (el.drawerRelayState) {
+      el.drawerRelayState.textContent = e && e.message ? e.message : 'Invalid relay URL';
+      el.drawerRelayState.classList.remove('ok');
+      el.drawerRelayState.classList.add('err');
+    }
+  }
+}
+
+function clearPrivateRelay() {
+  relayUrl = '';
+  if (el.relayUrl) el.relayUrl.value = '';
+  if (el.drawerRelayUrl) el.drawerRelayUrl.value = '';
+  if (el.drawerRelayState) {
+    el.drawerRelayState.textContent = 'Private relay cleared from memory.';
+    el.drawerRelayState.classList.remove('err', 'ok');
+  }
+  toast('Private relay cleared');
+}
+
 function wireEvents() {
   document.querySelectorAll('.mode-tab').forEach((b) => {
     b.addEventListener('click', () => setMode(b.dataset.mode));
@@ -705,8 +771,38 @@ function wireEvents() {
   el.btnLock.addEventListener('click', () => lockRoom(true));
   el.btnBurn.addEventListener('click', burnRoomNow);
   el.btnPanic.addEventListener('click', panicWipe);
+  if (el.btnCamo) el.btnCamo.addEventListener('click', () => { openDrawer(false); toggleCamo(); });
+  if (el.btnDrawerCamo) el.btnDrawerCamo.addEventListener('click', () => { openDrawer(false); setCamo(true); });
+  if (el.btnCamoResume) el.btnCamoResume.addEventListener('click', () => setCamo(false));
+  if (el.btnCamoWipe) el.btnCamoWipe.addEventListener('click', panicWipe);
+  if (el.btnApplyRelay) el.btnApplyRelay.addEventListener('click', applyPrivateRelay);
+  if (el.btnClearRelay) el.btnClearRelay.addEventListener('click', clearPrivateRelay);
+  if (el.relayUrl && el.drawerRelayUrl) {
+    el.relayUrl.addEventListener('input', () => { el.drawerRelayUrl.value = el.relayUrl.value; });
+  }
+  if (el.btnCopyBuildSha) {
+    el.btnCopyBuildSha.addEventListener('click', () => copyText(APP_BUILD_SHA256, 'Build SHA-256 stamp copied'));
+  }
+  el.btnUpdate.addEventListener('click', onCheckUpdate);
+  el.btnUpdateGet.addEventListener('click', onDownloadUpdate);
+  el.updateCmdCopy.addEventListener('click', () => copyText(el.updateCmd.value, 'Command copied'));
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') openDrawer(false);
+    if (e.key !== 'Escape') return;
+    const now = Date.now();
+    if (now - lastEscAt <= 450) {
+      lastEscAt = 0;
+      openDrawer(false);
+      toggleCamo();
+      return;
+    }
+    lastEscAt = now;
+    if (!isCamoActive()) {
+      openDrawer(false);
+      if (el.themePopover && !el.themePopover.hidden) {
+        el.themePopover.hidden = true;
+        if (el.btnTheme) el.btnTheme.setAttribute('aria-expanded', 'false');
+      }
+    }
   });
   window.addEventListener('hashchange', handleHash);
 }
@@ -742,6 +838,52 @@ function fallbackCopy(text, done) {
   ta.remove();
 }
 
+// ---- updates (only ever started by a click) ----
+let update = null;
+
+function updateCommand() {
+  if (/Windows/.test(navigator.userAgent)) {
+    return 'irm ' + LAUNCHER_RAW + '03-build/output/icon/install-windows.ps1 | iex';
+  }
+  return 'd="$HOME/.local/share/ephemeral-chat"; mkdir -p "$d" && curl -fsSL -o "$d/launch-and-update.sh" ' +
+    LAUNCHER_RAW + 'scripts/launch-and-update.sh && bash "$d/launch-and-update.sh"';
+}
+
+async function onCheckUpdate() {
+  el.btnUpdate.disabled = true;
+  el.updateResult.hidden = true;
+  el.updateState.textContent = 'Asking GitHub.';
+  try {
+    update = await checkForUpdate(APP_COMMIT);
+    if (update.upToDate) {
+      el.updateState.textContent = 'Up to date (' + APP_COMMIT + ').';
+    } else {
+      el.updateState.textContent = 'Update available (' + update.commit + ').';
+      el.updateCmd.value = updateCommand();
+      el.updateResult.hidden = false;
+    }
+  } catch (e) {
+    el.updateState.textContent = 'Could not check for updates. ' + (e && e.message ? e.message : '');
+  }
+  el.btnUpdate.disabled = false;
+}
+
+// A plain link would only show the source (GitHub serves it as text), so verify and save it here.
+async function onDownloadUpdate() {
+  try {
+    const bytes = await downloadVerified(update);
+    const href = URL.createObjectURL(new Blob([bytes], { type: 'text/html' }));
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = 'ephemeral-chat-v3.html';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(href), 10000);
+    toast('Verified and saved. Open the new file to use it.');
+  } catch (e) {
+    toast(e && e.message ? e.message : 'Download failed');
+  }
+}
+
 // ---- boot & fragment routing ----
 async function handleHash() {
   if (phase !== 'forge') return;
@@ -766,8 +908,10 @@ async function handleHash() {
 }
 
 async function boot() {
+  document.documentElement.dataset.build = APP_VERSION + ' ' + APP_COMMIT;
   cacheEls();
   wireEvents();
+  if (el.buildShaStamp) el.buildShaStamp.textContent = APP_BUILD_SHA256;
   setPhase('forge');
   el.btnLock.disabled = false;
   el.btnBurn.disabled = false;

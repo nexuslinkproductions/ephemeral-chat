@@ -1,0 +1,34 @@
+# Ephemeral Chat robots.txt
+# Canonical origin: https://ephemeral.nexuslink.gg/
+# AI index: https://ephemeral.nexuslink.gg/llms.txt
+# Full digest: https://ephemeral.nexuslink.gg/llms-full.txt
+
+User-agent: *
+Allow: /
+Content-Signal: search=yes, ai-train=no, ai-input=yes
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://ephemeral.nexuslink.gg/sitemap.xml
