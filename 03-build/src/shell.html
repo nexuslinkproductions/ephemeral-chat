@@ -43,55 +43,114 @@
       </div>
       <button class="switch-btn" id="btnBgCanvas" type="button" aria-label="Toggle animated canvas" aria-pressed="true"></button>
     </div>
-    <div class="theme-grid" role="group" aria-label="Color themes">
-      <button class="theme-card" type="button" data-theme-pick="mineral-dusk" aria-pressed="true">
-        <span class="theme-card-left">
-          <span class="swatches" aria-hidden="true"><i style="background:#0c1219"></i><i style="background:#6ad8b4"></i><i style="background:#d8c8b0"></i></span>
-          <span class="theme-card-info"><span class="theme-card-name">Mineral Dusk</span><span class="theme-card-desc">Soft deep slate, sage-mint, warm sand</span></span>
-        </span>
-        <span class="theme-card-tag">Default</span>
-      </button>
-      <button class="theme-card" type="button" data-theme-pick="limestone-paper" aria-pressed="false">
-        <span class="theme-card-left">
-          <span class="swatches" aria-hidden="true"><i style="background:#f4f6f3"></i><i style="background:#17684f"></i><i style="background:#8a7962"></i></span>
-          <span class="theme-card-info"><span class="theme-card-name">Limestone Paper</span><span class="theme-card-desc">Daylight mineral paper, pine-emerald</span></span>
-        </span>
-        <span class="theme-card-tag">Daylight</span>
-      </button>
-      <button class="theme-card" type="button" data-theme-pick="matrix-rain" aria-pressed="false">
+    <div class="theme-tabs" role="tablist" aria-label="Theme categories">
+      <button class="theme-tab" type="button" role="tab" data-pop-tab="animated" aria-selected="true">Animated (8)</button>
+      <button class="theme-tab" type="button" role="tab" data-pop-tab="dark" aria-selected="false">Dark (3)</button>
+      <button class="theme-tab" type="button" role="tab" data-pop-tab="light" aria-selected="false">Light (3)</button>
+    </div>
+    <div class="theme-grid" id="themePopGrid" role="group" aria-label="Color themes">
+      <!-- Animated Live Canvas Themes (8) -->
+      <button class="theme-card" type="button" data-theme-pick="matrix-rain" data-theme-cat="animated" aria-pressed="false">
         <span class="theme-card-left">
           <span class="swatches" aria-hidden="true"><i style="background:#060d09"></i><i style="background:#3ee885"></i><i style="background:#1d442d"></i></span>
-          <span class="theme-card-info"><span class="theme-card-name">Matrix Rain</span><span class="theme-card-desc">Falling katakana and hex behind frosted glass</span></span>
+          <span class="theme-card-info"><span class="theme-card-name">Matrix Rain</span><span class="theme-card-desc">Falling green katakana &amp; hex digital rain</span></span>
         </span>
         <span class="theme-card-tag">Canvas</span>
       </button>
-      <button class="theme-card" type="button" data-theme-pick="kyoto-ember" aria-pressed="false">
+      <button class="theme-card" type="button" data-theme-pick="demon-ember" data-theme-cat="animated" aria-pressed="false">
         <span class="theme-card-left">
-          <span class="swatches" aria-hidden="true"><i style="background:#120e0d"></i><i style="background:#e25a3c"></i><i style="background:#e3b15b"></i></span>
-          <span class="theme-card-info"><span class="theme-card-name">Kyoto Ember</span><span class="theme-card-desc">Volcanic charcoal with drifting ember sparks</span></span>
+          <span class="swatches" aria-hidden="true"><i style="background:#120c0b"></i><i style="background:#e85634"></i><i style="background:#f0b34c"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Demon Ember</span><span class="theme-card-desc">Hinokami charcoal, flame sparks &amp; gold arcs</span></span>
         </span>
-        <span class="theme-card-tag">Embers</span>
+        <span class="theme-card-tag">Flame</span>
       </button>
-      <button class="theme-card" type="button" data-theme-pick="arctic-glass" aria-pressed="false">
+      <button class="theme-card" type="button" data-theme-pick="water-breathing" data-theme-cat="animated" aria-pressed="false">
         <span class="theme-card-left">
-          <span class="swatches" aria-hidden="true"><i style="background:#0a141c"></i><i style="background:#52d3e0"></i><i style="background:#9ae8f0"></i></span>
-          <span class="theme-card-info"><span class="theme-card-name">Arctic Glass</span><span class="theme-card-desc">Nordic fjord slate with teal ice aurora</span></span>
+          <span class="swatches" aria-hidden="true"><i style="background:#07141f"></i><i style="background:#2ec4d6"></i><i style="background:#8cece3"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Water Breathing</span><span class="theme-card-desc">Seigaiha ocean ink &amp; seafoam wave ribbons</span></span>
+        </span>
+        <span class="theme-card-tag">Waves</span>
+      </button>
+      <button class="theme-card" type="button" data-theme-pick="tactical-cs" data-theme-cat="animated" aria-pressed="false">
+        <span class="theme-card-left">
+          <span class="swatches" aria-hidden="true"><i style="background:#0f1310"></i><i style="background:#dfa035"></i><i style="background:#8fb588"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Tactical Radar</span><span class="theme-card-desc">Olive-gunmetal HUD with rotating radar sweep</span></span>
+        </span>
+        <span class="theme-card-tag">Radar</span>
+      </button>
+      <button class="theme-card" type="button" data-theme-pick="blade-rain" data-theme-cat="animated" aria-pressed="false">
+        <span class="theme-card-left">
+          <span class="swatches" aria-hidden="true"><i style="background:#081116"></i><i style="background:#e6a23c"></i><i style="background:#47c7bf"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Blade Rain</span><span class="theme-card-desc">Midnight Neo-Tokyo rain &amp; amber-teal bokeh</span></span>
+        </span>
+        <span class="theme-card-tag">Rain</span>
+      </button>
+      <button class="theme-card" type="button" data-theme-pick="nordic-aurora" data-theme-cat="animated" aria-pressed="false">
+        <span class="theme-card-left">
+          <span class="swatches" aria-hidden="true"><i style="background:#09151d"></i><i style="background:#4fd4e0"></i><i style="background:#7be8c4"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Nordic Aurora</span><span class="theme-card-desc">Arctic fjord slate &amp; glacial aurora ribbons</span></span>
         </span>
         <span class="theme-card-tag">Aurora</span>
       </button>
-      <button class="theme-card" type="button" data-theme-pick="tactical-carbon" aria-pressed="false">
+      <button class="theme-card" type="button" data-theme-pick="ocean-sonar" data-theme-cat="animated" aria-pressed="false">
         <span class="theme-card-left">
-          <span class="swatches" aria-hidden="true"><i style="background:#111315"></i><i style="background:#e0a238"></i><i style="background:#c2cbd4"></i></span>
-          <span class="theme-card-info"><span class="theme-card-name">Tactical Carbon</span><span class="theme-card-desc">Brushed gunmetal, amber and titanium HUD</span></span>
+          <span class="swatches" aria-hidden="true"><i style="background:#06111a"></i><i style="background:#34d1bf"></i><i style="background:#76e8dc"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Ocean Sonar</span><span class="theme-card-desc">Expanding deep-sea sonar ping rings</span></span>
         </span>
-        <span class="theme-card-tag">Ops HUD</span>
+        <span class="theme-card-tag">Sonar</span>
       </button>
-      <button class="theme-card" type="button" data-theme-pick="stealth-mono" aria-pressed="false">
+      <button class="theme-card" type="button" data-theme-pick="amber-crt" data-theme-cat="animated" aria-pressed="false">
+        <span class="theme-card-left">
+          <span class="swatches" aria-hidden="true"><i style="background:#120e07"></i><i style="background:#f0a830"></i><i style="background:#f7cf74"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Amber CRT</span><span class="theme-card-desc">Vintage phosphor scanlines &amp; amber glow</span></span>
+        </span>
+        <span class="theme-card-tag">CRT</span>
+      </button>
+
+      <!-- Architectural Dark Themes (3) -->
+      <button class="theme-card" type="button" data-theme-pick="mineral-dusk" data-theme-cat="dark" aria-pressed="true" hidden>
+        <span class="theme-card-left">
+          <span class="swatches" aria-hidden="true"><i style="background:#0c1219"></i><i style="background:#6ad8b4"></i><i style="background:#d8c8b0"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Mineral Dusk</span><span class="theme-card-desc">Default deep slate, sage-mint &amp; warm sand</span></span>
+        </span>
+        <span class="theme-card-tag">Default</span>
+      </button>
+      <button class="theme-card" type="button" data-theme-pick="monaco-espresso" data-theme-cat="dark" aria-pressed="false" hidden>
+        <span class="theme-card-left">
+          <span class="swatches" aria-hidden="true"><i style="background:#14100d"></i><i style="background:#d4af72"></i><i style="background:#cbb799"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Monaco Espresso</span><span class="theme-card-desc">Warm espresso &amp; brushed champagne brass</span></span>
+        </span>
+        <span class="theme-card-tag">Lounge</span>
+      </button>
+      <button class="theme-card" type="button" data-theme-pick="stealth-mono" data-theme-cat="dark" aria-pressed="false" hidden>
         <span class="theme-card-left">
           <span class="swatches" aria-hidden="true"><i style="background:#0d0f10"></i><i style="background:#c5ced4"></i><i style="background:#656f76"></i></span>
-          <span class="theme-card-info"><span class="theme-card-name">Stealth Mono</span><span class="theme-card-desc">Ultra-calm low-glare monochrome terminal</span></span>
+          <span class="theme-card-info"><span class="theme-card-name">Stealth Mono</span><span class="theme-card-desc">Ultra-low-glare monochrome terminal</span></span>
         </span>
         <span class="theme-card-tag">Calm</span>
+      </button>
+
+      <!-- Daylight Paper Themes (3) -->
+      <button class="theme-card" type="button" data-theme-pick="limestone-paper" data-theme-cat="light" aria-pressed="false" hidden>
+        <span class="theme-card-left">
+          <span class="swatches" aria-hidden="true"><i style="background:#f4f6f3"></i><i style="background:#17684f"></i><i style="background:#8a7962"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Limestone Paper</span><span class="theme-card-desc">Mediterranean limestone paper &amp; pine ink</span></span>
+        </span>
+        <span class="theme-card-tag">Daylight</span>
+      </button>
+      <button class="theme-card" type="button" data-theme-pick="solarized-sand" data-theme-cat="light" aria-pressed="false" hidden>
+        <span class="theme-card-left">
+          <span class="swatches" aria-hidden="true"><i style="background:#f6efe2"></i><i style="background:#b8661f"></i><i style="background:#1f7a6e"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Solarized Sand</span><span class="theme-card-desc">Sun-washed desert sand &amp; warm ochre</span></span>
+        </span>
+        <span class="theme-card-tag">Desert</span>
+      </button>
+      <button class="theme-card" type="button" data-theme-pick="swiss-ivory" data-theme-cat="light" aria-pressed="false" hidden>
+        <span class="theme-card-left">
+          <span class="swatches" aria-hidden="true"><i style="background:#f6f6f4"></i><i style="background:#d93b26"></i><i style="background:#2b2e33"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Swiss Ivory</span><span class="theme-card-desc">Industrial Braun white, graphite &amp; vermilion</span></span>
+        </span>
+        <span class="theme-card-tag">Braun</span>
       </button>
     </div>
   </section>
@@ -243,16 +302,30 @@
     </div>
 
     <div class="drawer-sec">
-      <h3>Theme Studio</h3>
+      <h3>Theme Studio (14)</h3>
       <p>Memory-only appearance presets. Switching writes nothing to disk.</p>
-      <div class="drawer-swatches" role="group" aria-label="Quick theme switcher">
-        <button class="drawer-swatch-btn" type="button" data-theme-pick="mineral-dusk" aria-pressed="true"><span class="drawer-swatch-dot" style="background:#6ad8b4"></span>Mineral Dusk</button>
-        <button class="drawer-swatch-btn" type="button" data-theme-pick="limestone-paper" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#17684f"></span>Limestone</button>
-        <button class="drawer-swatch-btn" type="button" data-theme-pick="matrix-rain" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#3ee885"></span>Matrix Rain</button>
-        <button class="drawer-swatch-btn" type="button" data-theme-pick="kyoto-ember" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#e25a3c"></span>Kyoto Ember</button>
-        <button class="drawer-swatch-btn" type="button" data-theme-pick="arctic-glass" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#52d3e0"></span>Arctic Glass</button>
-        <button class="drawer-swatch-btn" type="button" data-theme-pick="tactical-carbon" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#e0a238"></span>Tactical Carbon</button>
-        <button class="drawer-swatch-btn" type="button" data-theme-pick="stealth-mono" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#c5ced4"></span>Stealth Mono</button>
+      <div class="theme-tabs" role="tablist" aria-label="Drawer theme categories">
+        <button class="theme-tab" type="button" role="tab" data-drawer-tab="animated" aria-selected="true">Animated</button>
+        <button class="theme-tab" type="button" role="tab" data-drawer-tab="dark" aria-selected="false">Dark</button>
+        <button class="theme-tab" type="button" role="tab" data-drawer-tab="light" aria-selected="false">Light</button>
+      </div>
+      <div class="drawer-swatches" id="drawerSwatches" role="group" aria-label="Quick theme switcher">
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="matrix-rain" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#3ee885"></span>Matrix Rain</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="demon-ember" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#e85634"></span>Demon Ember</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="water-breathing" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#2ec4d6"></span>Water Breathing</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="tactical-cs" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#dfa035"></span>Tactical Radar</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="blade-rain" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#e6a23c"></span>Blade Rain</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="nordic-aurora" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#4fd4e0"></span>Nordic Aurora</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="ocean-sonar" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#34d1bf"></span>Ocean Sonar</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="amber-crt" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#f0a830"></span>Amber CRT</button>
+
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="mineral-dusk" data-theme-cat="dark" aria-pressed="true" hidden><span class="drawer-swatch-dot" style="background:#6ad8b4"></span>Mineral Dusk</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="monaco-espresso" data-theme-cat="dark" aria-pressed="false" hidden><span class="drawer-swatch-dot" style="background:#d4af72"></span>Monaco Espresso</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="stealth-mono" data-theme-cat="dark" aria-pressed="false" hidden><span class="drawer-swatch-dot" style="background:#c5ced4"></span>Stealth Mono</button>
+
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="limestone-paper" data-theme-cat="light" aria-pressed="false" hidden><span class="drawer-swatch-dot" style="background:#17684f"></span>Limestone Paper</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="solarized-sand" data-theme-cat="light" aria-pressed="false" hidden><span class="drawer-swatch-dot" style="background:#b8661f"></span>Solarized Sand</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="swiss-ivory" data-theme-cat="light" aria-pressed="false" hidden><span class="drawer-swatch-dot" style="background:#d93b26"></span>Swiss Ivory</button>
       </div>
       <div class="theme-toggle-row" style="margin-bottom:0">
         <div class="toggle-meta">
@@ -264,14 +337,14 @@
     </div>
 
     <div class="drawer-sec">
-      <h3>Sovereign Groups &amp; Custom Relay</h3>
-      <p>Point Ephemeral Chat at a private dedicated RAM relay for hardened rooms and upcoming invite-only 3-16 peer Sovereign Group Vaults.</p>
+      <h3>P2P Mesh &amp; Optional Signaling</h3>
+      <p>Messages always travel directly peer-to-peer over WebRTC with zero cloud message servers. Point at an optional self-hosted local/private signaling endpoint only for handshake setup, or pair offline with codes and QR.</p>
       <div class="field" style="margin-bottom:10px">
-        <label for="drawerRelayUrl">Private relay URL</label>
-        <input id="drawerRelayUrl" type="url" placeholder="https://relay.your-vault.example" spellcheck="false" autocomplete="off">
+        <label for="drawerRelayUrl">Optional local/private signaling URL</label>
+        <input id="drawerRelayUrl" type="url" placeholder="http://127.0.0.1:8787 or https://signal.your-lan.local" spellcheck="false" autocomplete="off">
       </div>
       <div class="btn-row">
-        <button class="btn primary small" id="btnApplyRelay" type="button">Use relay</button>
+        <button class="btn primary small" id="btnApplyRelay" type="button">Use endpoint</button>
         <button class="btn ghost small" id="btnClearRelay" type="button">Clear</button>
       </div>
       <p class="state-line" id="drawerRelayState" aria-live="polite"></p>
