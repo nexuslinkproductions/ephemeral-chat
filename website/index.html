@@ -303,157 +303,67 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
 
   <section class="section section-themes" id="themes" aria-labelledby="themes-title">
     <div class="container">
-      <div class="section-head section-head-compact" data-reveal>
-        <h2 id="themes-title" data-cipher-heading>Fourteen Themes &amp; Instant Panic Shield</h2>
-        <p class="section-lead">Preview eight animated canvas worlds, three architectural dark studios, three daylight paper modes, and Esc x2 Panic Camouflage inside one compact stage.</p>
-      </div>
-
-      <div class="theme-theater cinema-aperture" data-reveal>
-        <div class="theater-stage-col">
-          <div class="theater-stage" id="theaterStage" data-theater-theme="matrix-rain" data-panic="off" aria-label="Live Theme and Panic Camouflage Preview">
-            <canvas class="theater-canvas" id="theaterCanvas" aria-hidden="true"></canvas>
-            <div class="theater-surface">
-              <div class="theater-head">
-                <div class="theater-room-id">
-                  <span class="theater-dot" aria-hidden="true"></span>
-                  <span class="theater-room-label">Room #E3.1</span>
-                  <span class="theater-active-tag" id="theaterActiveTag">Matrix Rain</span>
-                </div>
-                <button type="button" class="theater-panic-btn" id="theaterPanicBtn" aria-pressed="false" data-pulse-goal="panic_demo">Panic Camouflage (Esc x2)</button>
-              </div>
-
-              <div class="theater-room-view" id="theaterRoomView">
-                <div class="theater-msgs">
-                  <article class="theater-msg theater-msg-peer">
-                    <div class="theater-msg-meta">
-                      <span>Peer B</span>
-                      <code>GCM #04</code>
-                    </div>
-                    <p>Board review notes ready. Burn the tab right after confirming wire routing.</p>
-                  </article>
-                  <article class="theater-msg theater-msg-self">
-                    <div class="theater-msg-meta">
-                      <span>You (Tab RAM)</span>
-                      <code>GCM #05</code>
-                    </div>
-                    <p>60-digit SAS matched. Zero local storage active, keys stay volatile.</p>
-                  </article>
-                </div>
-                <div class="theater-status-bar">
-                  <span id="theaterCipherStat">AES-256-GCM / 60-Digit Verified</span>
-                  <span>0 Bytes on Disk</span>
-                </div>
-              </div>
-
-              <div class="theater-decoy-view" id="theaterDecoyView" hidden aria-live="polite">
-                <div class="theater-decoy-head">
-                  <strong>Release Changelog v3.4.2</strong>
-                  <span>Build Pipeline Notes</span>
-                </div>
-                <p class="theater-decoy-line">Updated cache control headers, pinned lockfile checksums, and passed unit checks across staging targets.</p>
-                <p class="theater-decoy-line">SHA-256 manifest verification completed in 14 ms with zero warnings or modified binary digests.</p>
-                <div class="theater-decoy-foot">
-                  <span>Camouflage Active</span>
-                  <span>Tap Esc x2 or Restore Room</span>
-                </div>
-              </div>
-            </div>
+      <div class="theme-strip cinema-aperture" data-reveal>
+        <div class="theme-strip-left">
+          <div class="theme-strip-head">
+            <h2 id="themes-title" data-cipher-heading>14 Built-In Themes &amp; Esc x2 Panic Shield</h2>
+            <p class="theme-strip-lead">8 animated canvas worlds, 3 architectural dark modes, and 3 daylight papers bundled inside the single HTML file with zero external assets.</p>
           </div>
 
-          <div class="theater-caption" aria-live="polite">
-            <div class="theater-caption-head">
-              <strong id="theaterThemeName">Matrix Rain</strong>
-              <span class="theater-caption-cat" id="theaterThemeCat">Animated Canvas</span>
+          <div class="theme-chip-row" id="themeChipRow" role="group" aria-label="Built-in Ephemeral Chat Themes">
+            <button type="button" class="theme-chip is-selected" data-theme-pick="mineral-dusk" data-theme-name="Mineral Dusk" aria-pressed="true"><span class="swatch-chip sw-mineral-dusk" aria-hidden="true"></span><span>Mineral Dusk</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="matrix-rain" data-theme-name="Matrix Rain" aria-pressed="false"><span class="swatch-chip sw-matrix-rain" aria-hidden="true"></span><span>Matrix Rain</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="demon-ember" data-theme-name="Demon Ember" aria-pressed="false"><span class="swatch-chip sw-demon-ember" aria-hidden="true"></span><span>Demon Ember</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="water-breathing" data-theme-name="Water Breathing" aria-pressed="false"><span class="swatch-chip sw-water-breathing" aria-hidden="true"></span><span>Water Breathing</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="tactical-cs" data-theme-name="Tactical Radar" aria-pressed="false"><span class="swatch-chip sw-tactical-cs" aria-hidden="true"></span><span>Tactical Radar</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="blade-rain" data-theme-name="Blade Rain" aria-pressed="false"><span class="swatch-chip sw-blade-rain" aria-hidden="true"></span><span>Blade Rain</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="nordic-aurora" data-theme-name="Nordic Aurora" aria-pressed="false"><span class="swatch-chip sw-nordic-aurora" aria-hidden="true"></span><span>Nordic Aurora</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="ocean-sonar" data-theme-name="Ocean Sonar" aria-pressed="false"><span class="swatch-chip sw-ocean-sonar" aria-hidden="true"></span><span>Ocean Sonar</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="amber-crt" data-theme-name="Amber CRT" aria-pressed="false"><span class="swatch-chip sw-amber-crt" aria-hidden="true"></span><span>Amber CRT</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="monaco-espresso" data-theme-name="Monaco Espresso" aria-pressed="false"><span class="swatch-chip sw-monaco-espresso" aria-hidden="true"></span><span>Monaco Espresso</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="stealth-mono" data-theme-name="Stealth Mono" aria-pressed="false"><span class="swatch-chip sw-stealth-mono" aria-hidden="true"></span><span>Stealth Mono</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="limestone-paper" data-theme-name="Limestone Paper" aria-pressed="false"><span class="swatch-chip sw-limestone-paper" aria-hidden="true"></span><span>Limestone Paper</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="solarized-sand" data-theme-name="Solarized Sand" aria-pressed="false"><span class="swatch-chip sw-solarized-sand" aria-hidden="true"></span><span>Solarized Sand</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="swiss-ivory" data-theme-name="Swiss Ivory" aria-pressed="false"><span class="swatch-chip sw-swiss-ivory" aria-hidden="true"></span><span>Swiss Ivory</span></button>
+          </div>
+
+          <div class="theme-strip-meta" aria-live="polite">
+            <span class="theme-strip-active">Active in Hero: <strong id="themeActiveName">Mineral Dusk</strong></span>
+            <div class="theme-strip-links">
+              <a class="theme-strip-link" href="#hero" data-pulse-goal="theme_preview_hero">Preview in Hero ↑</a>
+              <a class="theme-strip-link" href="./app.html" data-pulse-goal="theme_theater_launch">Launch App</a>
             </div>
-            <p id="theaterThemeDesc">Falling green katakana and hex digital rain flowing behind frosted glass chat panels.</p>
           </div>
         </div>
 
-        <div class="theater-rail">
-          <div class="theater-tabs" role="tablist" aria-label="Theme Categories">
-            <button type="button" class="theater-tab is-active" role="tab" data-theater-tab="animated" aria-selected="true">Animated (8)</button>
-            <button type="button" class="theater-tab" role="tab" data-theater-tab="dark" aria-selected="false">Dark (3)</button>
-            <button type="button" class="theater-tab" role="tab" data-theater-tab="light" aria-selected="false">Light (3)</button>
+        <div class="panic-mini" id="theaterStage" data-panic="off" aria-label="Live Panic Camouflage Preview">
+          <div class="panic-mini-head">
+            <div class="panic-mini-id">
+              <span class="panic-dot" aria-hidden="true"></span>
+              <span class="panic-room-label">Room #E3.1</span>
+              <span class="panic-status-tag" id="theaterActiveTag">AES-256-GCM</span>
+            </div>
+            <button type="button" class="panic-mini-btn" id="theaterPanicBtn" aria-pressed="false" data-pulse-goal="panic_demo">Panic Camouflage (Esc x2)</button>
           </div>
 
-          <div class="theater-swatches" id="theaterSwatches" role="group" aria-label="Built-in Ephemeral Chat Themes">
-            <button type="button" class="theater-swatch is-selected" data-theme-pick="matrix-rain" data-theme-cat="animated" data-theme-name="Matrix Rain" data-theme-cat-label="Animated Canvas" data-theme-desc="Falling green katakana and hex digital rain flowing behind frosted glass chat panels." aria-pressed="true">
-              <span class="swatch-chip sw-matrix-rain" aria-hidden="true"></span>
-              <span class="swatch-label">Matrix Rain</span>
-              <span class="swatch-dot" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="theater-swatch" data-theme-pick="demon-ember" data-theme-cat="animated" data-theme-name="Demon Ember" data-theme-cat-label="Animated Canvas" data-theme-desc="Hinokami volcanic charcoal layered with drifting flame sparks and molten gold breath arcs." aria-pressed="false">
-              <span class="swatch-chip sw-demon-ember" aria-hidden="true"></span>
-              <span class="swatch-label">Demon Ember</span>
-              <span class="swatch-dot" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="theater-swatch" data-theme-pick="water-breathing" data-theme-cat="animated" data-theme-name="Water Breathing" data-theme-cat-label="Animated Canvas" data-theme-desc="Deep Seigaiha ocean ink crossed by flowing Japanese cyan and seafoam wave ribbons." aria-pressed="false">
-              <span class="swatch-chip sw-water-breathing" aria-hidden="true"></span>
-              <span class="swatch-label">Water Breathing</span>
-              <span class="swatch-dot" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="theater-swatch" data-theme-pick="tactical-cs" data-theme-cat="animated" data-theme-name="Tactical Radar" data-theme-cat-label="Animated Canvas" data-theme-desc="Olive-gunmetal tactical HUD with smooth rotating radar sweep and topographic range rings." aria-pressed="false">
-              <span class="swatch-chip sw-tactical-cs" aria-hidden="true"></span>
-              <span class="swatch-label">Tactical Radar</span>
-              <span class="swatch-dot" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="theater-swatch" data-theme-pick="blade-rain" data-theme-cat="animated" data-theme-name="Blade Rain" data-theme-cat-label="Animated Canvas" data-theme-desc="Diagonal Neo-Tokyo midnight rain streaks over soft warm amber and teal bokeh light." aria-pressed="false">
-              <span class="swatch-chip sw-blade-rain" aria-hidden="true"></span>
-              <span class="swatch-label">Blade Rain</span>
-              <span class="swatch-dot" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="theater-swatch" data-theme-pick="nordic-aurora" data-theme-cat="animated" data-theme-name="Nordic Aurora" data-theme-cat-label="Animated Canvas" data-theme-desc="Arctic fjord slate paired with slow undulating glacial teal and ice-blue aurora ribbons." aria-pressed="false">
-              <span class="swatch-chip sw-nordic-aurora" aria-hidden="true"></span>
-              <span class="swatch-label">Nordic Aurora</span>
-              <span class="swatch-dot" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="theater-swatch" data-theme-pick="ocean-sonar" data-theme-cat="animated" data-theme-name="Ocean Sonar" data-theme-cat-label="Animated Canvas" data-theme-desc="Abyssal navy depth console with expanding concentric aqua sonar ping rings." aria-pressed="false">
-              <span class="swatch-chip sw-ocean-sonar" aria-hidden="true"></span>
-              <span class="swatch-label">Ocean Sonar</span>
-              <span class="swatch-dot" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="theater-swatch" data-theme-pick="amber-crt" data-theme-cat="animated" data-theme-name="Amber CRT" data-theme-cat-label="Animated Canvas" data-theme-desc="Phosphor amber workstation with crisp vintage scanlines and warm tube glow." aria-pressed="false">
-              <span class="swatch-chip sw-amber-crt" aria-hidden="true"></span>
-              <span class="swatch-label">Amber CRT</span>
-              <span class="swatch-dot" aria-hidden="true"></span>
-            </button>
-
-            <button type="button" class="theater-swatch" data-theme-pick="mineral-dusk" data-theme-cat="dark" data-theme-name="Mineral Dusk" data-theme-cat-label="Architectural Dark" data-theme-desc="Default eye-comfort architectural slate with muted sage-mint and warm sand accents." aria-pressed="false" hidden>
-              <span class="swatch-chip sw-mineral-dusk" aria-hidden="true"></span>
-              <span class="swatch-label">Mineral Dusk</span>
-              <span class="swatch-dot" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="theater-swatch" data-theme-pick="monaco-espresso" data-theme-cat="dark" data-theme-name="Monaco Espresso" data-theme-cat-label="Architectural Dark" data-theme-desc="Warm dark roasted espresso surfaces paired with brushed champagne brass details." aria-pressed="false" hidden>
-              <span class="swatch-chip sw-monaco-espresso" aria-hidden="true"></span>
-              <span class="swatch-label">Monaco Espresso</span>
-              <span class="swatch-dot" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="theater-swatch" data-theme-pick="stealth-mono" data-theme-cat="dark" data-theme-name="Stealth Mono" data-theme-cat-label="Architectural Dark" data-theme-desc="Ultra-low-glare monochrome terminal tuned for quiet late-night screens." aria-pressed="false" hidden>
-              <span class="swatch-chip sw-stealth-mono" aria-hidden="true"></span>
-              <span class="swatch-label">Stealth Mono</span>
-              <span class="swatch-dot" aria-hidden="true"></span>
-            </button>
-
-            <button type="button" class="theater-swatch" data-theme-pick="limestone-paper" data-theme-cat="light" data-theme-name="Limestone Paper" data-theme-cat-label="Daylight Paper" data-theme-desc="Crisp Mediterranean limestone daylight paper with stone borders and deep pine ink." aria-pressed="false" hidden>
-              <span class="swatch-chip sw-limestone-paper" aria-hidden="true"></span>
-              <span class="swatch-label">Limestone Paper</span>
-              <span class="swatch-dot" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="theater-swatch" data-theme-pick="solarized-sand" data-theme-cat="light" data-theme-name="Solarized Sand" data-theme-cat-label="Daylight Paper" data-theme-desc="Warm sun-washed desert sand daylight palette with terracotta ochre and oasis teal." aria-pressed="false" hidden>
-              <span class="swatch-chip sw-solarized-sand" aria-hidden="true"></span>
-              <span class="swatch-label">Solarized Sand</span>
-              <span class="swatch-dot" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="theater-swatch" data-theme-pick="swiss-ivory" data-theme-cat="light" data-theme-name="Swiss Ivory" data-theme-cat-label="Daylight Paper" data-theme-desc="Dieter Rams industrial white precision with graphite typography and Braun vermilion." aria-pressed="false" hidden>
-              <span class="swatch-chip sw-swiss-ivory" aria-hidden="true"></span>
-              <span class="swatch-label">Swiss Ivory</span>
-              <span class="swatch-dot" aria-hidden="true"></span>
-            </button>
+          <div class="panic-mini-body" id="theaterRoomView">
+            <p class="panic-mini-copy">Double-tap Esc anywhere inside an active room to mask the entire tab behind neutral build notes in one frame.</p>
+            <div class="panic-mini-foot">
+              <span>60-Digit SAS Verified</span>
+              <span>0 Bytes on Disk</span>
+            </div>
           </div>
 
-          <div class="theater-rail-foot">
-            <span>Zero external assets. Syncs live with Hero Simulator.</span>
-            <a class="theater-launch-link" href="./app.html" data-pulse-goal="theme_theater_launch">Launch Room</a>
+          <div class="panic-mini-decoy" id="theaterDecoyView" hidden aria-live="polite">
+            <div class="panic-decoy-head">
+              <strong>Release Changelog v3.4.2</strong>
+              <span>Build Pipeline Notes</span>
+            </div>
+            <p class="panic-decoy-line">Pinned lockfile checksums and SHA-256 manifest verification completed in 14 ms with zero warnings.</p>
+            <div class="panic-decoy-foot">
+              <span>Camouflage Active</span>
+              <span>Tap Esc x2 or Restore Room</span>
+            </div>
           </div>
         </div>
       </div>
@@ -830,7 +740,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
   <div class="chapter-dock-panel" id="chapterDockPanel">
     <button type="button" class="dock-jump" data-dock-jump="hero" data-dock-name="Hero" aria-current="true">Hero</button>
     <button type="button" class="dock-jump" data-dock-jump="how-it-works" data-dock-name="Lifecycle" aria-current="false">Volatile Lifecycle</button>
-    <button type="button" class="dock-jump" data-dock-jump="themes" data-dock-name="Themes" aria-current="false">Theme Theater</button>
+    <button type="button" class="dock-jump" data-dock-jump="themes" data-dock-name="Themes" aria-current="false">Themes &amp; Panic</button>
     <button type="button" class="dock-jump" data-dock-jump="platforms" data-dock-name="Platforms" aria-current="false">Platforms</button>
     <button type="button" class="dock-jump" data-dock-jump="sovereign" data-dock-name="P2P Mesh" aria-current="false">Sovereign Mesh</button>
     <button type="button" class="dock-jump" data-dock-jump="security" data-dock-name="Security" aria-current="false">Security Proof</button>

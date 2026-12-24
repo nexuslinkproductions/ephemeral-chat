@@ -366,14 +366,9 @@
   const simThemeBtns = document.querySelectorAll("[data-sim-pick]");
 
   const theaterStage = document.getElementById("theaterStage");
-  const theaterCanvas = document.getElementById("theaterCanvas");
   const theaterActiveTag = document.getElementById("theaterActiveTag");
-  const theaterThemeName = document.getElementById("theaterThemeName");
-  const theaterThemeCat = document.getElementById("theaterThemeCat");
-  const theaterThemeDesc = document.getElementById("theaterThemeDesc");
-  const theaterTabs = Array.from(document.querySelectorAll("[data-theater-tab]"));
+  const themeActiveName = document.getElementById("themeActiveName");
   const theaterSwatches = Array.from(document.querySelectorAll("[data-theme-pick]"));
-  const theaterSwatchBox = document.getElementById("theaterSwatches");
   const theaterPanicBtn = document.getElementById("theaterPanicBtn");
   const theaterRoomView = document.getElementById("theaterRoomView");
   const theaterDecoyView = document.getElementById("theaterDecoyView");
@@ -386,29 +381,12 @@
   ];
 
   let activeSimTheme = "mineral-dusk";
-  let activeTheaterTheme = "matrix-rain";
   let msgCounter = 2;
   let sampleIndex = 0;
   let isBurned = false;
   let panicOn = false;
   let lastEscTs = 0;
-  let switchTimer = 0;
   let forceRenderSim = null;
-  let forceRenderTheater = null;
-
-  function applyTheaterTab(cat) {
-    theaterTabs.forEach(function (tab) {
-      const active = tab.getAttribute("data-theater-tab") === cat;
-      tab.classList.toggle("is-active", active);
-      tab.setAttribute("aria-selected", active ? "true" : "false");
-    });
-    theaterSwatches.forEach(function (btn) {
-      btn.hidden = btn.getAttribute("data-theme-cat") !== cat;
-    });
-    if (theaterSwatchBox) {
-      theaterSwatchBox.classList.toggle("is-single-col", cat !== "animated");
-    }
-  }
 
   function setPanic(nextState) {
     panicOn = nextState;
@@ -419,58 +397,22 @@
     theaterPanicBtn.setAttribute("aria-pressed", panicOn ? "true" : "false");
     theaterPanicBtn.textContent = panicOn ? "Restore Room (Esc x2)" : "Panic Camouflage (Esc x2)";
     if (theaterActiveTag) {
-      if (panicOn) {
-        theaterActiveTag.textContent = "Camouflage Active";
-      } else {
-        const activeBtn = theaterSwatches.find(function (b) {
-          return b.getAttribute("data-theme-pick") === activeTheaterTheme;
-        });
-        theaterActiveTag.textContent = activeBtn ? (activeBtn.getAttribute("data-theme-name") || activeTheaterTheme) : activeTheaterTheme;
-      }
+      theaterActiveTag.textContent = panicOn ? "Camouflage Active" : "AES-256-GCM";
     }
   }
 
-  function setTheaterTheme(themeId, syncHero) {
-    const matched = theaterSwatches.find(function (btn) {
-      return btn.getAttribute("data-theme-pick") === themeId;
-    });
-    activeTheaterTheme = themeId;
-    if (panicOn) setPanic(false);
-
-    if (theaterStage) {
-      if (!reducedMotion) {
-        theaterStage.classList.add("is-switching");
-        clearTimeout(switchTimer);
-        switchTimer = setTimeout(function () {
-          theaterStage.classList.remove("is-switching");
-        }, 180);
-      }
-      theaterStage.setAttribute("data-theater-theme", themeId);
-    }
-
+  function syncThemeChips(themeId) {
+    let matchedName = themeId;
     theaterSwatches.forEach(function (btn) {
       const match = btn.getAttribute("data-theme-pick") === themeId;
       btn.classList.toggle("is-selected", match);
       btn.setAttribute("aria-pressed", match ? "true" : "false");
+      if (match) matchedName = btn.getAttribute("data-theme-name") || themeId;
     });
-
-    if (matched) {
-      const name = matched.getAttribute("data-theme-name") || themeId;
-      const catLabel = matched.getAttribute("data-theme-cat-label") || "";
-      const desc = matched.getAttribute("data-theme-desc") || "";
-      const cat = matched.getAttribute("data-theme-cat") || "animated";
-      if (theaterActiveTag) theaterActiveTag.textContent = name;
-      if (theaterThemeName) theaterThemeName.textContent = name;
-      if (theaterThemeCat) theaterThemeCat.textContent = catLabel;
-      if (theaterThemeDesc) theaterThemeDesc.textContent = desc;
-      applyTheaterTab(cat);
-    }
-
-    if (forceRenderTheater) forceRenderTheater();
-    if (syncHero) setSimTheme(themeId, false);
+    if (themeActiveName) themeActiveName.textContent = matchedName;
   }
 
-  function setSimTheme(themeId, syncTheater) {
+  function setSimTheme(themeId) {
     activeSimTheme = themeId;
     if (simShell) {
       simShell.setAttribute("data-sim-theme", themeId);
@@ -480,51 +422,21 @@
       btn.classList.toggle("is-active", match);
       btn.setAttribute("aria-pressed", match ? "true" : "false");
     });
+    syncThemeChips(themeId);
     if (forceRenderSim) forceRenderSim();
-    if (syncTheater) setTheaterTheme(themeId, false);
   }
 
   simThemeBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
       const picked = btn.getAttribute("data-sim-pick");
-      if (picked) setSimTheme(picked, true);
+      if (picked) setSimTheme(picked);
     });
   });
 
   theaterSwatches.forEach(function (btn) {
     btn.addEventListener("click", function () {
       const picked = btn.getAttribute("data-theme-pick");
-      if (picked) setTheaterTheme(picked, true);
-    });
-  });
-
-  theaterTabs.forEach(function (tab, idx) {
-    tab.addEventListener("click", function () {
-      const cat = tab.getAttribute("data-theater-tab") || "animated";
-      applyTheaterTab(cat);
-      const firstInCat = theaterSwatches.find(function (b) {
-        return b.getAttribute("data-theme-cat") === cat;
-      });
-      const currentInCat = theaterSwatches.find(function (b) {
-        return b.getAttribute("data-theme-cat") === cat && b.getAttribute("data-theme-pick") === activeTheaterTheme;
-      });
-      if (!currentInCat && firstInCat) {
-        const picked = firstInCat.getAttribute("data-theme-pick");
-        if (picked) setTheaterTheme(picked, true);
-      }
-    });
-    tab.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowRight") {
-        e.preventDefault();
-        const next = theaterTabs[(idx + 1) % theaterTabs.length];
-        next.click();
-        next.focus();
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        const prev = theaterTabs[(idx - 1 + theaterTabs.length) % theaterTabs.length];
-        prev.click();
-        prev.focus();
-      }
+      if (picked) setSimTheme(picked);
     });
   });
 
@@ -1115,47 +1027,6 @@
         requestAnimationFrame(loop);
       }
       requestAnimationFrame(loop);
-    }
-  }
-
-  /* Live Compact Theme Theater Stage Canvas Engine */
-  if (theaterCanvas && theaterCanvas.getContext) {
-    const tCtx = theaterCanvas.getContext("2d");
-    let theaterState = makeAnimState(560, 340, true);
-    let tTick = 0;
-    let theaterVisible = true;
-
-    function resizeTheaterCanvas() {
-      // Layout size: the aperture transform would skew getBoundingClientRect here.
-      theaterCanvas.width = Math.max(280, theaterCanvas.clientWidth);
-      theaterCanvas.height = Math.max(260, theaterCanvas.clientHeight);
-      theaterState = makeAnimState(theaterCanvas.width, theaterCanvas.height, true);
-      renderTheaterFrame();
-    }
-
-    function renderTheaterFrame() {
-      tTick += 1;
-      paintAnyTheme(tCtx, activeTheaterTheme, theaterCanvas.width, theaterCanvas.height, tTick, theaterState, true);
-    }
-
-    forceRenderTheater = renderTheaterFrame;
-    resizeTheaterCanvas();
-    window.addEventListener("resize", resizeTheaterCanvas, { passive: true });
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries) {
-        theaterVisible = entries[0] ? entries[0].isIntersecting : true;
-      }, { threshold: 0.02 }).observe(theaterCanvas);
-    }
-    if (!reducedMotion) {
-      let lastThTs = 0;
-      function theaterLoop(ts) {
-        if (theaterVisible && !panicOn && ts - lastThTs >= 60) {
-          lastThTs = ts;
-          renderTheaterFrame();
-        }
-        requestAnimationFrame(theaterLoop);
-      }
-      requestAnimationFrame(theaterLoop);
     }
   }
 
