@@ -1,6 +1,6 @@
 # Ephemeral Chat v3
 
-> Private peer-to-peer WebCrypto chat that runs strictly in browser RAM, with 60-digit verification, seven custom themes, Panic Camouflage, zero accounts, and zero disk writes.
+> Private peer-to-peer WebCrypto chat that runs strictly in browser RAM, with 60-digit verification, fourteen built-in themes, Panic Camouflage, zero accounts, and zero disk writes.
 
 Canonical URL: https://ephemeral.nexuslink.gg/
 Full Markdown Digest: https://ephemeral.nexuslink.gg/llms-full.txt
@@ -12,7 +12,7 @@ Page Markdown Twin: https://ephemeral.nexuslink.gg/index.md
 - Single-File Offline HTML: Download `ephemeral-chat-v3.html` directly from the home page or repository.
 - Cryptography: X25519 key agreement (with P-256 fallback), HKDF-SHA-256 key derivation, AES-256-GCM per-message authenticated encryption, and 60-digit SAS verification.
 - Zero Disk Persistence: Zero cookies, localStorage, IndexedDB, or service workers. Instant mutual burn scrubs volatile memory on exit.
-- Themes and Camouflage: Seven built-in self-contained themes (Mineral Dusk, Limestone Paper, Matrix Rain, Kyoto Ember, Arctic Glass, Tactical Carbon, Stealth Mono) plus Esc x2 Panic Camouflage.
+- Themes and Camouflage: Fourteen built-in self-contained themes across Animated Canvas (Matrix Rain, Demon Ember, Water Breathing, Tactical Radar, Blade Rain, Nordic Aurora, Ocean Sonar, Amber CRT), Architectural Dark (Mineral Dusk, Monaco Espresso, Stealth Mono), and Daylight Paper (Limestone Paper, Solarized Sand, Swiss Ivory), plus Esc x2 Panic Camouflage.
 
 ## Platforms and SHA-256 Auto-Update
 
@@ -21,9 +21,10 @@ Page Markdown Twin: https://ephemeral.nexuslink.gg/index.md
 - Windows Launcher: `scripts/launch-and-update.ps1` and `03-build/output/icon/install-windows.ps1` verify SHA-256 and open an isolated Chromium window.
 - In-App Updates: Opt-in `Check for Updates` runs only when clicked, with zero background telemetry while idle.
 
-## Sovereign Groups (Dedicated Private Relay Tier)
+## Sovereign Groups (100% Pure P2P Encrypted Mesh)
 
-- Upcoming invite-only encrypted group rooms for 3 to 16 peers on a dedicated EU AppHaven RAM-only relay with custom domain, zero logs, and cryptographic RAM-wipe guarantees.
+- Direct browser-to-browser WebRTC encrypted full-mesh for 3 to 16 peers with zero cloud message servers.
+- Supports offline QR pairing or an optional self-hosted local/private signaling handshake for invite-only groups, 60-digit Group SAS verification, and cryptographic RAM-wipe guarantees.
 - Inquiries: https://nexuslink.gg/contact/
 
 ## Publisher and Ecosystem

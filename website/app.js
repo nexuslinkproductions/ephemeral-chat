@@ -1,4 +1,4 @@
-/* Ephemeral Chat v3 Interactive Controller
+/* Ephemeral Chat v3.3 Interactive Controller
  * Strict CSP safe: zero inline style mutations, pure class/attribute state and 2D canvas.
  */
 (function () {
@@ -87,7 +87,7 @@
     }
   }
 
-  /* ---------- Interactive Hero Simulator + Live Canvas Themes ---------- */
+  /* ---------- Interactive Hero Simulator + 14 Live Canvas Themes ---------- */
   const simShell = document.getElementById("simShell");
   const simCanvas = document.getElementById("simCanvas");
   const simFeed = document.getElementById("simFeed");
@@ -103,6 +103,8 @@
   const simResetBtn = document.getElementById("simResetBtn");
   const simThemeBtns = document.querySelectorAll("[data-sim-pick]");
   const themeCards = document.querySelectorAll("[data-theme-card]");
+  const themeFilterTabs = Array.from(document.querySelectorAll("[data-theme-filter]"));
+  const themeGrid = document.getElementById("themeGrid");
 
   const sampleMessages = [
     { who: "You (Tab RAM)", self: true, text: "Rotating ephemeral frame key. Wire details confirmed on voice." },
@@ -115,6 +117,7 @@
   let msgCounter = 2;
   let sampleIndex = 0;
   let isBurned = false;
+  let forceRenderSim = null;
 
   function setSimTheme(themeId) {
     activeSimTheme = themeId;
@@ -131,6 +134,7 @@
       card.classList.toggle("is-selected", match);
       card.setAttribute("aria-pressed", match ? "true" : "false");
     });
+    if (forceRenderSim) forceRenderSim();
   }
 
   simThemeBtns.forEach(function (btn) {
@@ -144,6 +148,42 @@
     card.addEventListener("click", function () {
       const picked = card.getAttribute("data-theme-card");
       if (picked) setSimTheme(picked);
+    });
+  });
+
+  /* ---------- Theme Category Filter Tabs ---------- */
+  function applyThemeFilter(cat) {
+    themeFilterTabs.forEach(function (tab) {
+      const active = tab.getAttribute("data-theme-filter") === cat;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    themeCards.forEach(function (card) {
+      const cardCat = card.getAttribute("data-theme-cat");
+      card.hidden = cat !== "all" && cardCat !== cat;
+    });
+    if (themeGrid) {
+      themeGrid.classList.toggle("is-cols-3", cat === "dark" || cat === "light");
+    }
+  }
+
+  themeFilterTabs.forEach(function (tab, idx) {
+    tab.addEventListener("click", function () {
+      const cat = tab.getAttribute("data-theme-filter") || "all";
+      applyThemeFilter(cat);
+    });
+    tab.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        const next = themeFilterTabs[(idx + 1) % themeFilterTabs.length];
+        applyThemeFilter(next.getAttribute("data-theme-filter") || "all");
+        next.focus();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        const prev = themeFilterTabs[(idx - 1 + themeFilterTabs.length) % themeFilterTabs.length];
+        applyThemeFilter(prev.getAttribute("data-theme-filter") || "all");
+        prev.focus();
+      }
     });
   });
 
@@ -236,32 +276,275 @@
     });
   }
 
+  /* Shared Animated Theme Painter for Hero Simulator & Mini Cards */
+  const matrixGlyphs = "0123456789ABCDEFアウエオカキクケコサシスセソタチツテト";
+
+  function makeAnimState(w, h, dense) {
+    const colStep = dense ? 16 : 15;
+    const cols = new Array(Math.max(10, Math.floor(w / colStep))).fill(0).map(function () {
+      return Math.random() * h;
+    });
+    const embers = new Array(dense ? 30 : 14).fill(0).map(function () {
+      return {
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: dense ? 1.2 + Math.random() * 2.1 : 1.2 + Math.random() * 1.4,
+        vy: dense ? 0.5 + Math.random() * 0.9 : 0.4 + Math.random() * 0.7,
+        vx: (Math.random() - 0.5) * 0.45,
+        a: 0.30 + Math.random() * 0.55
+      };
+    });
+    const drops = new Array(dense ? 44 : 20).fill(0).map(function () {
+      return {
+        x: Math.random() * (w + 60),
+        y: Math.random() * h,
+        len: dense ? 14 + Math.random() * 16 : 9 + Math.random() * 10,
+        speed: dense ? 7 + Math.random() * 7 : 4.5 + Math.random() * 4,
+        teal: Math.random() > 0.46
+      };
+    });
+    return { cols: cols, embers: embers, drops: drops, colStep: colStep };
+  }
+
+  function paintAnimatedTheme(ctx, kind, w, h, tick, st, dense) {
+    if (kind === "matrix-rain") {
+      ctx.fillStyle = "rgba(4, 15, 9, 0.25)";
+      ctx.fillRect(0, 0, w, h);
+      ctx.font = (dense ? "14px" : "11px") + " IBM Plex Mono, monospace";
+      for (let i = 0; i < st.cols.length; i++) {
+        const x = i * st.colStep + 4;
+        const y = st.cols[i];
+        const chHead = matrixGlyphs[(i * 7 + tick) % matrixGlyphs.length];
+        if (dense) {
+          const chTail = matrixGlyphs[(i * 11 + tick + 3) % matrixGlyphs.length];
+          ctx.fillStyle = "rgba(74, 222, 128, 0.48)";
+          ctx.fillText(chTail, x, y - 16);
+        }
+        ctx.fillStyle = i % 4 === 0 ? "rgba(180, 255, 210, 0.94)" : "rgba(82, 238, 144, 0.78)";
+        ctx.fillText(chHead, x, y);
+        st.cols[i] = y > h + 16 ? -Math.random() * 32 : y + (dense ? 12 : 7);
+      }
+      return true;
+    }
+
+    ctx.clearRect(0, 0, w, h);
+
+    if (kind === "demon-ember") {
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, "#1c110e");
+      bg.addColorStop(1, "#120a09");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Hinokami breath arcs
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 14) {
+        const y = h * 0.54 + Math.sin(x * 0.025 - tick * 0.07) * (h * 0.14);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "rgba(240, 179, 76, 0.28)";
+      ctx.lineWidth = dense ? 2.2 : 1.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 14) {
+        const y = h * 0.68 + Math.sin(x * 0.02 + tick * 0.055 + 1.5) * (h * 0.11);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "rgba(232, 86, 52, 0.28)";
+      ctx.lineWidth = dense ? 1.8 : 1.2;
+      ctx.stroke();
+
+      for (let i = 0; i < st.embers.length; i++) {
+        const e = st.embers[i];
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fillStyle = i % 2 === 0
+          ? "rgba(240, 179, 76, " + e.a.toFixed(2) + ")"
+          : "rgba(232, 86, 52, " + e.a.toFixed(2) + ")";
+        ctx.fill();
+        e.y -= e.vy;
+        e.x += e.vx + Math.sin(tick * 0.04 + i) * 0.25;
+        if (e.y < -6) {
+          e.y = h + 6;
+          e.x = Math.random() * w;
+        }
+      }
+      return true;
+    }
+
+    if (kind === "water-breathing") {
+      ctx.fillStyle = "#07141f";
+      ctx.fillRect(0, 0, w, h);
+      const waves = [
+        { y: h * 0.42, amp: h * 0.09, freq: 0.024, sp: 0.06, fill: "rgba(46, 196, 214, 0.16)", stroke: "rgba(140, 236, 227, 0.48)" },
+        { y: h * 0.66, amp: h * 0.10, freq: 0.019, sp: 0.045, fill: "rgba(24, 146, 174, 0.18)", stroke: "rgba(46, 196, 214, 0.52)" }
+      ];
+      for (let k = 0; k < waves.length; k++) {
+        const wv = waves[k];
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        for (let x = 0; x <= w; x += 12) {
+          const y = wv.y + Math.sin(x * wv.freq + tick * wv.sp + k * 2) * wv.amp;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fillStyle = wv.fill;
+        ctx.fill();
+
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 12) {
+          const y = wv.y + Math.sin(x * wv.freq + tick * wv.sp + k * 2) * wv.amp;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = wv.stroke;
+        ctx.lineWidth = dense ? 1.8 : 1.3;
+        ctx.stroke();
+      }
+      return true;
+    }
+
+    if (kind === "tactical-cs") {
+      ctx.fillStyle = "#0f1310";
+      ctx.fillRect(0, 0, w, h);
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const maxR = Math.min(w, h) * 0.44;
+      ctx.strokeStyle = "rgba(143, 181, 136, 0.22)";
+      ctx.lineWidth = 1;
+      for (let r = 1; r <= 3; r++) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, (maxR / 3) * r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      const ang = (tick * 0.055) % (Math.PI * 2);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, maxR, ang - 0.55, ang);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(223, 160, 53, 0.18)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
+      ctx.strokeStyle = "rgba(223, 160, 53, 0.72)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(1.1) * maxR * 0.55, cy + Math.sin(1.1) * maxR * 0.55, dense ? 3 : 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(223, 160, 53, 0.75)";
+      ctx.fill();
+      return true;
+    }
+
+    if (kind === "blade-rain") {
+      ctx.fillStyle = "#081116";
+      ctx.fillRect(0, 0, w, h);
+      const b1 = ctx.createRadialGradient(w * 0.24, h * 0.3, 4, w * 0.24, h * 0.3, w * 0.36);
+      b1.addColorStop(0, "rgba(230, 162, 60, 0.22)");
+      b1.addColorStop(1, "rgba(8, 17, 22, 0)");
+      ctx.fillStyle = b1;
+      ctx.fillRect(0, 0, w, h);
+
+      const b2 = ctx.createRadialGradient(w * 0.78, h * 0.72, 4, w * 0.78, h * 0.72, w * 0.38);
+      b2.addColorStop(0, "rgba(71, 199, 191, 0.22)");
+      b2.addColorStop(1, "rgba(8, 17, 22, 0)");
+      ctx.fillStyle = b2;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < st.drops.length; i++) {
+        const d = st.drops[i];
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x - d.len * 0.25, d.y + d.len);
+        ctx.strokeStyle = d.teal ? "rgba(71, 199, 191, 0.45)" : "rgba(230, 162, 60, 0.42)";
+        ctx.stroke();
+        d.y += d.speed;
+        d.x -= d.speed * 0.25;
+        if (d.y > h + 14 || d.x < -14) {
+          d.y = -12;
+          d.x = Math.random() * (w + 48);
+        }
+      }
+      return true;
+    }
+
+    if (kind === "nordic-aurora") {
+      ctx.fillStyle = "#09151d";
+      ctx.fillRect(0, 0, w, h);
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, "rgba(79, 212, 224, 0.28)");
+      g.addColorStop(0.5, "rgba(123, 232, 196, 0.16)");
+      g.addColorStop(1, "rgba(9, 21, 29, 0.02)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.56);
+      for (let x = 0; x <= w; x += 16) {
+        ctx.lineTo(x, h * 0.46 + Math.sin(x * 0.02 + tick * 0.045) * (h * 0.12));
+      }
+      ctx.lineTo(w, 0);
+      ctx.lineTo(0, 0);
+      ctx.closePath();
+      ctx.fill();
+      return true;
+    }
+
+    if (kind === "ocean-sonar") {
+      ctx.fillStyle = "#06111a";
+      ctx.fillRect(0, 0, w, h);
+      const cx = w * 0.5;
+      const cy = h * 0.52;
+      const maxR = Math.max(w, h) * 0.48;
+      for (let k = 0; k < 3; k++) {
+        const p = ((tick * 0.015) + k * 0.333) % 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, p * maxR, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(52, 209, 191, " + ((1 - p) * 0.55).toFixed(2) + ")";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(118, 232, 220, 0.72)";
+      ctx.fill();
+      return true;
+    }
+
+    if (kind === "amber-crt") {
+      ctx.fillStyle = "#120e07";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(240, 168, 48, 0.08)";
+      for (let y = 0; y < h; y += 4) {
+        ctx.fillRect(0, y, w, 1);
+      }
+      const sy = (tick * (dense ? 3 : 2)) % (h + 24) - 12;
+      const beam = ctx.createLinearGradient(0, sy - 16, 0, sy + 16);
+      beam.addColorStop(0, "rgba(240, 168, 48, 0)");
+      beam.addColorStop(0.5, "rgba(240, 168, 48, 0.22)");
+      beam.addColorStop(1, "rgba(240, 168, 48, 0)");
+      ctx.fillStyle = beam;
+      ctx.fillRect(0, sy - 16, w, 32);
+      return true;
+    }
+
+    return false;
+  }
+
   /* Live Simulator Background Canvas Engine */
   if (simCanvas && simCanvas.getContext) {
     const sCtx = simCanvas.getContext("2d");
-    const matrixGlyphs = "0123456789ABCDEFアウエオカキクケコサシスセソタチツテト";
-    let cols = [];
-    let embers = [];
+    let simState = makeAnimState(360, 480, true);
     let tick = 0;
 
     function resizeSimCanvas() {
       const rect = simCanvas.getBoundingClientRect();
       simCanvas.width = Math.max(260, Math.floor(rect.width));
       simCanvas.height = Math.max(320, Math.floor(rect.height));
-      const count = Math.max(12, Math.floor(simCanvas.width / 16));
-      cols = new Array(count).fill(0).map(function () {
-        return Math.random() * simCanvas.height;
-      });
-      embers = new Array(28).fill(0).map(function () {
-        return {
-          x: Math.random() * simCanvas.width,
-          y: Math.random() * simCanvas.height,
-          r: 1.2 + Math.random() * 2.2,
-          vy: 0.35 + Math.random() * 0.75,
-          vx: (Math.random() - 0.5) * 0.45,
-          a: 0.25 + Math.random() * 0.55
-        };
-      });
+      simState = makeAnimState(simCanvas.width, simCanvas.height, true);
       renderSimFrame();
     }
 
@@ -270,75 +553,14 @@
       const h = simCanvas.height;
       tick += 1;
 
-      if (activeSimTheme === "matrix-rain") {
-        sCtx.fillStyle = "rgba(4, 15, 9, 0.24)";
-        sCtx.fillRect(0, 0, w, h);
-        sCtx.font = "14px IBM Plex Mono, monospace";
-        for (let i = 0; i < cols.length; i++) {
-          const x = i * 16 + 4;
-          const y = cols[i];
-          const chHead = matrixGlyphs[(i * 7 + tick) % matrixGlyphs.length];
-          const chTail = matrixGlyphs[(i * 11 + tick + 3) % matrixGlyphs.length];
-          sCtx.fillStyle = "rgba(74, 222, 128, 0.52)";
-          sCtx.fillText(chTail, x, y - 16);
-          sCtx.fillStyle = i % 4 === 0 ? "rgba(180, 255, 210, 0.96)" : "rgba(82, 238, 144, 0.85)";
-          sCtx.fillText(chHead, x, y);
-          cols[i] = y > h + 20 ? -Math.random() * 48 : y + 12;
-        }
+      if (paintAnimatedTheme(sCtx, activeSimTheme, w, h, tick, simState, true)) {
         return;
       }
 
-      sCtx.clearRect(0, 0, w, h);
-
-      if (activeSimTheme === "kyoto-ember") {
-        const bg = sCtx.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, "#1c1210");
-        bg.addColorStop(1, "#110a09");
-        sCtx.fillStyle = bg;
+      if (activeSimTheme === "limestone-paper" || activeSimTheme === "solarized-sand" || activeSimTheme === "swiss-ivory") {
+        sCtx.fillStyle = activeSimTheme === "solarized-sand" ? "#f6efe2" : (activeSimTheme === "swiss-ivory" ? "#f6f6f4" : "#f4f6f3");
         sCtx.fillRect(0, 0, w, h);
-        for (let i = 0; i < embers.length; i++) {
-          const e = embers[i];
-          sCtx.beginPath();
-          sCtx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
-          sCtx.fillStyle = i % 3 === 0
-            ? "rgba(242, 180, 109, " + e.a.toFixed(2) + ")"
-            : "rgba(224, 83, 72, " + e.a.toFixed(2) + ")";
-          sCtx.fill();
-          e.y -= e.vy;
-          e.x += e.vx + Math.sin(tick * 0.02 + i) * 0.25;
-          if (e.y < -8) {
-            e.y = h + 8;
-            e.x = Math.random() * w;
-          }
-        }
-        return;
-      }
-
-      if (activeSimTheme === "arctic-glass") {
-        sCtx.fillStyle = "#0a1a24";
-        sCtx.fillRect(0, 0, w, h);
-        const wave = sCtx.createLinearGradient(0, 0, w, h);
-        wave.addColorStop(0, "rgba(94, 200, 212, 0.22)");
-        wave.addColorStop(0.5, "rgba(106, 216, 180, 0.14)");
-        wave.addColorStop(1, "rgba(12, 26, 36, 0.02)");
-        sCtx.fillStyle = wave;
-        sCtx.beginPath();
-        sCtx.moveTo(0, h * 0.45);
-        for (let x = 0; x <= w; x += 24) {
-          const y = h * 0.42 + Math.sin(x * 0.015 + tick * 0.03) * 26;
-          sCtx.lineTo(x, y);
-        }
-        sCtx.lineTo(w, 0);
-        sCtx.lineTo(0, 0);
-        sCtx.closePath();
-        sCtx.fill();
-        return;
-      }
-
-      if (activeSimTheme === "limestone-paper") {
-        sCtx.fillStyle = "#f4f6f3";
-        sCtx.fillRect(0, 0, w, h);
-        sCtx.strokeStyle = "rgba(19, 32, 27, 0.05)";
+        sCtx.strokeStyle = "rgba(24, 35, 31, 0.05)";
         sCtx.lineWidth = 1;
         for (let x = 24; x < w; x += 24) {
           sCtx.beginPath();
@@ -346,6 +568,23 @@
           sCtx.lineTo(x, h);
           sCtx.stroke();
         }
+        return;
+      }
+
+      if (activeSimTheme === "monaco-espresso") {
+        sCtx.fillStyle = "#14100d";
+        sCtx.fillRect(0, 0, w, h);
+        const g = sCtx.createRadialGradient(w * 0.8, h * 0.18, 12, w * 0.8, h * 0.18, w * 0.72);
+        g.addColorStop(0, "rgba(212, 175, 114, 0.16)");
+        g.addColorStop(1, "rgba(20, 16, 13, 0)");
+        sCtx.fillStyle = g;
+        sCtx.fillRect(0, 0, w, h);
+        return;
+      }
+
+      if (activeSimTheme === "stealth-mono") {
+        sCtx.fillStyle = "#0d0f10";
+        sCtx.fillRect(0, 0, w, h);
         return;
       }
 
@@ -359,6 +598,7 @@
       sCtx.fillRect(0, 0, w, h);
     }
 
+    forceRenderSim = renderSimFrame;
     resizeSimCanvas();
     window.addEventListener("resize", resizeSimCanvas, { passive: true });
     if (!reducedMotion) {
@@ -374,68 +614,28 @@
     }
   }
 
-  /* ---------- Mini Theme Preview Canvases ---------- */
+  /* ---------- Mini Theme Preview Canvases (all 8 animated cards) ---------- */
   const miniCanvases = document.querySelectorAll("[data-mini-canvas]");
   if (miniCanvases.length) {
-    const miniState = [];
+    const miniItems = [];
     miniCanvases.forEach(function (cv) {
       const ctx = cv.getContext("2d");
       if (!ctx) return;
       const kind = cv.getAttribute("data-mini-canvas");
-      miniState.push({
+      miniItems.push({
         cv: cv,
         ctx: ctx,
         kind: kind,
-        cols: new Array(16).fill(0).map(function () { return Math.random() * 110; }),
-        sparks: new Array(14).fill(0).map(function () {
-          return { x: Math.random() * 240, y: Math.random() * 110, vy: 0.4 + Math.random() * 0.6 };
-        })
+        st: makeAnimState(cv.width, cv.height, false)
       });
     });
 
     let mTick = 0;
     function drawMinis() {
       mTick += 1;
-      miniState.forEach(function (m) {
-        const ctx = m.ctx;
-        const w = m.cv.width;
-        const h = m.cv.height;
-        if (m.kind === "matrix-rain") {
-          ctx.fillStyle = "rgba(6, 19, 11, 0.28)";
-          ctx.fillRect(0, 0, w, h);
-          ctx.fillStyle = "rgba(82, 238, 144, 0.72)";
-          ctx.font = "11px IBM Plex Mono, monospace";
-          for (let i = 0; i < m.cols.length; i++) {
-            const ch = (i + mTick) % 2 === 0 ? "1" : "0";
-            ctx.fillText(ch, i * 15 + 4, m.cols[i]);
-            m.cols[i] = m.cols[i] > h + 10 ? 0 : m.cols[i] + 7;
-          }
-        } else if (m.kind === "kyoto-ember") {
-          ctx.clearRect(0, 0, w, h);
-          m.sparks.forEach(function (s, idx) {
-            ctx.beginPath();
-            ctx.arc(s.x, s.y, 1.8, 0, Math.PI * 2);
-            ctx.fillStyle = idx % 2 === 0 ? "rgba(242, 180, 109, 0.72)" : "rgba(224, 83, 72, 0.72)";
-            ctx.fill();
-            s.y -= s.vy;
-            if (s.y < -4) s.y = h + 4;
-          });
-        } else if (m.kind === "arctic-glass") {
-          ctx.clearRect(0, 0, w, h);
-          const g = ctx.createLinearGradient(0, 0, w, h);
-          g.addColorStop(0, "rgba(94, 200, 212, 0.30)");
-          g.addColorStop(1, "rgba(106, 216, 180, 0.04)");
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.moveTo(0, h * 0.6);
-          for (let x = 0; x <= w; x += 20) {
-            ctx.lineTo(x, h * 0.5 + Math.sin(x * 0.03 + mTick * 0.06) * 14);
-          }
-          ctx.lineTo(w, 0);
-          ctx.lineTo(0, 0);
-          ctx.closePath();
-          ctx.fill();
-        }
+      miniItems.forEach(function (m) {
+        if (m.cv.offsetParent === null) return;
+        paintAnimatedTheme(m.ctx, m.kind, m.cv.width, m.cv.height, mTick, m.st, false);
       });
     }
 
@@ -443,7 +643,7 @@
     if (!reducedMotion) {
       let lastMini = 0;
       function miniLoop(ts) {
-        if (ts - lastMini >= 90) {
+        if (ts - lastMini >= 80) {
           lastMini = ts;
           drawMinis();
         }

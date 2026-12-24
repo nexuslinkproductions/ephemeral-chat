@@ -1,6 +1,6 @@
 ---
 title: "Ephemeral Chat | Private Chat That Never Touches Disk"
-description: "Browser-RAM encrypted peer-to-peer chat with X25519 and AES-256-GCM, 60-digit verification, seven built-in themes, Panic Camouflage, zero accounts, and instant mutual burn."
+description: "Browser-RAM encrypted peer-to-peer chat with X25519 and AES-256-GCM, 60-digit verification, fourteen built-in themes, Panic Camouflage, zero accounts, and instant mutual burn."
 url: "https://ephemeral.nexuslink.gg/"
 canonical: "https://ephemeral.nexuslink.gg/"
 language: "en"
@@ -17,18 +17,31 @@ Open an end-to-end encrypted room straight in browser RAM. Verify 60 digits, cre
 ## How a Private Session Works
 
 1. **Forge Keys in Tab RAM**: Both browsers generate ephemeral X25519 keypairs in volatile memory. Cookies, IndexedDB, localStorage, and service workers stay empty.
-2. **Seal Invite via 120s Blind Relay**: Share a sealed `E3.1` invite code directly or through a 120-second RAM-only blind relay that sees only opaque ciphertext.
+2. **Seal Invite via Direct Code or 120s Blind Signaling**: Share a sealed `E3.1` invite code directly out of band, via QR, or through a 120-second RAM-only blind signaling handshake that sees only opaque ciphertext.
 3. **Verify 60 Digits & Burn on Exit**: Confirm the 60-digit safety code over a separate channel, chat peer-to-peer over WebRTC, and wipe every key instantly when either person exits or triggers Burn Room.
 
-## Seven Themes & Instant Panic Shield
+## Fourteen Themes & Instant Panic Shield
 
-- **Mineral Dusk** (Default): Soft deep slate with frosted surfaces, muted sage-mint, and warm sand accents.
-- **Limestone Paper**: Crisp daylight mineral paper with stone borders and deep pine-emerald contrast.
-- **Matrix Rain**: Falling green katakana and hex canvas behind frosted translucent glass panels.
-- **Kyoto Ember**: Warm volcanic charcoal with drifting vermilion and gold ember sparks.
-- **Arctic Glass**: Nordic fjord slate layered over soft teal and ice aurora waves.
-- **Tactical Carbon**: Brushed gunmetal with crisp amber and titanium HUD geometry.
-- **Stealth Mono**: Ultra-calm low-glare monochrome terminal mode.
+### Animated Live Canvas Themes (8)
+- **Matrix Rain**: Falling green katakana and hex digital rain behind frosted glass panels.
+- **Demon Ember**: Hinokami volcanic charcoal with drifting warm flame sparks and molten gold breath arcs.
+- **Water Breathing**: Deep Seigaiha ocean ink with flowing Japanese cyan and seafoam wave ribbons.
+- **Tactical Radar**: Olive-gunmetal tactical HUD with smooth rotating radar sweep and topographic range rings.
+- **Blade Rain**: Diagonal Neo-Tokyo midnight rain streaks over soft warm amber and teal bokeh light.
+- **Nordic Aurora**: Arctic fjord slate paired with slow undulating glacial teal and ice-blue aurora ribbons.
+- **Ocean Sonar**: Abyssal navy console with expanding concentric aqua sonar ping rings.
+- **Amber CRT**: Vintage phosphor amber workstation with crisp terminal scanlines and warm tube glow.
+
+### Architectural Dark Themes (3)
+- **Mineral Dusk** (Default): Eye-comfort architectural slate with muted sage-mint and warm sand accents.
+- **Monaco Espresso**: Warm dark espresso surfaces paired with brushed champagne brass lounge details.
+- **Stealth Mono**: Ultra-low-glare monochrome terminal tuned for quiet late-night screens.
+
+### Daylight Paper Themes (3)
+- **Limestone Paper**: Crisp Mediterranean limestone daylight paper with stone borders and deep pine ink.
+- **Solarized Sand**: Warm sun-washed desert sand daylight palette for bright screens.
+- **Swiss Ivory**: Dieter Rams Braun industrial white precision with graphite and vermilion accents.
+
 - **Panic Camouflage (`Esc x2`)**: Double-tap Escape to instantly mask the chat room as neutral technical release notes until dismissed.
 
 ## Platforms & SHA-256 Verified Auto-Update
@@ -39,11 +52,11 @@ Open an end-to-end encrypted room straight in browser RAM. Verify 60 digits, cre
 - **Mobile Browser & Offline HTML**: Save `ephemeral-chat-v3.html` once for portable or air-gapped handshakes.
 - **Update transparency**: In-app `Check for Updates` is opt-in with zero idle telemetry. Launchers sync at start time with a 2-second timeout and skip network checks when `EPHEMERAL_OFFLINE=1` is set.
 
-## Sovereign Groups on Dedicated EU Relays
+## Sovereign Groups over Direct P2P Mesh
 
-Upcoming private subscription tier for invite-only encrypted group rooms (3 to 16 peers) on a dedicated EU AppHaven RAM-only relay with custom domain, zero disk logs, and cryptographic RAM-wipe guarantees.
+100% pure peer-to-peer encrypted group rooms for 3 to 16 peers. Every frame is encrypted locally in browser RAM and travels directly browser-to-browser over a WebRTC full-mesh with zero cloud message servers, supporting offline QR pairing or an optional self-hosted local/private signaling handshake for invite-only groups.
 
-- [Request Sovereign Group Access](https://nexuslink.gg/contact/)
+- [Request Sovereign Group Preview](https://nexuslink.gg/contact/)
 
 ## Security Comparison
 
@@ -75,10 +88,10 @@ Built by [Nexus Link](https://nexuslink.gg/) in Gozo, Malta.
       "@id": "https://ephemeral.nexuslink.gg/#app",
       "name": "Ephemeral Chat v3",
       "url": "https://ephemeral.nexuslink.gg/",
-      "description": "Single-file peer-to-peer WebCrypto messenger that runs strictly in browser RAM with 60-digit verification, seven built-in themes, Panic Camouflage, zero accounts, and zero disk writes.",
+      "description": "Single-file peer-to-peer WebCrypto messenger that runs strictly in browser RAM with 60-digit verification, fourteen built-in themes, Panic Camouflage, zero accounts, and zero disk writes.",
       "applicationCategory": "CommunicationApplication",
       "operatingSystem": "MacOS, Windows, Linux, Web",
-      "softwareVersion": "3",
+      "softwareVersion": "3.3.0",
       "softwareRequirements": "Chromium desktop or mobile browser, or modern WebCrypto and WebRTC browser",
       "isAccessibleForFree": true,
       "sameAs": "https://github.com/nexuslinkproductions/ephemeral-chat",

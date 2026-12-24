@@ -6,14 +6,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://nexus-pulse-murex.vercel.app; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Private peer-to-peer WebCrypto chat in browser RAM with X25519, AES-256-GCM, 60-digit verification, seven custom themes, Panic Camouflage, zero accounts, and instant burn.">
+<meta name="description" content="Private peer-to-peer WebCrypto chat in browser RAM with X25519, AES-256-GCM, 60-digit verification, fourteen built-in themes, Panic Camouflage, zero accounts, and instant burn.">
 <title>Ephemeral Chat | Private Chat That Never Touches Disk</title>
 <link rel="canonical" href="https://ephemeral.nexuslink.gg/">
 <link rel="alternate" type="text/markdown" href="./index.md">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ephemeral Chat">
 <meta property="og:title" content="Ephemeral Chat | Private Chat That Never Touches Disk">
-<meta property="og:description" content="Browser-RAM encrypted rooms with 60-digit verification, seven built-in themes, Panic Camouflage, zero accounts, and instant mutual burn.">
+<meta property="og:description" content="Browser-RAM encrypted rooms with 60-digit verification, fourteen built-in themes, Panic Camouflage, zero accounts, and instant mutual burn.">
 <meta property="og:url" content="https://ephemeral.nexuslink.gg/">
 <meta property="og:image" content="https://ephemeral.nexuslink.gg/img/live-proof-poster.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -29,18 +29,18 @@
       "@id": "https://ephemeral.nexuslink.gg/#app",
       "name": "Ephemeral Chat v3",
       "url": "https://ephemeral.nexuslink.gg/",
-      "description": "Single-file peer-to-peer WebCrypto messenger running strictly in browser RAM with X25519 key agreement, AES-256-GCM encryption, 60-digit verification, seven built-in themes, Panic Camouflage, zero accounts, and zero disk writes.",
+      "description": "Single-file peer-to-peer WebCrypto messenger running strictly in browser RAM with X25519 key agreement, AES-256-GCM encryption, 60-digit verification, fourteen built-in themes, Panic Camouflage, zero accounts, and zero disk writes.",
       "applicationCategory": "CommunicationApplication",
       "operatingSystem": "MacOS, Windows, Linux, Web",
-      "softwareVersion": "3",
+      "softwareVersion": "3.3.0",
       "softwareRequirements": "Chromium desktop or mobile browser, or modern browser with WebCrypto and WebRTC",
       "isAccessibleForFree": true,
       "featureList": [
         "WebCrypto X25519 key agreement with P-256 fallback",
         "AES-256-GCM authenticated encryption in browser RAM",
         "60-digit safety code verification",
-        "120-second volatile RAM blind relay",
-        "Seven built-in self-contained themes and Esc x2 Panic Camouflage",
+        "Direct WebRTC peer-to-peer encrypted transport",
+        "Fourteen built-in self-contained themes and Esc x2 Panic Camouflage",
         "SHA-256 verified opt-in updates and MacOS, Windows, and Linux launchers"
       ],
       "sameAs": "https://github.com/nexuslinkproductions/ephemeral-chat",
@@ -187,8 +187,10 @@
           <div class="sim-theme-bar" role="group" aria-label="Live Simulator Themes">
             <button type="button" class="sim-theme-btn is-active" data-sim-pick="mineral-dusk" aria-pressed="true">Mineral Dusk</button>
             <button type="button" class="sim-theme-btn" data-sim-pick="matrix-rain" aria-pressed="false">Matrix Rain</button>
+            <button type="button" class="sim-theme-btn" data-sim-pick="demon-ember" aria-pressed="false">Demon Ember</button>
+            <button type="button" class="sim-theme-btn" data-sim-pick="water-breathing" aria-pressed="false">Water Breathing</button>
+            <button type="button" class="sim-theme-btn" data-sim-pick="tactical-cs" aria-pressed="false">Tactical Radar</button>
             <button type="button" class="sim-theme-btn" data-sim-pick="limestone-paper" aria-pressed="false">Limestone Paper</button>
-            <button type="button" class="sim-theme-btn" data-sim-pick="kyoto-ember" aria-pressed="false">Kyoto Ember</button>
           </div>
 
           <div class="sim-sas-drawer" id="simSasPanel" hidden>
@@ -328,36 +330,20 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
   <section class="section" id="themes" aria-labelledby="themes-title">
     <div class="container">
       <div class="section-head">
-        <h2 id="themes-title">Seven Themes &amp; Instant Panic Shield</h2>
-        <p class="section-lead">Switch between eye-comfort mineral slate, daylight paper, or live canvas rooms. All seven themes run inside the single HTML file with zero external assets.</p>
+        <h2 id="themes-title">Fourteen Themes &amp; Instant Panic Shield</h2>
+        <p class="section-lead">Switch across eight live animated canvas worlds, three architectural dark studios, and three daylight paper modes. Click any card to preview it live in the Hero Simulator above. Every theme runs inside the single HTML file with zero external assets.</p>
       </div>
 
-      <div class="theme-grid" role="group" aria-label="Built-in Ephemeral Chat Themes">
-        <button type="button" class="theme-card is-selected" data-theme-card="mineral-dusk" aria-pressed="true">
-          <div class="theme-preview tp-mineral-dusk" aria-hidden="true">
-            <div class="tp-bar"><span></span><span></span></div>
-            <div class="tp-row tp-row-a"></div>
-            <div class="tp-row tp-row-b"></div>
-          </div>
-          <div class="theme-meta">
-            <h3>Mineral Dusk</h3>
-            <p>Default deep slate with frosted surfaces, muted sage-mint, and warm sand accents.</p>
-          </div>
-        </button>
+      <div class="theme-filter-tabs" role="tablist" aria-label="Theme Categories">
+        <button type="button" class="theme-filter-tab is-active" role="tab" data-theme-filter="all" aria-selected="true">All 14</button>
+        <button type="button" class="theme-filter-tab" role="tab" data-theme-filter="animated" aria-selected="false">Animated Canvas</button>
+        <button type="button" class="theme-filter-tab" role="tab" data-theme-filter="dark" aria-selected="false">Architectural Dark</button>
+        <button type="button" class="theme-filter-tab" role="tab" data-theme-filter="light" aria-selected="false">Daylight Paper</button>
+      </div>
 
-        <button type="button" class="theme-card" data-theme-card="limestone-paper" aria-pressed="false">
-          <div class="theme-preview tp-limestone-paper" aria-hidden="true">
-            <div class="tp-bar"><span></span><span></span></div>
-            <div class="tp-row tp-row-a"></div>
-            <div class="tp-row tp-row-b"></div>
-          </div>
-          <div class="theme-meta">
-            <h3>Limestone Paper</h3>
-            <p>Crisp daylight mineral paper with stone borders and high-contrast pine ink.</p>
-          </div>
-        </button>
-
-        <button type="button" class="theme-card" data-theme-card="matrix-rain" aria-pressed="false">
+      <div class="theme-grid" id="themeGrid" role="group" aria-label="Built-in Ephemeral Chat Themes">
+        <!-- Animated Live Canvas Themes (8) -->
+        <button type="button" class="theme-card" data-theme-card="matrix-rain" data-theme-cat="animated" aria-pressed="false">
           <div class="theme-preview tp-matrix-rain" aria-hidden="true">
             <canvas class="tp-canvas" data-mini-canvas="matrix-rain" width="240" height="110"></canvas>
             <div class="tp-bar"><span></span><span></span></div>
@@ -366,49 +352,127 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
           </div>
           <div class="theme-meta">
             <h3>Matrix Rain</h3>
-            <p>Animated green katakana and hex canvas flowing behind frosted glass chat panels.</p>
+            <p>Falling green katakana and hex digital rain flowing behind frosted glass chat panels.</p>
           </div>
         </button>
 
-        <button type="button" class="theme-card" data-theme-card="kyoto-ember" aria-pressed="false">
-          <div class="theme-preview tp-kyoto-ember" aria-hidden="true">
-            <canvas class="tp-canvas" data-mini-canvas="kyoto-ember" width="240" height="110"></canvas>
+        <button type="button" class="theme-card" data-theme-card="demon-ember" data-theme-cat="animated" aria-pressed="false">
+          <div class="theme-preview tp-demon-ember" aria-hidden="true">
+            <canvas class="tp-canvas" data-mini-canvas="demon-ember" width="240" height="110"></canvas>
             <div class="tp-bar"><span></span><span></span></div>
             <div class="tp-row tp-row-a"></div>
             <div class="tp-row tp-row-b"></div>
           </div>
           <div class="theme-meta">
-            <h3>Kyoto Ember</h3>
-            <p>Warm volcanic charcoal layered with drifting vermilion and gold ember sparks.</p>
+            <h3>Demon Ember</h3>
+            <p>Hinokami volcanic charcoal layered with drifting flame sparks and molten gold breath arcs.</p>
           </div>
         </button>
 
-        <button type="button" class="theme-card" data-theme-card="arctic-glass" aria-pressed="false">
-          <div class="theme-preview tp-arctic-glass" aria-hidden="true">
-            <canvas class="tp-canvas" data-mini-canvas="arctic-glass" width="240" height="110"></canvas>
+        <button type="button" class="theme-card" data-theme-card="water-breathing" data-theme-cat="animated" aria-pressed="false">
+          <div class="theme-preview tp-water-breathing" aria-hidden="true">
+            <canvas class="tp-canvas" data-mini-canvas="water-breathing" width="240" height="110"></canvas>
             <div class="tp-bar"><span></span><span></span></div>
             <div class="tp-row tp-row-a"></div>
             <div class="tp-row tp-row-b"></div>
           </div>
           <div class="theme-meta">
-            <h3>Arctic Glass</h3>
-            <p>Cool Nordic fjord slate paired with soft animated teal and ice aurora waves.</p>
+            <h3>Water Breathing</h3>
+            <p>Deep Seigaiha ocean ink crossed by flowing Japanese cyan and seafoam wave ribbons.</p>
           </div>
         </button>
 
-        <button type="button" class="theme-card" data-theme-card="tactical-carbon" aria-pressed="false">
-          <div class="theme-preview tp-tactical-carbon" aria-hidden="true">
+        <button type="button" class="theme-card" data-theme-card="tactical-cs" data-theme-cat="animated" aria-pressed="false">
+          <div class="theme-preview tp-tactical-cs" aria-hidden="true">
+            <canvas class="tp-canvas" data-mini-canvas="tactical-cs" width="240" height="110"></canvas>
             <div class="tp-bar"><span></span><span></span></div>
             <div class="tp-row tp-row-a"></div>
             <div class="tp-row tp-row-b"></div>
           </div>
           <div class="theme-meta">
-            <h3>Tactical Carbon</h3>
-            <p>Brushed gunmetal workspace with sharp amber and titanium instrument lines.</p>
+            <h3>Tactical Radar</h3>
+            <p>Olive-gunmetal tactical HUD with smooth rotating radar sweep and topographic range rings.</p>
           </div>
         </button>
 
-        <button type="button" class="theme-card" data-theme-card="stealth-mono" aria-pressed="false">
+        <button type="button" class="theme-card" data-theme-card="blade-rain" data-theme-cat="animated" aria-pressed="false">
+          <div class="theme-preview tp-blade-rain" aria-hidden="true">
+            <canvas class="tp-canvas" data-mini-canvas="blade-rain" width="240" height="110"></canvas>
+            <div class="tp-bar"><span></span><span></span></div>
+            <div class="tp-row tp-row-a"></div>
+            <div class="tp-row tp-row-b"></div>
+          </div>
+          <div class="theme-meta">
+            <h3>Blade Rain</h3>
+            <p>Diagonal Neo-Tokyo midnight rain streaks over soft warm amber and teal bokeh light.</p>
+          </div>
+        </button>
+
+        <button type="button" class="theme-card" data-theme-card="nordic-aurora" data-theme-cat="animated" aria-pressed="false">
+          <div class="theme-preview tp-nordic-aurora" aria-hidden="true">
+            <canvas class="tp-canvas" data-mini-canvas="nordic-aurora" width="240" height="110"></canvas>
+            <div class="tp-bar"><span></span><span></span></div>
+            <div class="tp-row tp-row-a"></div>
+            <div class="tp-row tp-row-b"></div>
+          </div>
+          <div class="theme-meta">
+            <h3>Nordic Aurora</h3>
+            <p>Arctic fjord slate paired with slow undulating glacial teal and ice-blue aurora ribbons.</p>
+          </div>
+        </button>
+
+        <button type="button" class="theme-card" data-theme-card="ocean-sonar" data-theme-cat="animated" aria-pressed="false">
+          <div class="theme-preview tp-ocean-sonar" aria-hidden="true">
+            <canvas class="tp-canvas" data-mini-canvas="ocean-sonar" width="240" height="110"></canvas>
+            <div class="tp-bar"><span></span><span></span></div>
+            <div class="tp-row tp-row-a"></div>
+            <div class="tp-row tp-row-b"></div>
+          </div>
+          <div class="theme-meta">
+            <h3>Ocean Sonar</h3>
+            <p>Abyssal navy depth console with expanding concentric aqua sonar ping rings.</p>
+          </div>
+        </button>
+
+        <button type="button" class="theme-card" data-theme-card="amber-crt" data-theme-cat="animated" aria-pressed="false">
+          <div class="theme-preview tp-amber-crt" aria-hidden="true">
+            <canvas class="tp-canvas" data-mini-canvas="amber-crt" width="240" height="110"></canvas>
+            <div class="tp-bar"><span></span><span></span></div>
+            <div class="tp-row tp-row-a"></div>
+            <div class="tp-row tp-row-b"></div>
+          </div>
+          <div class="theme-meta">
+            <h3>Amber CRT</h3>
+            <p>Phosphor amber workstation with crisp vintage scanlines and warm tube glow.</p>
+          </div>
+        </button>
+
+        <!-- Architectural Dark Themes (3) -->
+        <button type="button" class="theme-card is-selected" data-theme-card="mineral-dusk" data-theme-cat="dark" aria-pressed="true">
+          <div class="theme-preview tp-mineral-dusk" aria-hidden="true">
+            <div class="tp-bar"><span></span><span></span></div>
+            <div class="tp-row tp-row-a"></div>
+            <div class="tp-row tp-row-b"></div>
+          </div>
+          <div class="theme-meta">
+            <h3>Mineral Dusk</h3>
+            <p>Default eye-comfort architectural slate with muted sage-mint and warm sand accents.</p>
+          </div>
+        </button>
+
+        <button type="button" class="theme-card" data-theme-card="monaco-espresso" data-theme-cat="dark" aria-pressed="false">
+          <div class="theme-preview tp-monaco-espresso" aria-hidden="true">
+            <div class="tp-bar"><span></span><span></span></div>
+            <div class="tp-row tp-row-a"></div>
+            <div class="tp-row tp-row-b"></div>
+          </div>
+          <div class="theme-meta">
+            <h3>Monaco Espresso</h3>
+            <p>Warm dark roasted espresso surfaces paired with brushed champagne brass details.</p>
+          </div>
+        </button>
+
+        <button type="button" class="theme-card" data-theme-card="stealth-mono" data-theme-cat="dark" aria-pressed="false">
           <div class="theme-preview tp-stealth-mono" aria-hidden="true">
             <div class="tp-bar"><span></span><span></span></div>
             <div class="tp-row tp-row-a"></div>
@@ -416,7 +480,44 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
           </div>
           <div class="theme-meta">
             <h3>Stealth Mono</h3>
-            <p>Ultra-calm, low-glare monochrome terminal tuned for quiet late-night screens.</p>
+            <p>Ultra-low-glare monochrome terminal tuned for quiet late-night screens.</p>
+          </div>
+        </button>
+
+        <!-- Daylight Paper Themes (3) -->
+        <button type="button" class="theme-card" data-theme-card="limestone-paper" data-theme-cat="light" aria-pressed="false">
+          <div class="theme-preview tp-limestone-paper" aria-hidden="true">
+            <div class="tp-bar"><span></span><span></span></div>
+            <div class="tp-row tp-row-a"></div>
+            <div class="tp-row tp-row-b"></div>
+          </div>
+          <div class="theme-meta">
+            <h3>Limestone Paper</h3>
+            <p>Crisp Mediterranean limestone daylight paper with stone borders and deep pine ink.</p>
+          </div>
+        </button>
+
+        <button type="button" class="theme-card" data-theme-card="solarized-sand" data-theme-cat="light" aria-pressed="false">
+          <div class="theme-preview tp-solarized-sand" aria-hidden="true">
+            <div class="tp-bar"><span></span><span></span></div>
+            <div class="tp-row tp-row-a"></div>
+            <div class="tp-row tp-row-b"></div>
+          </div>
+          <div class="theme-meta">
+            <h3>Solarized Sand</h3>
+            <p>Warm sun-washed desert sand daylight palette with terracotta ochre and oasis teal.</p>
+          </div>
+        </button>
+
+        <button type="button" class="theme-card" data-theme-card="swiss-ivory" data-theme-cat="light" aria-pressed="false">
+          <div class="theme-preview tp-swiss-ivory" aria-hidden="true">
+            <div class="tp-bar"><span></span><span></span></div>
+            <div class="tp-row tp-row-a"></div>
+            <div class="tp-row tp-row-b"></div>
+          </div>
+          <div class="theme-meta">
+            <h3>Swiss Ivory</h3>
+            <p>Dieter Rams industrial white precision with graphite typography and Braun vermilion.</p>
           </div>
         </button>
       </div>
@@ -583,26 +684,43 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
   <section class="section" id="sovereign" aria-labelledby="sovereign-title">
     <div class="container">
       <div class="section-head">
-        <h2 id="sovereign-title">Sovereign Groups on <span class="tone-sand">Dedicated EU Relays</span></h2>
-        <p class="section-lead">Upcoming private subscription tier for legal teams, boards, and operational units running invite-only encrypted rooms for 3 to 16 peers.</p>
+        <h2 id="sovereign-title">Sovereign Groups over <span class="tone-sand">Direct P2P Mesh</span></h2>
+        <p class="section-lead">100% peer-to-peer encrypted group rooms for 3 to 16 peers. Every frame is encrypted locally in browser RAM and travels directly browser-to-browser with zero cloud message servers.</p>
       </div>
 
       <div class="sovereign-grid">
         <figure class="sovereign-visual">
-          <svg class="sovereign-svg" viewBox="0 0 540 340" role="img" aria-label="Sovereign Groups network diagram showing 6 verified peers connected across an isolated EU AppHaven RAM-only relay with custom domain and cryptographic RAM wipe">
+          <svg class="sovereign-svg" viewBox="0 0 540 340" role="img" aria-label="Sovereign Groups pure peer-to-peer mesh diagram showing 6 verified peers linked directly browser-to-browser with WebRTC encryption and zero central servers">
+            <defs>
+              <radialGradient id="meshCenterFade" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#0d151e" stop-opacity="0.95"/>
+                <stop offset="68%" stop-color="#0d151e" stop-opacity="0.82"/>
+                <stop offset="100%" stop-color="#0d151e" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
             <rect x="8" y="8" width="524" height="324" rx="16" fill="#0d151e" stroke="#263848" stroke-width="1.5"/>
 
-            <polygon points="270,56 426,112 426,228 270,284 114,228 114,112" fill="none" stroke="#6ad8b4" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="5 5"/>
-            <line x1="270" y1="56" x2="270" y2="170" stroke="#6ad8b4" stroke-opacity="0.6" stroke-width="1.75"/>
-            <line x1="426" y1="112" x2="270" y2="170" stroke="#6ad8b4" stroke-opacity="0.6" stroke-width="1.75"/>
-            <line x1="426" y1="228" x2="270" y2="170" stroke="#6ad8b4" stroke-opacity="0.6" stroke-width="1.75"/>
-            <line x1="270" y1="284" x2="270" y2="170" stroke="#6ad8b4" stroke-opacity="0.6" stroke-width="1.75"/>
-            <line x1="114" y1="228" x2="270" y2="170" stroke="#6ad8b4" stroke-opacity="0.6" stroke-width="1.75"/>
-            <line x1="114" y1="112" x2="270" y2="170" stroke="#6ad8b4" stroke-opacity="0.6" stroke-width="1.75"/>
+            <!-- Direct full-mesh peer-to-peer WebRTC chords (zero central server box) -->
+            <g stroke="#6ad8b4" stroke-opacity="0.34" stroke-width="1.4">
+              <line x1="270" y1="56" x2="426" y2="228"/>
+              <line x1="270" y1="56" x2="270" y2="284"/>
+              <line x1="270" y1="56" x2="114" y2="228"/>
+              <line x1="426" y1="112" x2="270" y2="284"/>
+              <line x1="426" y1="112" x2="114" y2="228"/>
+              <line x1="426" y1="112" x2="114" y2="112"/>
+              <line x1="426" y1="228" x2="114" y2="228"/>
+              <line x1="426" y1="228" x2="114" y2="112"/>
+              <line x1="270" y1="284" x2="114" y2="112"/>
+            </g>
 
-            <rect x="176" y="132" width="188" height="76" rx="12" fill="#13222b" stroke="#d8c8b0" stroke-width="1.75"/>
-            <text x="270" y="164" text-anchor="middle" fill="#edf2ef" font-family="Red Hat Display, sans-serif" font-size="15" font-weight="700">EU AppHaven Relay</text>
-            <text x="270" y="188" text-anchor="middle" fill="#6ad8b4" font-family="IBM Plex Mono, monospace" font-size="14">RAM-Only / 0 Logs</text>
+            <!-- Outer encrypted peer ring -->
+            <polygon points="270,56 426,112 426,228 270,284 114,228 114,112" fill="none" stroke="#6ad8b4" stroke-opacity="0.72" stroke-width="1.75" stroke-dasharray="6 5"/>
+
+            <!-- Open center topology caption (no central server node) -->
+            <ellipse cx="270" cy="170" rx="108" ry="44" fill="url(#meshCenterFade)"/>
+            <text x="270" y="165" text-anchor="middle" fill="#edf2ef" font-family="Red Hat Display, sans-serif" font-size="15" font-weight="700">Direct P2P Mesh</text>
+            <text x="270" y="187" text-anchor="middle" fill="#6ad8b4" font-family="IBM Plex Mono, monospace" font-size="14">0 Central Servers</text>
 
             <g fill="#15212d" stroke="#6ad8b4" stroke-width="1.5">
               <rect x="216" y="28" width="108" height="36" rx="8"/>
@@ -627,24 +745,24 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
         <div class="sovereign-copy">
           <ul class="sovereign-list">
             <li>
-              <h3>Invite-Only 3 to 16 Peer Vaults</h3>
-              <p>Closed encrypted group rooms with explicit member verification and zero public listing or search directory.</p>
+              <h3>100% Pure Peer-to-Peer Encrypted Mesh</h3>
+              <p>Direct browser-to-browser WebRTC full-mesh for 3 to 16 peers. Every message frame is sealed in local RAM and flows peer-to-peer with zero central message servers.</p>
             </li>
             <li>
-              <h3>Dedicated EU AppHaven RAM Relay</h3>
-              <p>Single-tenant European relay instance holding handshake state strictly in volatile memory with zero disk logging.</p>
+              <h3>Offline QR Pairing or Local Signaling Handshake</h3>
+              <p>Bootstrap invite-only groups with air-gapped QR pairing or an optional self-hosted local/private signaling handshake that never sees plaintext or message frames.</p>
             </li>
             <li>
-              <h3>Custom Domain &amp; Access Control</h3>
-              <p>Deploy under your organization domain with private invite policies and hardware-key entry gates.</p>
+              <h3>Group Safety Code &amp; Hardware Key Gates</h3>
+              <p>Verify a shared 60-digit Group SAS across all active peers and optionally enforce local WebAuthn passkeys before admitting new devices into the mesh.</p>
             </li>
             <li>
               <h3>Cryptographic RAM-Wipe Guarantees</h3>
-              <p>Ephemeral group keys rotate during sessions and evaporate cleanly the moment the room closes.</p>
+              <p>Ephemeral pairwise X25519 keys and Sender Keys rotate inside volatile browser memory and evaporate cleanly the moment peers close the room.</p>
             </li>
           </ul>
           <div class="sovereign-cta">
-            <a class="btn btn-primary" href="https://nexuslink.gg/contact/" target="_blank" rel="noopener" data-pulse-goal="sovereign_inquiry">Request Sovereign Group Access</a>
+            <a class="btn btn-primary" href="https://nexuslink.gg/contact/" target="_blank" rel="noopener" data-pulse-goal="sovereign_inquiry">Request Sovereign Group Preview</a>
           </div>
         </div>
       </div>

@@ -12,20 +12,33 @@ Ephemeral Chat v3 is a single-file, zero-disk peer-to-peer messenger built by Ne
 ## How a Session Works
 
 1. Forge Keys in Tab RAM: Both browsers generate fresh X25519 keypairs (with ECDH P-256 fallback where required) inside volatile memory. Cookies, IndexedDB, localStorage, and service workers remain untouched.
-2. Seal Invite via 120s Blind Relay: Peers exchange a compact `E3.1` invite code directly out of band or through a 120-second RAM-only blind relay that holds only opaque ciphertext blobs and expires them automatically.
-3. Verify 60 Digits and Burn on Exit: Both peers confirm a 60-digit Short Authentication String (SAS) derived from their shared session keys over a separate channel. Messages travel peer-to-peer over WebRTC DataChannels encrypted with AES-256-GCM. Clicking Burn Room or closing the tab zeroes session state immediately.
+2. Seal Invite via Direct Code or Local Signaling: Peers exchange a compact `E3.1` invite code directly out of band, via QR, or through an optional self-hosted 120-second RAM-only blind signaling handshake that holds only opaque ciphertext blobs and expires them automatically.
+3. Verify 60 Digits and Burn on Exit: Both peers confirm a 60-digit Short Authentication String (SAS) derived from their shared session keys over a separate channel. Messages travel directly peer-to-peer over WebRTC DataChannels encrypted with AES-256-GCM. Clicking Burn Room or closing the tab zeroes session state immediately.
 
-## Seven Built-In Self-Contained Themes and Panic Camouflage
+## Fourteen Built-In Self-Contained Themes and Panic Camouflage
 
-Every theme ships inside the standalone HTML file with zero external asset requests and full `prefers-reduced-motion` support:
+Every theme ships inside the standalone HTML file with zero external asset requests, zero disk writes, and full `prefers-reduced-motion` support:
 
+### Animated Live Canvas Themes (8)
+- Matrix Rain: Smooth animated `<canvas>` falling green katakana and hex digital rain behind frosted glass surfaces.
+- Demon Ember: Hinokami deep volcanic charcoal with drifting warm flame sparks and subtle molten gold breath arcs.
+- Water Breathing: Deep Seigaiha ocean ink (`#07141f`) with flowing Japanese cyan and seafoam wave ribbons.
+- Tactical Radar: Olive-gunmetal tactical HUD with smooth rotating radar sweep line and topographic range rings in amber and sage.
+- Blade Rain: Neo-Tokyo diagonal midnight rain streaks layered over soft warm amber and teal glass bokeh reflections.
+- Nordic Aurora: Arctic fjord slate layered over slow undulating glacial teal and ice-blue aurora ribbons.
+- Ocean Sonar: Abyssal navy depth console with expanding concentric aqua sonar ping rings.
+- Amber CRT: Phosphor amber workstation with vintage terminal scanlines and warm tube glow.
+
+### Architectural Dark Themes (3)
 - Mineral Dusk (Default): Soft deep slate (`#0c1219`), frosted surfaces, muted sage-mint accent, and warm sand details tuned for long reading comfort.
-- Limestone Paper: Crisp daylight mineral paper (`#f4f6f3`) with warm stone borders and deep pine-emerald contrast.
-- Matrix Rain: Smooth animated `<canvas>` digital rain in green katakana and hex behind frosted glass chat surfaces.
-- Kyoto Ember: Warm volcanic charcoal paired with drifting vermilion and gold ember sparks.
-- Arctic Glass: Cool Nordic fjord slate layered over soft teal and ice aurora waves.
-- Tactical Carbon: Brushed gunmetal surface with crisp amber and titanium HUD accents.
-- Stealth Mono: Calm, low-glare monochrome terminal mode for discreet screens.
+- Monaco Espresso: Warm dark roasted espresso surfaces paired with brushed champagne brass accents.
+- Stealth Mono: Calm, ultra-low-glare monochrome terminal mode for discreet late-night screens.
+
+### Daylight Paper Themes (3)
+- Limestone Paper: Crisp Mediterranean limestone daylight paper (`#f4f6f3`) with warm stone borders and deep pine ink.
+- Solarized Sand: Warm sun-washed desert sand daylight palette (`#f6efe2`) with terracotta ochre and oasis teal.
+- Swiss Ivory: Dieter Rams Braun industrial white (`#f6f6f4`) with crisp graphite ink and vermilion precision accents.
+
 - Panic Camouflage (Esc x2): Pressing Escape twice or clicking the topbar shield immediately masks the room behind neutral technical release notes until dismissed.
 
 ## Platforms and SHA-256 Verified Auto-Update
@@ -42,14 +55,14 @@ Ephemeral Chat runs across Web Browser (Instant RAM), MacOS, Windows, Linux, and
   - In-app `Check for Updates` is strictly opt-in. It makes zero network calls while idle. When clicked, it checks `main`, reads `latest.json` at that exact commit SHA, verifies the SHA-256 digest in memory, and downloads the updated HTML.
   - Launchers check `main` on start (2-second timeout), verify the SHA-256 digest before atomic replacement, open an extension-free Chromium window, and fall back to the local cached file when offline or when `EPHEMERAL_OFFLINE=1` is set. Launchers replace only the HTML file, never themselves.
 
-## Sovereign Groups (Dedicated Private Relay Tier)
+## Sovereign Groups (100% Pure P2P Encrypted Mesh)
 
-An upcoming subscription option for teams, legal counsel, and boards needing invite-only encrypted group rooms for 3 to 16 peers:
+Invite-only encrypted group rooms for 3 to 16 peers built strictly on direct browser-to-browser WebRTC full-mesh transport with zero cloud message servers:
 
-- Dedicated EU AppHaven RAM-only relay instance
-- Custom domain routing and invite-only access policy
-- Zero disk logs and automatic volatile memory purge
-- Cryptographic RAM-wipe guarantees on room exit
+- 100% pure peer-to-peer WebRTC encrypted full-mesh (3 to 16 peers)
+- Zero cloud message servers or central relay hops in the message path
+- Offline QR pairing or optional self-hosted local/private signaling handshake for setup only
+- 60-digit Group SAS verification, optional WebAuthn passkey room gates, and cryptographic RAM-wipe guarantees
 - Direct inquiry: https://nexuslink.gg/contact/
 
 ## Honest Security Comparison
@@ -57,7 +70,7 @@ An upcoming subscription option for teams, legal counsel, and boards needing inv
 - Account or Phone Required: Ephemeral Chat = None; Signal = Phone number; Threema = Paid ID; WhatsApp = Phone number; Telegram = Phone number.
 - Message Storage on Disk: Ephemeral Chat = 0 Bytes (RAM only); Signal = Local database; Threema = Local database; WhatsApp = Local database plus cloud backup; Telegram = Cloud servers by default.
 - Default End-to-End Encryption: Ephemeral Chat = X25519 + AES-256-GCM; Signal = Signal Protocol; Threema = NaCl; WhatsApp = Signal Protocol; Telegram = Opt-in Secret Chats only.
-- Relay Metadata Retention: Ephemeral Chat = 120s RAM blind blob; Signal = Sealed sender and server; Threema = Queued until delivery; WhatsApp = Server routing metadata; Telegram = Server account graph.
+- Relay Metadata Retention: Ephemeral Chat = 120s RAM blind blob (or 0 for offline direct/QR); Signal = Sealed sender and server; Threema = Queued until delivery; WhatsApp = Server routing metadata; Telegram = Server account graph.
 - Instant Mutual Burn: Ephemeral Chat = Yes (volatile key zeroize); Signal = Disappearing timers; Threema = Local delete; WhatsApp = Disappearing timers; Telegram = Both-sides delete.
 
 ## Frequently Asked Questions
@@ -65,8 +78,8 @@ An upcoming subscription option for teams, legal counsel, and boards needing inv
 ### Which browsers work best with Ephemeral Chat?
 Chromium-based desktop and mobile browsers (Chrome, Brave, Edge, Chromium) are the primary tested target, alongside modern browsers with WebCrypto and WebRTC DataChannel support. The MacOS, Windows, and Linux launchers open a dedicated Chromium profile with extensions disabled.
 
-### Can the blind relay read messages or handshake keys?
-No. The blind relay holds sealed `E3.1` handshake blobs in volatile RAM for up to 120 seconds and expires them automatically. Chat traffic runs directly peer-to-peer over WebRTC.
+### Can the blind signaling endpoint read messages or handshake keys?
+No. When optional signaling is used, it only holds sealed `E3.1` handshake blobs in volatile RAM for up to 120 seconds and expires them automatically. Chat traffic runs directly peer-to-peer over WebRTC.
 
 ### How do both peers prevent invite interception?
 Both peers verify a 60-digit safety code derived from their shared session keys over a separate voice call or trusted channel before chatting. Any middleman key changes the code immediately.
