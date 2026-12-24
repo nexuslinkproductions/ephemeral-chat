@@ -6,28 +6,28 @@
 
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- Site Reading Mode (Daylight Default | Architectural Slate) ---------- */
+  /* ---------- Site Reading Mode (Architectural Slate Default | Cool Light) ---------- */
   const SITE_THEME_PREF = "eph_site_theme";
   const siteThemeToggle = document.getElementById("siteThemeToggle");
   const themeRedraws = [];
 
   function isSlateMode() {
-    return document.documentElement.dataset.siteTheme === "slate";
+    return document.documentElement.dataset.siteTheme !== "light";
   }
 
   function applySiteTheme(mode, persist) {
-    const slate = mode === "slate";
-    if (slate) {
-      document.documentElement.dataset.siteTheme = "slate";
+    const light = mode === "light";
+    if (light) {
+      document.documentElement.dataset.siteTheme = "light";
     } else {
       delete document.documentElement.dataset.siteTheme;
     }
     if (siteThemeToggle) {
-      siteThemeToggle.setAttribute("aria-pressed", slate ? "true" : "false");
+      siteThemeToggle.setAttribute("aria-pressed", light ? "true" : "false");
     }
     if (persist) {
       try {
-        localStorage.setItem(SITE_THEME_PREF, slate ? "slate" : "daylight");
+        localStorage.setItem(SITE_THEME_PREF, light ? "light" : "slate");
       } catch (_) {}
     }
     themeRedraws.forEach(function (fn) {
@@ -37,8 +37,8 @@
 
   try {
     const savedMode = localStorage.getItem(SITE_THEME_PREF);
-    if (savedMode === "slate") {
-      applySiteTheme("slate", false);
+    if (savedMode === "light") {
+      applySiteTheme("light", false);
     } else if (siteThemeToggle) {
       siteThemeToggle.setAttribute("aria-pressed", "false");
     }
@@ -46,26 +46,26 @@
 
   if (siteThemeToggle) {
     siteThemeToggle.addEventListener("click", function () {
-      applySiteTheme(isSlateMode() ? "daylight" : "slate", true);
+      applySiteTheme(isSlateMode() ? "light" : "slate", true);
     });
   }
 
   /* ---------- Shared Canvas Helpers ---------- */
-  const PALETTE_DAYLIGHT = {
-    mint: "17, 122, 91",
-    sand: "140, 106, 53",
+  const PALETTE_LIGHT = {
+    mint: "15, 118, 90",
+    sand: "43, 90, 115",
     burn: "200, 59, 49",
-    amber: "168, 116, 22",
-    ink: "17, 27, 36",
-    dim: "51, 67, 82",
-    vaultBg: "#f8f6f0",
+    amber: "154, 101, 16",
+    ink: "15, 23, 32",
+    dim: "51, 65, 80",
+    vaultBg: "#f3f6f9",
     vaultCard: "rgba(255, 255, 255, 0.94)",
     vaultPrism: "#ffffff",
     vaultRelay: "rgba(255, 255, 255, 0.94)",
-    vaultPlainBg: "17, 27, 36",
+    vaultPlainBg: "15, 23, 32",
     vaultPlainInk: "#ffffff",
-    vaultLaserCore: "rgba(255, 245, 232, 0.95)",
-    dotGrid: "rgba(18, 28, 38, 0.09)"
+    vaultLaserCore: "rgba(255, 245, 238, 0.95)",
+    dotGrid: "rgba(15, 23, 32, 0.085)"
   };
 
   const PALETTE_SLATE = {
@@ -86,12 +86,12 @@
   };
 
   function sitePalette() {
-    return isSlateMode() ? PALETTE_SLATE : PALETTE_DAYLIGHT;
+    return isSlateMode() ? PALETTE_SLATE : PALETTE_LIGHT;
   }
 
   function simFxPalette() {
     const lightSim = activeSimTheme === "limestone-paper" || activeSimTheme === "solarized-sand" || activeSimTheme === "swiss-ivory";
-    return lightSim ? PALETTE_DAYLIGHT : PALETTE_SLATE;
+    return lightSim ? PALETTE_LIGHT : PALETTE_SLATE;
   }
 
   function readCssToken(name, fallback) {
@@ -176,7 +176,7 @@
       hCtx.fillStyle = grad2;
       hCtx.fillRect(0, 0, w, h);
 
-      hCtx.fillStyle = slate ? "rgba(226, 236, 246, 0.075)" : "rgba(18, 28, 38, 0.075)";
+      hCtx.fillStyle = slate ? "rgba(226, 236, 246, 0.075)" : "rgba(15, 23, 32, 0.07)";
       const step = 28;
       for (let y = 14; y < h; y += step) {
         for (let x = 14; x < w; x += step) {
@@ -218,10 +218,10 @@
     ];
 
     function resolveBridgeColor(token) {
-      if (token === "bg") return readCssToken("--bg", "#f4f2ec");
-      if (token === "bg-alt") return readCssToken("--bg-alt", "#ebe7dd");
-      if (token === "footer") return readCssToken("--footer-bg", "#e5e0d4");
-      return token || readCssToken("--bg", "#f4f2ec");
+      if (token === "bg") return readCssToken("--bg", "#16202b");
+      if (token === "bg-alt") return readCssToken("--bg-alt", "#1c2836");
+      if (token === "footer") return readCssToken("--footer-bg", "#121a24");
+      return token || readCssToken("--bg", "#16202b");
     }
 
     function resolveBridgeAccent(name) {
