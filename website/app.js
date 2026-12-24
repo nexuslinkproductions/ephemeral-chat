@@ -87,7 +87,166 @@
     }
   }
 
-  /* ---------- Interactive Hero Simulator + 14 Live Canvas Themes ---------- */
+  /* ---------- Scroll-Scrubbed Pixel-Dither Segment Bridges ---------- */
+  const bridgeCanvases = Array.from(document.querySelectorAll(".px-scroll-bridge"));
+  if (bridgeCanvases.length) {
+    const BAYER4 = [
+      [0, 8, 2, 10],
+      [12, 4, 14, 6],
+      [3, 11, 1, 9],
+      [15, 7, 13, 5]
+    ];
+
+    const accentPalette = {
+      mint: ["rgba(106, 216, 180, 0.34)", "rgba(216, 200, 176, 0.24)"],
+      sand: ["rgba(216, 200, 176, 0.32)", "rgba(106, 216, 180, 0.22)"],
+      crimson: ["rgba(224, 83, 72, 0.36)", "rgba(216, 200, 176, 0.26)"]
+    };
+
+    const bridges = bridgeCanvases.map(function (cv, idx) {
+      return {
+        cv: cv,
+        ctx: cv.getContext("2d"),
+        from: cv.getAttribute("data-from") || "#0c1219",
+        to: cv.getAttribute("data-to") || "#111b25",
+        accent: accentPalette[cv.getAttribute("data-accent") || "mint"] || accentPalette.mint,
+        phase: idx * 1.15,
+        w: 0,
+        h: 0,
+        lastP: -1
+      };
+    }).filter(function (b) { return !!b.ctx; });
+
+    function drawBridge(b, progress, force) {
+      const p = Math.max(0, Math.min(1, progress));
+      if (!force && Math.abs(p - b.lastP) < 0.004) return;
+      b.lastP = p;
+
+      const ctx = b.ctx;
+      const w = b.w;
+      const h = b.h;
+      if (!w || !h) return;
+
+      ctx.fillStyle = b.from;
+      ctx.fillRect(0, 0, w, h);
+
+      const cell = w < 600 ? 6 : 7;
+      const cols = Math.ceil(w / cell);
+      const rows = Math.ceil(h / cell);
+      const scrollStep = Math.floor(p * 20);
+      const sweepOffset = (0.5 - p) * 0.30;
+
+      for (let r = 0; r < rows; r++) {
+        const ny = (r + 0.5) / rows;
+        if (ny <= 0.05) continue;
+        if (ny >= 0.95) {
+          ctx.fillStyle = b.to;
+          ctx.fillRect(0, r * cell, w, cell + 1);
+          continue;
+        }
+        const bRow = BAYER4[r & 3];
+        for (let c = 0; c < cols; c++) {
+          const nx = (c + 0.5) / cols;
+          const contour =
+            Math.sin(nx * Math.PI * 2.8 + p * Math.PI * 1.35 + b.phase) * 0.14 +
+            Math.cos(nx * Math.PI * 6.2 - p * Math.PI * 0.85 + b.phase * 0.7) * 0.055;
+          const edge = 0.5 + sweepOffset + contour;
+          const spread = 0.44;
+          const blend = Math.max(0, Math.min(1, (ny - (edge - spread)) / (spread * 2)));
+          const threshold = (bRow[c & 3] + 0.5) / 16;
+
+          if (blend > threshold) {
+            ctx.fillStyle = b.to;
+            ctx.fillRect(c * cell, r * cell, cell, cell);
+          }
+
+          if (Math.abs(blend - threshold) < 0.068 && ny > 0.12 && ny < 0.88) {
+            const hVal = (c * 17 + r * 31 + scrollStep + Math.floor(b.phase * 10)) & 15;
+            if (hVal === 0 || hVal === 5) {
+              ctx.fillStyle = b.accent[0];
+              ctx.fillRect(c * cell + 1, r * cell + 1, Math.max(2, cell - 2), Math.max(2, cell - 2));
+            } else if (hVal === 11) {
+              ctx.fillStyle = b.accent[1];
+              ctx.fillRect(c * cell + 1, r * cell + 1, Math.max(2, cell - 2), Math.max(2, cell - 2));
+            }
+          }
+        }
+      }
+    }
+
+    function sizeBridges() {
+      const vh = window.innerHeight || 900;
+      bridges.forEach(function (b) {
+        const rect = b.cv.getBoundingClientRect();
+        const w = Math.max(320, Math.round(rect.width));
+        const h = Math.max(48, Math.round(rect.height));
+        if (b.w !== w || b.h !== h) {
+          b.w = w;
+          b.h = h;
+          b.cv.width = w;
+          b.cv.height = h;
+        }
+        const p = reducedMotion ? 0.5 : (vh - rect.top) / (vh + rect.height);
+        drawBridge(b, p, true);
+      });
+    }
+
+    let bridgeRaf = 0;
+    function updateBridgesOnScroll() {
+      bridgeRaf = 0;
+      const vh = window.innerHeight || 900;
+      bridges.forEach(function (b) {
+        const rect = b.cv.getBoundingClientRect();
+        if (rect.bottom < -120 || rect.top > vh + 120) return;
+        const p = (vh - rect.top) / (vh + rect.height);
+        drawBridge(b, p, false);
+      });
+    }
+
+    sizeBridges();
+    window.addEventListener("resize", sizeBridges, { passive: true });
+    if (!reducedMotion) {
+      window.addEventListener("scroll", function () {
+        if (!bridgeRaf) {
+          bridgeRaf = requestAnimationFrame(updateBridgesOnScroll);
+        }
+      }, { passive: true });
+    }
+  }
+
+  /* ---------- Crafted Section Reveal Entrances ---------- */
+  const revealNodes = Array.from(document.querySelectorAll("[data-reveal]"));
+  if (revealNodes.length && !reducedMotion && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("has-reveal");
+    const vhInit = window.innerHeight || 900;
+    const pending = [];
+
+    revealNodes.forEach(function (el) {
+      const r = el.getBoundingClientRect();
+      if (r.top < vhInit * 0.96) {
+        el.classList.add("is-revealed");
+      } else {
+        pending.push(el);
+      }
+    });
+
+    if (pending.length) {
+      const revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
+            entry.target.classList.add("is-revealed");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.05, rootMargin: "0px 0px -24px 0px" });
+
+      pending.forEach(function (el) {
+        revealObserver.observe(el);
+      });
+    }
+  }
+
+  /* ---------- Interactive Hero Simulator + Compact Theme Theater ---------- */
   const simShell = document.getElementById("simShell");
   const simCanvas = document.getElementById("simCanvas");
   const simFeed = document.getElementById("simFeed");
@@ -102,9 +261,19 @@
   const simBurnBtn = document.getElementById("simBurnBtn");
   const simResetBtn = document.getElementById("simResetBtn");
   const simThemeBtns = document.querySelectorAll("[data-sim-pick]");
-  const themeCards = document.querySelectorAll("[data-theme-card]");
-  const themeFilterTabs = Array.from(document.querySelectorAll("[data-theme-filter]"));
-  const themeGrid = document.getElementById("themeGrid");
+
+  const theaterStage = document.getElementById("theaterStage");
+  const theaterCanvas = document.getElementById("theaterCanvas");
+  const theaterActiveTag = document.getElementById("theaterActiveTag");
+  const theaterThemeName = document.getElementById("theaterThemeName");
+  const theaterThemeCat = document.getElementById("theaterThemeCat");
+  const theaterThemeDesc = document.getElementById("theaterThemeDesc");
+  const theaterTabs = Array.from(document.querySelectorAll("[data-theater-tab]"));
+  const theaterSwatches = Array.from(document.querySelectorAll("[data-theme-pick]"));
+  const theaterSwatchBox = document.getElementById("theaterSwatches");
+  const theaterPanicBtn = document.getElementById("theaterPanicBtn");
+  const theaterRoomView = document.getElementById("theaterRoomView");
+  const theaterDecoyView = document.getElementById("theaterDecoyView");
 
   const sampleMessages = [
     { who: "You (Tab RAM)", self: true, text: "Rotating ephemeral frame key. Wire details confirmed on voice." },
@@ -114,12 +283,91 @@
   ];
 
   let activeSimTheme = "mineral-dusk";
+  let activeTheaterTheme = "matrix-rain";
   let msgCounter = 2;
   let sampleIndex = 0;
   let isBurned = false;
+  let panicOn = false;
+  let lastEscTs = 0;
+  let switchTimer = 0;
   let forceRenderSim = null;
+  let forceRenderTheater = null;
 
-  function setSimTheme(themeId) {
+  function applyTheaterTab(cat) {
+    theaterTabs.forEach(function (tab) {
+      const active = tab.getAttribute("data-theater-tab") === cat;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    theaterSwatches.forEach(function (btn) {
+      btn.hidden = btn.getAttribute("data-theme-cat") !== cat;
+    });
+    if (theaterSwatchBox) {
+      theaterSwatchBox.classList.toggle("is-single-col", cat !== "animated");
+    }
+  }
+
+  function setPanic(nextState) {
+    panicOn = nextState;
+    if (!theaterStage || !theaterRoomView || !theaterDecoyView || !theaterPanicBtn) return;
+    theaterStage.setAttribute("data-panic", panicOn ? "on" : "off");
+    theaterRoomView.hidden = panicOn;
+    theaterDecoyView.hidden = !panicOn;
+    theaterPanicBtn.setAttribute("aria-pressed", panicOn ? "true" : "false");
+    theaterPanicBtn.textContent = panicOn ? "Restore Room (Esc x2)" : "Panic Camouflage (Esc x2)";
+    if (theaterActiveTag) {
+      if (panicOn) {
+        theaterActiveTag.textContent = "Camouflage Active";
+      } else {
+        const activeBtn = theaterSwatches.find(function (b) {
+          return b.getAttribute("data-theme-pick") === activeTheaterTheme;
+        });
+        theaterActiveTag.textContent = activeBtn ? (activeBtn.getAttribute("data-theme-name") || activeTheaterTheme) : activeTheaterTheme;
+      }
+    }
+  }
+
+  function setTheaterTheme(themeId, syncHero) {
+    const matched = theaterSwatches.find(function (btn) {
+      return btn.getAttribute("data-theme-pick") === themeId;
+    });
+    activeTheaterTheme = themeId;
+    if (panicOn) setPanic(false);
+
+    if (theaterStage) {
+      if (!reducedMotion) {
+        theaterStage.classList.add("is-switching");
+        clearTimeout(switchTimer);
+        switchTimer = setTimeout(function () {
+          theaterStage.classList.remove("is-switching");
+        }, 180);
+      }
+      theaterStage.setAttribute("data-theater-theme", themeId);
+    }
+
+    theaterSwatches.forEach(function (btn) {
+      const match = btn.getAttribute("data-theme-pick") === themeId;
+      btn.classList.toggle("is-selected", match);
+      btn.setAttribute("aria-pressed", match ? "true" : "false");
+    });
+
+    if (matched) {
+      const name = matched.getAttribute("data-theme-name") || themeId;
+      const catLabel = matched.getAttribute("data-theme-cat-label") || "";
+      const desc = matched.getAttribute("data-theme-desc") || "";
+      const cat = matched.getAttribute("data-theme-cat") || "animated";
+      if (theaterActiveTag) theaterActiveTag.textContent = name;
+      if (theaterThemeName) theaterThemeName.textContent = name;
+      if (theaterThemeCat) theaterThemeCat.textContent = catLabel;
+      if (theaterThemeDesc) theaterThemeDesc.textContent = desc;
+      applyTheaterTab(cat);
+    }
+
+    if (forceRenderTheater) forceRenderTheater();
+    if (syncHero) setSimTheme(themeId, false);
+  }
+
+  function setSimTheme(themeId, syncTheater) {
     activeSimTheme = themeId;
     if (simShell) {
       simShell.setAttribute("data-sim-theme", themeId);
@@ -129,62 +377,69 @@
       btn.classList.toggle("is-active", match);
       btn.setAttribute("aria-pressed", match ? "true" : "false");
     });
-    themeCards.forEach(function (card) {
-      const match = card.getAttribute("data-theme-card") === themeId;
-      card.classList.toggle("is-selected", match);
-      card.setAttribute("aria-pressed", match ? "true" : "false");
-    });
     if (forceRenderSim) forceRenderSim();
+    if (syncTheater) setTheaterTheme(themeId, false);
   }
 
   simThemeBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
       const picked = btn.getAttribute("data-sim-pick");
-      if (picked) setSimTheme(picked);
+      if (picked) setSimTheme(picked, true);
     });
   });
 
-  themeCards.forEach(function (card) {
-    card.addEventListener("click", function () {
-      const picked = card.getAttribute("data-theme-card");
-      if (picked) setSimTheme(picked);
+  theaterSwatches.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const picked = btn.getAttribute("data-theme-pick");
+      if (picked) setTheaterTheme(picked, true);
     });
   });
 
-  /* ---------- Theme Category Filter Tabs ---------- */
-  function applyThemeFilter(cat) {
-    themeFilterTabs.forEach(function (tab) {
-      const active = tab.getAttribute("data-theme-filter") === cat;
-      tab.classList.toggle("is-active", active);
-      tab.setAttribute("aria-selected", active ? "true" : "false");
-    });
-    themeCards.forEach(function (card) {
-      const cardCat = card.getAttribute("data-theme-cat");
-      card.hidden = cat !== "all" && cardCat !== cat;
-    });
-    if (themeGrid) {
-      themeGrid.classList.toggle("is-cols-3", cat === "dark" || cat === "light");
-    }
-  }
-
-  themeFilterTabs.forEach(function (tab, idx) {
+  theaterTabs.forEach(function (tab, idx) {
     tab.addEventListener("click", function () {
-      const cat = tab.getAttribute("data-theme-filter") || "all";
-      applyThemeFilter(cat);
+      const cat = tab.getAttribute("data-theater-tab") || "animated";
+      applyTheaterTab(cat);
+      const firstInCat = theaterSwatches.find(function (b) {
+        return b.getAttribute("data-theme-cat") === cat;
+      });
+      const currentInCat = theaterSwatches.find(function (b) {
+        return b.getAttribute("data-theme-cat") === cat && b.getAttribute("data-theme-pick") === activeTheaterTheme;
+      });
+      if (!currentInCat && firstInCat) {
+        const picked = firstInCat.getAttribute("data-theme-pick");
+        if (picked) setTheaterTheme(picked, true);
+      }
     });
     tab.addEventListener("keydown", function (e) {
       if (e.key === "ArrowRight") {
         e.preventDefault();
-        const next = themeFilterTabs[(idx + 1) % themeFilterTabs.length];
-        applyThemeFilter(next.getAttribute("data-theme-filter") || "all");
+        const next = theaterTabs[(idx + 1) % theaterTabs.length];
+        next.click();
         next.focus();
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
-        const prev = themeFilterTabs[(idx - 1 + themeFilterTabs.length) % themeFilterTabs.length];
-        applyThemeFilter(prev.getAttribute("data-theme-filter") || "all");
+        const prev = theaterTabs[(idx - 1 + theaterTabs.length) % theaterTabs.length];
+        prev.click();
         prev.focus();
       }
     });
+  });
+
+  if (theaterPanicBtn) {
+    theaterPanicBtn.addEventListener("click", function () {
+      setPanic(!panicOn);
+    });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    const now = Date.now();
+    if (now - lastEscTs < 480) {
+      setPanic(!panicOn);
+      lastEscTs = 0;
+    } else {
+      lastEscTs = now;
+    }
   });
 
   function appendSimMessage(item, num) {
@@ -534,11 +789,58 @@
     return false;
   }
 
-  /* Live Simulator Background Canvas Engine */
+  function paintAnyTheme(ctx, themeId, w, h, tick, st, dense) {
+    if (paintAnimatedTheme(ctx, themeId, w, h, tick, st, dense)) {
+      return;
+    }
+
+    if (themeId === "limestone-paper" || themeId === "solarized-sand" || themeId === "swiss-ivory") {
+      ctx.fillStyle = themeId === "solarized-sand" ? "#f6efe2" : (themeId === "swiss-ivory" ? "#f6f6f4" : "#f4f6f3");
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "rgba(24, 35, 31, 0.05)";
+      ctx.lineWidth = 1;
+      for (let x = 24; x < w; x += 24) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      return;
+    }
+
+    if (themeId === "monaco-espresso") {
+      ctx.fillStyle = "#14100d";
+      ctx.fillRect(0, 0, w, h);
+      const g = ctx.createRadialGradient(w * 0.8, h * 0.18, 12, w * 0.8, h * 0.18, w * 0.72);
+      g.addColorStop(0, "rgba(212, 175, 114, 0.16)");
+      g.addColorStop(1, "rgba(20, 16, 13, 0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      return;
+    }
+
+    if (themeId === "stealth-mono") {
+      ctx.fillStyle = "#0d0f10";
+      ctx.fillRect(0, 0, w, h);
+      return;
+    }
+
+    const mist = ctx.createRadialGradient(w * 0.8, h * 0.18, 12, w * 0.8, h * 0.18, w * 0.72);
+    mist.addColorStop(0, "rgba(106, 216, 180, 0.16)");
+    mist.addColorStop(0.55, "rgba(216, 200, 176, 0.05)");
+    mist.addColorStop(1, "rgba(12, 18, 25, 0)");
+    ctx.fillStyle = "#0c1219";
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = mist;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  /* Live Hero Simulator Background Canvas Engine */
   if (simCanvas && simCanvas.getContext) {
     const sCtx = simCanvas.getContext("2d");
     let simState = makeAnimState(360, 480, true);
-    let tick = 0;
+    let simTick = 0;
+    let simVisible = true;
 
     function resizeSimCanvas() {
       const rect = simCanvas.getBoundingClientRect();
@@ -549,62 +851,22 @@
     }
 
     function renderSimFrame() {
-      const w = simCanvas.width;
-      const h = simCanvas.height;
-      tick += 1;
-
-      if (paintAnimatedTheme(sCtx, activeSimTheme, w, h, tick, simState, true)) {
-        return;
-      }
-
-      if (activeSimTheme === "limestone-paper" || activeSimTheme === "solarized-sand" || activeSimTheme === "swiss-ivory") {
-        sCtx.fillStyle = activeSimTheme === "solarized-sand" ? "#f6efe2" : (activeSimTheme === "swiss-ivory" ? "#f6f6f4" : "#f4f6f3");
-        sCtx.fillRect(0, 0, w, h);
-        sCtx.strokeStyle = "rgba(24, 35, 31, 0.05)";
-        sCtx.lineWidth = 1;
-        for (let x = 24; x < w; x += 24) {
-          sCtx.beginPath();
-          sCtx.moveTo(x, 0);
-          sCtx.lineTo(x, h);
-          sCtx.stroke();
-        }
-        return;
-      }
-
-      if (activeSimTheme === "monaco-espresso") {
-        sCtx.fillStyle = "#14100d";
-        sCtx.fillRect(0, 0, w, h);
-        const g = sCtx.createRadialGradient(w * 0.8, h * 0.18, 12, w * 0.8, h * 0.18, w * 0.72);
-        g.addColorStop(0, "rgba(212, 175, 114, 0.16)");
-        g.addColorStop(1, "rgba(20, 16, 13, 0)");
-        sCtx.fillStyle = g;
-        sCtx.fillRect(0, 0, w, h);
-        return;
-      }
-
-      if (activeSimTheme === "stealth-mono") {
-        sCtx.fillStyle = "#0d0f10";
-        sCtx.fillRect(0, 0, w, h);
-        return;
-      }
-
-      const mist = sCtx.createRadialGradient(w * 0.8, h * 0.18, 12, w * 0.8, h * 0.18, w * 0.72);
-      mist.addColorStop(0, "rgba(106, 216, 180, 0.16)");
-      mist.addColorStop(0.55, "rgba(216, 200, 176, 0.05)");
-      mist.addColorStop(1, "rgba(12, 18, 25, 0)");
-      sCtx.fillStyle = "#0c1219";
-      sCtx.fillRect(0, 0, w, h);
-      sCtx.fillStyle = mist;
-      sCtx.fillRect(0, 0, w, h);
+      simTick += 1;
+      paintAnyTheme(sCtx, activeSimTheme, simCanvas.width, simCanvas.height, simTick, simState, true);
     }
 
     forceRenderSim = renderSimFrame;
     resizeSimCanvas();
     window.addEventListener("resize", resizeSimCanvas, { passive: true });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        simVisible = entries[0] ? entries[0].isIntersecting : true;
+      }, { threshold: 0.02 }).observe(simCanvas);
+    }
     if (!reducedMotion) {
       let lastTs = 0;
       function loop(ts) {
-        if (ts - lastTs >= 60) {
+        if (simVisible && ts - lastTs >= 60) {
           lastTs = ts;
           renderSimFrame();
         }
@@ -614,80 +876,46 @@
     }
   }
 
-  /* ---------- Mini Theme Preview Canvases (all 8 animated cards) ---------- */
-  const miniCanvases = document.querySelectorAll("[data-mini-canvas]");
-  if (miniCanvases.length) {
-    const miniItems = [];
-    miniCanvases.forEach(function (cv) {
-      const ctx = cv.getContext("2d");
-      if (!ctx) return;
-      const kind = cv.getAttribute("data-mini-canvas");
-      miniItems.push({
-        cv: cv,
-        ctx: ctx,
-        kind: kind,
-        st: makeAnimState(cv.width, cv.height, false)
-      });
-    });
+  /* Live Compact Theme Theater Stage Canvas Engine */
+  if (theaterCanvas && theaterCanvas.getContext) {
+    const tCtx = theaterCanvas.getContext("2d");
+    let theaterState = makeAnimState(560, 340, true);
+    let tTick = 0;
+    let theaterVisible = true;
 
-    let mTick = 0;
-    function drawMinis() {
-      mTick += 1;
-      miniItems.forEach(function (m) {
-        if (m.cv.offsetParent === null) return;
-        paintAnimatedTheme(m.ctx, m.kind, m.cv.width, m.cv.height, mTick, m.st, false);
-      });
+    function resizeTheaterCanvas() {
+      const rect = theaterCanvas.getBoundingClientRect();
+      theaterCanvas.width = Math.max(280, Math.floor(rect.width));
+      theaterCanvas.height = Math.max(260, Math.floor(rect.height));
+      theaterState = makeAnimState(theaterCanvas.width, theaterCanvas.height, true);
+      renderTheaterFrame();
     }
 
-    drawMinis();
+    function renderTheaterFrame() {
+      tTick += 1;
+      paintAnyTheme(tCtx, activeTheaterTheme, theaterCanvas.width, theaterCanvas.height, tTick, theaterState, true);
+    }
+
+    forceRenderTheater = renderTheaterFrame;
+    resizeTheaterCanvas();
+    window.addEventListener("resize", resizeTheaterCanvas, { passive: true });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        theaterVisible = entries[0] ? entries[0].isIntersecting : true;
+      }, { threshold: 0.02 }).observe(theaterCanvas);
+    }
     if (!reducedMotion) {
-      let lastMini = 0;
-      function miniLoop(ts) {
-        if (ts - lastMini >= 80) {
-          lastMini = ts;
-          drawMinis();
+      let lastThTs = 0;
+      function theaterLoop(ts) {
+        if (theaterVisible && !panicOn && ts - lastThTs >= 60) {
+          lastThTs = ts;
+          renderTheaterFrame();
         }
-        requestAnimationFrame(miniLoop);
+        requestAnimationFrame(theaterLoop);
       }
-      requestAnimationFrame(miniLoop);
+      requestAnimationFrame(theaterLoop);
     }
   }
-
-  /* ---------- Panic Camouflage Interactive Demo (Esc x2) ---------- */
-  const panicDemo = document.getElementById("panicDemo");
-  const panicRoomView = document.getElementById("panicRoomView");
-  const panicDecoyView = document.getElementById("panicDecoyView");
-  const panicStatus = document.getElementById("panicStatus");
-  const panicToggleBtn = document.getElementById("panicToggleBtn");
-  let panicOn = false;
-  let lastEscTs = 0;
-
-  function setPanic(nextState) {
-    panicOn = nextState;
-    if (!panicDemo || !panicRoomView || !panicDecoyView || !panicStatus || !panicToggleBtn) return;
-    panicDemo.setAttribute("data-panic", panicOn ? "on" : "off");
-    panicRoomView.hidden = panicOn;
-    panicDecoyView.hidden = !panicOn;
-    panicStatus.textContent = panicOn ? "Camouflage Active" : "Room Visible";
-    panicToggleBtn.textContent = panicOn ? "Restore Room View" : "Trigger Panic Camouflage";
-  }
-
-  if (panicToggleBtn) {
-    panicToggleBtn.addEventListener("click", function () {
-      setPanic(!panicOn);
-    });
-  }
-
-  document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape") return;
-    const now = Date.now();
-    if (now - lastEscTs < 480) {
-      setPanic(!panicOn);
-      lastEscTs = 0;
-    } else {
-      lastEscTs = now;
-    }
-  });
 
   /* ---------- Platform Tabs & Copy Buttons ---------- */
   const platformTabs = Array.from(document.querySelectorAll(".platform-tab"));

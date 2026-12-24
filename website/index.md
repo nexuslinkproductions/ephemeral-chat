@@ -22,6 +22,8 @@ Open an end-to-end encrypted room straight in browser RAM. Verify 60 digits, cre
 
 ## Fourteen Themes & Instant Panic Shield
 
+Preview eight animated canvas worlds, three architectural dark studios, three daylight paper modes, and Esc x2 Panic Camouflage inside one compact interactive stage. Every theme is self-contained inside the single HTML file with zero external assets.
+
 ### Animated Live Canvas Themes (8)
 - **Matrix Rain**: Falling green katakana and hex digital rain behind frosted glass panels.
 - **Demon Ember**: Hinokami volcanic charcoal with drifting warm flame sparks and molten gold breath arcs.

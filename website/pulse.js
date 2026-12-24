@@ -93,6 +93,12 @@
     return low.indexOf("nexus-pulse") > -1 || low.indexOf("/pulse.js") > -1 || (!!eBase && low.indexOf(eBase) === 0) || (!!sBase && low.indexOf(sBase) === 0);
   }
 
+  function isIgnoredNoiseUrl(raw) {
+    if (!raw) return false;
+    var low = String(raw).toLowerCase();
+    return low.indexOf("static.cloudflareinsights.com/beacon.min.js") > -1 || low.indexOf("static.cloudflareinsights.com") > -1 || low.indexOf("cloudflareinsights.com/cdn-cgi/rum") > -1;
+  }
+
   function sanitizeResourceUrl(raw) {
     if (!raw) return "";
     var s = String(raw).trim();
@@ -608,7 +614,7 @@
       var tag = String(el.tagName).toUpperCase();
       if (tag !== "IMG" && tag !== "SCRIPT" && tag !== "LINK") return;
       var raw = tag === "LINK" ? el.href || ga(el, "href") : el.currentSrc || el.src || ga(el, "src");
-      if (!raw || isPulseUrl(raw)) return;
+      if (!raw || isPulseUrl(raw) || isIgnoredNoiseUrl(raw)) return;
       var url = sanitizeResourceUrl(raw), sel = buildSelector(el), isImg = tag === "IMG";
       emitDiagnostic(isImg ? "broken_image" : "broken_asset", "critical", url || sel || tag, {
         selector: sel, resourceUrl: url,
@@ -622,14 +628,14 @@
     W.fetch = function (input) {
       var raw = typeof input === "string" ? input : (input && (input.url || input.href)) || "";
       var p = oFetch.apply(this, arguments);
-      if (!raw || isPulseUrl(raw) || !p || typeof p.then !== "function") return p;
+      if (!raw || isPulseUrl(raw) || isIgnoredNoiseUrl(raw) || !p || typeof p.then !== "function") return p;
       var t0 = Date.now();
       try {
         p.then(function (res) {
           try {
             if (res && res.status >= 400) {
               var u = sanitizeResourceUrl(res.url || raw);
-              if (u && !isPulseUrl(u)) {
+              if (u && !isPulseUrl(u) && !isIgnoredNoiseUrl(u)) {
                 emitDiagnostic("api_error", "critical", u + "|" + res.status, {
                   resourceUrl: u, statusCode: res.status, metricMs: Math.max(0, Date.now() - t0),
                   detail: "HTTP " + res.status, diagnosis: "API request failed with HTTP " + res.status,
@@ -641,7 +647,7 @@
           try {
             if (err && err.name === "AbortError") return;
             var u = sanitizeResourceUrl(raw);
-            if (u && !isPulseUrl(u)) {
+            if (u && !isPulseUrl(u) && !isIgnoredNoiseUrl(u)) {
               emitDiagnostic("api_error", "critical", u + "|0", {
                 resourceUrl: u, statusCode: 0, metricMs: Math.max(0, Date.now() - t0),
                 detail: "Network/CORS", diagnosis: "Network request failed or blocked by CORS",
@@ -767,7 +773,7 @@
       obs("resource", function (es) {
         for (var i = 0; i < es.length && diagCount < 8; i++) {
           var en = es[i], d = Math.round(en.duration || 0), nm = en.name || "";
-          if (!nm || isPulseUrl(nm)) continue;
+          if (!nm || isPulseUrl(nm) || isIgnoredNoiseUrl(nm)) continue;
           var rs = typeof en.responseStatus === "number" ? en.responseStatus : 0;
           if (rs >= 400) {
             var bu = sanitizeResourceUrl(nm), it = String(en.initiatorType || "").toLowerCase();
