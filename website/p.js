@@ -4,7 +4,7 @@
 (function () {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   var W = window, D = document, L = location, N = navigator;
-  if (N.webdriver) return;
+  if (N.webdriver || L.protocol === "file:") return;
 
   function ga(el, k) { return el && el.getAttribute ? el.getAttribute(k) || "" : ""; }
   function on(t, ev, fn, opt) { t.addEventListener(ev, fn, opt); }
@@ -16,8 +16,8 @@
 
   var rawEp = ga(script, "data-endpoint").trim();
   var endpoint = "";
-  try { endpoint = rawEp ? new URL(rawEp, L.href).toString() : new URL("/api/collect", script.src).toString(); }
-  catch (_) { endpoint = rawEp || "/api/collect"; }
+  try { endpoint = rawEp ? new URL(rawEp, L.href).toString() : new URL("/api/p", script.src).toString(); }
+  catch (_) { endpoint = rawEp || "/api/p"; }
   var oFetch = typeof W.fetch === "function" ? W.fetch : null;
   var sBase = (script.src || "").split("?")[0].toLowerCase();
   var eBase = endpoint.split("?")[0].toLowerCase();
@@ -25,7 +25,7 @@
   var queue = [], flushTimer = null, lastPath = "", pageStart = 0, maxScroll = 0, sentEngage = false;
   var activeMs = 0, lastAct = 0, activeMark = 0, pageClicks = 0, firstSource = "";
   var clickTimes = [], returning = false, visitNum = 1, diagSeen = Object.create(null), errSeen = Object.create(null), tForms = [];
-  var sAband = false, deadPending = false, deadTimer = null, lastSearchKey = "", last404Path = "", flushVitalsFn = null;
+  var sAband = false, deadPending = false, deadTimer = null, lastSearchKey = "", last404Path = "", flushVitalsFn = null, isUnloading = false, lastNavClickTs = 0;
   var errKey = "np_err_" + siteId, errSeenKey = "np_es_" + siteId, deadKey = "np_dead_" + siteId, diagKey = "np_diag_" + siteId, frzKey = "np_frz_" + siteId, slwKey = "np_slw_" + siteId, copyKey = "np_cpy_" + siteId;
   var MSG_DEAD = "Cursor shows pointer, but clicking triggered no route or UI change";
   var MSG_RAGE = "Element did not respond to repeated clicks (check click handler or overlay)";
@@ -36,19 +36,28 @@
 
   try {
     var rKey = "np_seen_" + siteId;
-    if (localStorage.getItem(rKey)) returning = true;
-    else localStorage.setItem(rKey, "1");
-  } catch (_) {}
-
-  try {
+    var stKey = "np_st_" + siteId;
+    var nowInit = Date.now();
+    var lastSt = parseInt(localStorage.getItem(stKey) || "0", 10) || 0;
+    var isNewVisitWindow = !lastSt || (nowInit - lastSt) > 1800000;
     var rawV = parseInt(localStorage.getItem("np_v") || "0", 10) || 0;
+    if (localStorage.getItem(rKey)) {
+      returning = isNewVisitWindow || rawV > 1;
+    } else {
+      localStorage.setItem(rKey, "1");
+    }
     if (!sessionStorage.getItem("np_sc")) {
-      visitNum = rawV + 1;
-      localStorage.setItem("np_v", String(visitNum));
+      if (isNewVisitWindow || rawV === 0) {
+        visitNum = rawV + 1;
+        localStorage.setItem("np_v", String(visitNum));
+      } else {
+        visitNum = rawV;
+      }
       sessionStorage.setItem("np_sc", "1");
     } else {
       visitNum = rawV > 0 ? rawV : 1;
     }
+    localStorage.setItem(stKey, String(nowInit));
   } catch (_) {}
 
   var errCount = getSS(errKey), deadCount = getSS(deadKey), diagCount = getSS(diagKey), freezeCount = getSS(frzKey), slowCount = getSS(slwKey), copyCount = getSS(copyKey);
@@ -90,13 +99,70 @@
     var s = String(raw);
     try { s = new URL(s, L.href).href; } catch (_) {}
     var low = s.toLowerCase();
-    return low.indexOf("nexus-pulse") > -1 || low.indexOf("/pulse.js") > -1 || (!!eBase && low.indexOf(eBase) === 0) || (!!sBase && low.indexOf(sBase) === 0);
+    return low.indexOf("nexus-pulse") > -1 || low.indexOf("/pulse.js") > -1 || low.indexOf("/p.js") > -1 || low.indexOf("/api/collect") > -1 || low.indexOf("/api/p") > -1 || (!!eBase && low.indexOf(eBase) === 0) || (!!sBase && low.indexOf(sBase) === 0);
   }
 
   function isIgnoredNoiseUrl(raw) {
     if (!raw) return false;
     var low = String(raw).toLowerCase();
-    return low.indexOf("static.cloudflareinsights.com/beacon.min.js") > -1 || low.indexOf("static.cloudflareinsights.com") > -1 || low.indexOf("cloudflareinsights.com/cdn-cgi/rum") > -1;
+    return low.indexOf("/cdn-cgi/rum") > -1 || low.indexOf("cloudflareinsights.com") > -1 || low.indexOf("connect.facebook.net") > -1;
+  }
+
+  function hasHeader(headers, name) {
+    if (!headers) return "";
+    var low = name.toLowerCase();
+    try {
+      if (typeof headers.get === "function") return headers.get(name) || headers.get(low) || "";
+      if (Array.isArray(headers)) {
+        for (var i = 0; i < headers.length; i++) {
+          if (headers[i] && String(headers[i][0] || "").toLowerCase() === low) return String(headers[i][1] || "");
+        }
+        return "";
+      }
+      if (typeof headers === "object") {
+        for (var k in headers) {
+          if (Object.prototype.hasOwnProperty.call(headers, k) && k.toLowerCase() === low) return String(headers[k] || "");
+        }
+      }
+    } catch (_) {}
+    return "";
+  }
+
+  function isNextPrefetchRequest(raw, input, init) {
+    if (!raw) return false;
+    if (/[?&]_rsc=/.test(raw)) return true;
+    var hdrs = (init && init.headers) || (input && input.headers) || null;
+    if (hdrs) {
+      if (hasHeader(hdrs, "next-router-prefetch")) return true;
+      if (hasHeader(hdrs, "rsc")) return true;
+      if (String(hasHeader(hdrs, "purpose")).toLowerCase() === "prefetch") return true;
+    }
+    return false;
+  }
+
+  function isSameOriginPageNav(raw) {
+    if (!raw) return false;
+    try {
+      var u = new URL(raw, L.href);
+      if (u.origin !== L.origin) return false;
+      var p = u.pathname || "/";
+      if (p.indexOf("/api/") === 0 || p === "/api") return false;
+      var last = p.split("/").pop() || "";
+      return last.indexOf(".") === -1 || /\.html?$/i.test(last);
+    } catch (_) { return false; }
+  }
+
+  function isSearchOrIgnoredForm(form) {
+    if (!form) return true;
+    try {
+      if (form.hasAttribute && form.hasAttribute("data-pulse-ignore-abandon")) return true;
+      if (form.closest && form.closest("[data-pulse-ignore-abandon]")) return true;
+      if (ga(form, "role").toLowerCase() === "search") return true;
+      var fid = (typeof form.id === "string" ? form.id : ga(form, "id")).toLowerCase();
+      if (fid.indexOf("search") > -1) return true;
+      if (form.querySelector && form.querySelector('input[type="search"]')) return true;
+    } catch (_) {}
+    return false;
   }
 
   function sanitizeResourceUrl(raw) {
@@ -290,8 +356,15 @@
     try { if (oFetch) oFetch.call(W, endpoint, { method: "POST", body: body, keepalive: true, mode: "cors" }).catch(function () {}); } catch (_) {}
   }
 
+  function normPath(raw) {
+    var p = String(raw || L.pathname || "/").split("?")[0].split("#")[0] || "/";
+    if (p.charAt(0) !== "/") p = "/" + p;
+    if (p.length > 1) p = p.replace(/\/+$/, "") || "/";
+    return p;
+  }
+
   function push(ev) {
-    ev.path = ev.path || L.pathname || "/";
+    ev.path = normPath(ev.path);
     ev.lang = lang();
     ev.timezone = tz();
     ev.viewportW = W.innerWidth || 0;
@@ -314,12 +387,24 @@
     else if (!flushTimer) flushTimer = setTimeout(flush, 1800);
   }
 
+  function isIgnoredNoiseError(msg, ln) {
+    var low = String(msg || "").trim().toLowerCase();
+    if (!low) return false;
+    if (
+      low.indexOf("resizeobserver loop completed with undelivered notifications") > -1 ||
+      low.indexOf("resizeobserver loop limit exceeded") > -1
+    ) return true;
+    if ((low === "script error." || low === "script error") && (!ln || ln === 0)) return true;
+    return false;
+  }
+
   function sendError(message, sourceFile, line) {
     if (errCount >= 5) return;
     var cleanMsg = scrubPii(message, 200);
     if (!cleanMsg) return;
     var sf = cleanFile(sourceFile) || "unknown";
     var ln = typeof line === "number" && isFinite(line) && line >= 0 ? Math.round(line) : 0;
+    if (isIgnoredNoiseError(cleanMsg, ln)) return;
     var ek = cleanMsg + "|" + sf + "|" + ln;
     if (errSeen[ek]) return;
     errSeen[ek] = 1;
@@ -354,7 +439,7 @@
     if (sAband || !tForms.length) return;
     for (var i = tForms.length - 1; i >= 0; i--) {
       var f = tForms[i];
-      if (f && !f.submitted) {
+      if (f && !f.submitted && !isSearchOrIgnoredForm(f.form)) {
         sAband = true;
         emitDiagnostic("form_abandon", "warning", f.selector || f.path, {
           path: f.path, selector: f.selector, detail: f.lastField,
@@ -403,7 +488,7 @@
 
   function trackPage() {
     trackUrlSearch();
-    var p = L.pathname || "/";
+    var p = normPath(L.pathname || "/");
     if (p === lastPath) return;
     if (lastPath) sendEngagement();
     lastPath = p;
@@ -450,6 +535,14 @@
     markActive();
     var t = e.target;
     if (!t || !t.closest) return;
+
+    var navA = t.closest("a[href]");
+    if (navA && !(navA.hasAttribute && navA.hasAttribute("download")) && ga(navA, "target") !== "_blank") {
+      var navHref = ga(navA, "href").trim();
+      if (navHref && navHref.charAt(0) !== "#" && !/^(mailto|tel|javascript):/i.test(navHref)) {
+        lastNavClickTs = Date.now();
+      }
+    }
 
     var ignoreRage = t.closest("[data-pulse-ignore-rage]");
     var ctrl = t.closest('button, a, input, select, textarea, label, [role="tab"], [role="button"], [role="slider"], [role="spinbutton"]');
@@ -625,10 +718,13 @@
 
   // Site Diagnostics: api_error (non-intrusive fetch wrapper)
   if (oFetch) {
-    W.fetch = function (input) {
+    W.fetch = function (input, init) {
       var raw = typeof input === "string" ? input : (input && (input.url || input.href)) || "";
+      var isPrefetch = isNextPrefetchRequest(raw, input, init);
+      var reqSignal = (init && init.signal) || (input && input.signal) || null;
+      var reqMethod = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
       var p = oFetch.apply(this, arguments);
-      if (!raw || isPulseUrl(raw) || isIgnoredNoiseUrl(raw) || !p || typeof p.then !== "function") return p;
+      if (!raw || isPrefetch || isPulseUrl(raw) || isIgnoredNoiseUrl(raw) || !p || typeof p.then !== "function") return p;
       var t0 = Date.now();
       try {
         p.then(function (res) {
@@ -646,6 +742,10 @@
         }, function (err) {
           try {
             if (err && err.name === "AbortError") return;
+            if (reqSignal && reqSignal.aborted) return;
+            if (isUnloading || D.visibilityState === "hidden") return;
+            if (lastNavClickTs && Date.now() - lastNavClickTs < 2000) return;
+            if (reqMethod === "GET" && isSameOriginPageNav(raw)) return;
             var u = sanitizeResourceUrl(raw);
             if (u && !isPulseUrl(u) && !isIgnoredNoiseUrl(u)) {
               emitDiagnostic("api_error", "critical", u + "|0", {
@@ -680,7 +780,7 @@
       if (!isFormField(el)) return;
       if (String(el.tagName).toUpperCase() === "INPUT" && /^(hidden|submit|button|reset)$/i.test(el.type || "")) return;
       var form = el.form || (el.closest && el.closest("form"));
-      if (!form) return;
+      if (!form || isSearchOrIgnoredForm(form)) return;
       var fn = getFieldName(el);
       for (var i = 0; i < tForms.length; i++) {
         if (tForms[i].form === form) { tForms[i].lastField = fn; tForms[i].submitted = false; return; }
@@ -692,8 +792,9 @@
   // Site Diagnostics: layout_overflow (idle, once per page load, max 120 nodes)
   function checkLayoutOverflow() {
     try {
-      var iw = W.innerWidth || 0, docEl = D.documentElement;
-      if (!iw || !docEl) return;
+      if (!W.innerWidth || W.innerWidth < 200 || D.visibilityState !== "visible") return;
+      var iw = W.innerWidth, docEl = D.documentElement;
+      if (!docEl) return;
       var ov = (docEl.scrollWidth || 0) - iw;
       if (ov <= 4) return;
       var worstEl = null, worstRight = 0, root = D.body || docEl;
@@ -717,8 +818,10 @@
   if (typeof W.requestIdleCallback === "function") W.requestIdleCallback(checkLayoutOverflow, { timeout: 2500 });
   else setTimeout(checkLayoutOverflow, 1500);
 
-  on(W, "pagehide", function () { if (flushVitalsFn) flushVitalsFn(); flushFormAbandon(); sendEngagement(); }, { passive: true });
-  on(D, "visibilitychange", function () { syncActive(Date.now()); if (D.visibilityState === "hidden") { if (flushVitalsFn) flushVitalsFn(); sendEngagement(); } }, { passive: true });
+  on(W, "beforeunload", function () { isUnloading = true; }, { passive: true });
+  on(W, "pageshow", function () { isUnloading = false; }, { passive: true });
+  on(W, "pagehide", function () { isUnloading = true; if (flushVitalsFn) flushVitalsFn(); flushFormAbandon(); sendEngagement(); }, { passive: true });
+  on(D, "visibilitychange", function () { syncActive(Date.now()); if (D.visibilityState === "hidden") { if (flushVitalsFn) flushVitalsFn(); sendEngagement(); } else { try { localStorage.setItem("np_st_" + siteId, String(Date.now())); } catch (_) {} } }, { passive: true });
 
   // Runtime JS Error & Unhandled Promise Rejection Monitor (max 5/session, deduped)
   on(W, "error", function (e) {
@@ -763,10 +866,18 @@
       obs("layout-shift", function (es) { es.forEach(function (en) { if (!en.hadRecentInput) clsVal += en.value || 0; }); });
       obs("event", function (es) { es.forEach(function (en) { if (en.duration && (en.interactionId || en.interactionId === undefined) && en.duration > inpVal) inpVal = Math.round(en.duration); }); }, 40);
       obs("longtask", function (es) {
+        var navStart = 0;
+        try {
+          var navE = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+          if (navE && navE.startTime) navStart = navE.startTime;
+        } catch (_) {}
         for (var i = 0; i < es.length && freezeCount < 2 && diagCount < 8; i++) {
           var d = Math.round(es[i].duration || 0);
-          if (d > 250 && emitDiagnostic("ui_freeze", "perf", (L.pathname || "/") + "|" + (freezeCount + 1), {
-            metricMs: d, detail: d + "ms", diagnosis: "Main thread froze for " + d + "ms (causes laggy scroll/taps)",
+          var sinceNav = (es[i].startTime || 0) - navStart;
+          if (d < 350) continue;
+          if (sinceNav >= 0 && sinceNav < 1500 && d < 450) continue;
+          if (emitDiagnostic("ui_freeze", "perf", L.pathname || "/", {
+            metricMs: d, detail: "main-thread", diagnosis: "Main thread froze (causes laggy scroll/taps)",
           })) setSS(frzKey, ++freezeCount);
         }
       });
