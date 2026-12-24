@@ -10,6 +10,10 @@ export async function onRequest(context) {
   if (!wantsMarkdown) {
     const response = await next();
     const out = new Response(response.body, response);
+    const ct = (out.headers.get("content-type") || "").toLowerCase();
+    if (ct.includes("text/html") || url.pathname === "/" || url.pathname === "/index.html") {
+      out.headers.delete("access-control-allow-origin");
+    }
     if (url.pathname === "/" || url.pathname === "/index.html") {
       out.headers.append("Vary", "Accept");
     }
