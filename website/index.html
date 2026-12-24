@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://nexus-pulse-murex.vercel.app; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Private peer-to-peer WebCrypto chat in browser RAM with X25519, AES-256-GCM, 60-digit verification, fourteen built-in themes, Panic Camouflage, zero accounts, and instant burn.">
 <title>Ephemeral Chat | Private Chat That Never Touches Disk</title>
@@ -132,6 +132,11 @@
     </nav>
 
     <div class="topbar-actions">
+      <button class="theme-mode-toggle" id="siteThemeToggle" type="button" aria-pressed="false" aria-label="Switch reading mode between Daylight and Slate">
+        <span class="mode-seg mode-seg-day">Daylight</span>
+        <span class="mode-sep" aria-hidden="true">|</span>
+        <span class="mode-seg mode-seg-slate">Slate</span>
+      </button>
       <a class="btn btn-primary btn-sm" href="./app.html" data-pulse-goal="launch_room_nav">Launch Private Room</a>
       <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle Menu">
         <span class="nav-toggle-bar"></span>
@@ -240,7 +245,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
     </div>
   </section>
 
-  <canvas class="px-scroll-bridge" data-from="#0c1219" data-to="#111b25" data-accent="mint" aria-hidden="true"></canvas>
+  <canvas class="px-scroll-bridge" data-from="bg" data-to="bg-alt" data-accent="mint" aria-hidden="true"></canvas>
 
   <section class="section section-alt" id="how-it-works" aria-labelledby="how-title">
     <div class="container">
@@ -299,7 +304,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
     </div>
   </section>
 
-  <canvas class="px-scroll-bridge" data-from="#111b25" data-to="#0c1219" data-accent="sand" aria-hidden="true"></canvas>
+  <canvas class="px-scroll-bridge" data-from="bg-alt" data-to="bg" data-accent="sand" aria-hidden="true"></canvas>
 
   <section class="section section-themes" id="themes" aria-labelledby="themes-title">
     <div class="container">
@@ -370,7 +375,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
     </div>
   </section>
 
-  <canvas class="px-scroll-bridge" data-from="#0c1219" data-to="#111b25" data-accent="mint" aria-hidden="true"></canvas>
+  <canvas class="px-scroll-bridge" data-from="bg" data-to="bg-alt" data-accent="mint" aria-hidden="true"></canvas>
 
   <section class="section section-alt" id="platforms" aria-labelledby="platforms-title">
     <div class="container">
@@ -504,7 +509,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
     </div>
   </section>
 
-  <canvas class="px-scroll-bridge" data-from="#111b25" data-to="#0c1219" data-accent="sand" aria-hidden="true"></canvas>
+  <canvas class="px-scroll-bridge" data-from="bg-alt" data-to="bg" data-accent="sand" aria-hidden="true"></canvas>
 
   <section class="section" id="sovereign" aria-labelledby="sovereign-title">
     <div class="container">
@@ -518,16 +523,16 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
           <svg class="sovereign-svg" viewBox="0 0 540 340" role="img" aria-label="Sovereign Groups pure peer-to-peer mesh diagram showing 6 verified peers linked directly browser-to-browser with WebRTC encryption and zero central servers">
             <defs>
               <radialGradient id="meshCenterFade" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#0d151e" stop-opacity="0.95"/>
-                <stop offset="68%" stop-color="#0d151e" stop-opacity="0.82"/>
-                <stop offset="100%" stop-color="#0d151e" stop-opacity="0"/>
+                <stop class="mesh-stop" offset="0%" stop-opacity="0.96"/>
+                <stop class="mesh-stop" offset="68%" stop-opacity="0.84"/>
+                <stop class="mesh-stop" offset="100%" stop-opacity="0"/>
               </radialGradient>
             </defs>
 
-            <rect x="8" y="8" width="524" height="324" rx="16" fill="#0d151e" stroke="#263848" stroke-width="1.5"/>
+            <rect class="mesh-frame" x="8" y="8" width="524" height="324" rx="16" stroke-width="1.5"/>
 
             <!-- Direct full-mesh peer-to-peer WebRTC chords (zero central server box) -->
-            <g stroke="#6ad8b4" stroke-opacity="0.34" stroke-width="1.4">
+            <g class="mesh-chords" stroke-opacity="0.34" stroke-width="1.4">
               <line x1="270" y1="56" x2="426" y2="228"/>
               <line x1="270" y1="56" x2="270" y2="284"/>
               <line x1="270" y1="56" x2="114" y2="228"/>
@@ -540,26 +545,26 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
             </g>
 
             <!-- Outer encrypted peer ring -->
-            <polygon points="270,56 426,112 426,228 270,284 114,228 114,112" fill="none" stroke="#6ad8b4" stroke-opacity="0.72" stroke-width="1.75" stroke-dasharray="6 5"/>
+            <polygon class="mesh-ring" points="270,56 426,112 426,228 270,284 114,228 114,112" fill="none" stroke-opacity="0.72" stroke-width="1.75" stroke-dasharray="6 5"/>
 
             <!-- Encrypted frames in flight along the direct links -->
-            <g class="mesh-packets" stroke="#6ad8b4" stroke-width="6">
+            <g class="mesh-packets" stroke-width="6">
               <line pathLength="100" x1="270" y1="56" x2="426" y2="228"/>
-              <line pathLength="100" x1="426" y1="112" x2="114" y2="112" stroke="#d8c8b0"/>
+              <line class="mesh-packet-alt" pathLength="100" x1="426" y1="112" x2="114" y2="112"/>
               <line pathLength="100" x1="270" y1="284" x2="114" y2="112"/>
               <line pathLength="100" x1="426" y1="228" x2="114" y2="228"/>
-              <line pathLength="100" x1="270" y1="56" x2="114" y2="228" stroke="#d8c8b0"/>
+              <line class="mesh-packet-alt" pathLength="100" x1="270" y1="56" x2="114" y2="228"/>
               <line pathLength="100" x1="426" y1="112" x2="270" y2="284"/>
-              <line pathLength="100" x1="270" y1="56" x2="426" y2="112" stroke="#d8c8b0"/>
+              <line class="mesh-packet-alt" pathLength="100" x1="270" y1="56" x2="426" y2="112"/>
               <line pathLength="100" x1="114" y1="228" x2="270" y2="284"/>
             </g>
 
             <!-- Open center topology caption (no central server node) -->
             <ellipse cx="270" cy="170" rx="108" ry="44" fill="url(#meshCenterFade)"/>
-            <text x="270" y="165" text-anchor="middle" fill="#edf2ef" font-family="Red Hat Display, sans-serif" font-size="15" font-weight="700">Direct P2P Mesh</text>
-            <text x="270" y="187" text-anchor="middle" fill="#6ad8b4" font-family="IBM Plex Mono, monospace" font-size="14">0 Central Servers</text>
+            <text class="mesh-title" x="270" y="165" text-anchor="middle" font-family="Red Hat Display, sans-serif" font-size="15" font-weight="700">Direct P2P Mesh</text>
+            <text class="mesh-subtitle" x="270" y="187" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14">0 Central Servers</text>
 
-            <g class="mesh-nodes" fill="#15212d" stroke="#6ad8b4" stroke-width="1.5">
+            <g class="mesh-nodes" stroke-width="1.5">
               <rect x="216" y="28" width="108" height="36" rx="8"/>
               <rect x="380" y="94" width="118" height="36" rx="8"/>
               <rect x="380" y="210" width="118" height="36" rx="8"/>
@@ -568,7 +573,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
               <rect x="42" y="94" width="118" height="36" rx="8"/>
             </g>
 
-            <g fill="#edf2ef" font-family="IBM Plex Mono, monospace" font-size="14" text-anchor="middle">
+            <g class="mesh-labels" font-family="IBM Plex Mono, monospace" font-size="14" text-anchor="middle">
               <text x="270" y="51">Peer 1</text>
               <text x="439" y="117">Peer 2</text>
               <text x="439" y="233">Peer 3</text>
@@ -606,7 +611,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
     </div>
   </section>
 
-  <canvas class="px-scroll-bridge" data-from="#0c1219" data-to="#111b25" data-accent="mint" aria-hidden="true"></canvas>
+  <canvas class="px-scroll-bridge" data-from="bg" data-to="bg-alt" data-accent="mint" aria-hidden="true"></canvas>
 
   <section class="section section-alt" id="security" aria-labelledby="security-title">
     <div class="container">
@@ -733,7 +738,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
     </div>
   </section>
 
-  <canvas class="px-scroll-bridge" data-from="#111b25" data-to="#090e14" data-accent="crimson" aria-hidden="true"></canvas>
+  <canvas class="px-scroll-bridge" data-from="bg-alt" data-to="footer" data-accent="crimson" aria-hidden="true"></canvas>
 </main>
 
 <aside class="chapter-dock" id="chapterDock" aria-label="Page Chapter Navigation">

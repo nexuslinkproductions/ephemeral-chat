@@ -6,14 +6,98 @@
 
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ---------- Site Reading Mode (Daylight Default | Architectural Slate) ---------- */
+  const SITE_THEME_PREF = "eph_site_theme";
+  const siteThemeToggle = document.getElementById("siteThemeToggle");
+  const themeRedraws = [];
+
+  function isSlateMode() {
+    return document.documentElement.dataset.siteTheme === "slate";
+  }
+
+  function applySiteTheme(mode, persist) {
+    const slate = mode === "slate";
+    if (slate) {
+      document.documentElement.dataset.siteTheme = "slate";
+    } else {
+      delete document.documentElement.dataset.siteTheme;
+    }
+    if (siteThemeToggle) {
+      siteThemeToggle.setAttribute("aria-pressed", slate ? "true" : "false");
+    }
+    if (persist) {
+      try {
+        localStorage.setItem(SITE_THEME_PREF, slate ? "slate" : "daylight");
+      } catch (_) {}
+    }
+    themeRedraws.forEach(function (fn) {
+      try { fn(); } catch (_) {}
+    });
+  }
+
+  try {
+    const savedMode = localStorage.getItem(SITE_THEME_PREF);
+    if (savedMode === "slate") {
+      applySiteTheme("slate", false);
+    } else if (siteThemeToggle) {
+      siteThemeToggle.setAttribute("aria-pressed", "false");
+    }
+  } catch (_) {}
+
+  if (siteThemeToggle) {
+    siteThemeToggle.addEventListener("click", function () {
+      applySiteTheme(isSlateMode() ? "daylight" : "slate", true);
+    });
+  }
+
   /* ---------- Shared Canvas Helpers ---------- */
-  const RGB = {
-    mint: "106, 216, 180",
-    sand: "216, 200, 176",
-    burn: "224, 83, 72",
-    amber: "226, 180, 90",
-    ink: "238, 243, 240"
+  const PALETTE_DAYLIGHT = {
+    mint: "17, 122, 91",
+    sand: "140, 106, 53",
+    burn: "200, 59, 49",
+    amber: "168, 116, 22",
+    ink: "17, 27, 36",
+    dim: "51, 67, 82",
+    vaultBg: "#f8f6f0",
+    vaultCard: "rgba(255, 255, 255, 0.94)",
+    vaultPrism: "#ffffff",
+    vaultRelay: "rgba(255, 255, 255, 0.94)",
+    vaultPlainBg: "17, 27, 36",
+    vaultPlainInk: "#ffffff",
+    vaultLaserCore: "rgba(255, 245, 232, 0.95)",
+    dotGrid: "rgba(18, 28, 38, 0.09)"
   };
+
+  const PALETTE_SLATE = {
+    mint: "106, 216, 180",
+    sand: "224, 207, 169",
+    burn: "232, 95, 84",
+    amber: "234, 185, 92",
+    ink: "243, 247, 250",
+    dim: "202, 214, 224",
+    vaultBg: "#121a24",
+    vaultCard: "rgba(34, 49, 66, 0.92)",
+    vaultPrism: "#293b4f",
+    vaultRelay: "rgba(28, 40, 54, 0.92)",
+    vaultPlainBg: "224, 207, 169",
+    vaultPlainInk: "#121a24",
+    vaultLaserCore: "rgba(255, 226, 214, 0.95)",
+    dotGrid: "rgba(224, 207, 169, 0.09)"
+  };
+
+  function sitePalette() {
+    return isSlateMode() ? PALETTE_SLATE : PALETTE_DAYLIGHT;
+  }
+
+  function simFxPalette() {
+    const lightSim = activeSimTheme === "limestone-paper" || activeSimTheme === "solarized-sand" || activeSimTheme === "swiss-ivory";
+    return lightSim ? PALETTE_DAYLIGHT : PALETTE_SLATE;
+  }
+
+  function readCssToken(name, fallback) {
+    const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return val || fallback;
+  }
 
   function rgba(rgb, a) {
     return "rgba(" + rgb + ", " + Math.max(0, Math.min(1, a)).toFixed(3) + ")";
@@ -73,24 +157,26 @@
     function drawHeroAmbient() {
       const w = heroAmbient.width;
       const h = heroAmbient.height;
+      const slate = isSlateMode();
+      const pal = sitePalette();
       hCtx.clearRect(0, 0, w, h);
 
       const gx = w * pointerX;
       const gy = h * pointerY;
       const grad1 = hCtx.createRadialGradient(gx, gy, 10, gx, gy, Math.max(w, h) * 0.55);
-      grad1.addColorStop(0, "rgba(106, 216, 180, 0.14)");
-      grad1.addColorStop(0.55, "rgba(216, 200, 176, 0.05)");
-      grad1.addColorStop(1, "rgba(12, 18, 25, 0)");
+      grad1.addColorStop(0, rgba(pal.mint, slate ? 0.13 : 0.08));
+      grad1.addColorStop(0.55, rgba(pal.sand, slate ? 0.05 : 0.055));
+      grad1.addColorStop(1, rgba(pal.mint, 0));
       hCtx.fillStyle = grad1;
       hCtx.fillRect(0, 0, w, h);
 
       const grad2 = hCtx.createRadialGradient(w * 0.14, h * 0.16, 10, w * 0.14, h * 0.16, Math.max(w, h) * 0.42);
-      grad2.addColorStop(0, "rgba(224, 83, 72, 0.08)");
-      grad2.addColorStop(1, "rgba(12, 18, 25, 0)");
+      grad2.addColorStop(0, rgba(pal.burn, slate ? 0.08 : 0.045));
+      grad2.addColorStop(1, rgba(pal.burn, 0));
       hCtx.fillStyle = grad2;
       hCtx.fillRect(0, 0, w, h);
 
-      hCtx.fillStyle = "rgba(216, 200, 176, 0.065)";
+      hCtx.fillStyle = slate ? "rgba(226, 236, 246, 0.075)" : "rgba(18, 28, 38, 0.075)";
       const step = 28;
       for (let y = 14; y < h; y += step) {
         for (let x = 14; x < w; x += step) {
@@ -100,6 +186,7 @@
     }
 
     resizeHero();
+    themeRedraws.push(drawHeroAmbient);
     window.addEventListener("resize", resizeHero, { passive: true });
     if (!reducedMotion) {
       const heroEl = document.getElementById("hero");
@@ -130,19 +217,27 @@
       [15, 7, 13, 5]
     ];
 
-    const accentPalette = {
-      mint: [RGB.mint, RGB.sand],
-      sand: [RGB.sand, RGB.mint],
-      crimson: [RGB.burn, RGB.sand]
-    };
+    function resolveBridgeColor(token) {
+      if (token === "bg") return readCssToken("--bg", "#f4f2ec");
+      if (token === "bg-alt") return readCssToken("--bg-alt", "#ebe7dd");
+      if (token === "footer") return readCssToken("--footer-bg", "#e5e0d4");
+      return token || readCssToken("--bg", "#f4f2ec");
+    }
+
+    function resolveBridgeAccent(name) {
+      const pal = sitePalette();
+      if (name === "sand") return [pal.sand, pal.mint];
+      if (name === "crimson") return [pal.burn, pal.sand];
+      return [pal.mint, pal.sand];
+    }
 
     const bridges = bridgeCanvases.map(function (cv, idx) {
       return {
         cv: cv,
         ctx: cv.getContext("2d"),
-        from: cv.getAttribute("data-from") || "#0c1219",
-        to: cv.getAttribute("data-to") || "#111b25",
-        accent: accentPalette[cv.getAttribute("data-accent") || "mint"] || accentPalette.mint,
+        fromToken: cv.getAttribute("data-from") || "bg",
+        toToken: cv.getAttribute("data-to") || "bg-alt",
+        accentName: cv.getAttribute("data-accent") || "mint",
         phase: idx * 1.15,
         w: 0,
         h: 0,
@@ -160,18 +255,21 @@
       const w = b.w;
       const h = b.h;
       const cell = b.cell;
-      const main = b.accent[0];
-      const second = b.accent[1];
+      const fromColor = resolveBridgeColor(b.fromToken);
+      const toColor = resolveBridgeColor(b.toToken);
+      const accentPair = resolveBridgeAccent(b.accentName);
+      const main = accentPair[0];
+      const second = accentPair[1];
       const cols = Math.ceil(w / cell);
       const rows = Math.ceil(h / cell);
       const scrollStep = Math.floor(p * 28);
       const open = smooth((p - 0.18) / 0.5);
       const seam = 0.5 + (0.5 - p) * 0.52;
-      const veil = rgba(main, 0.09);
-      const sparkA = rgba(main, 0.5);
-      const sparkB = rgba(second, 0.36);
+      const veil = rgba(main, isSlateMode() ? 0.09 : 0.11);
+      const sparkA = rgba(main, isSlateMode() ? 0.52 : 0.62);
+      const sparkB = rgba(second, isSlateMode() ? 0.38 : 0.48);
 
-      ctx.fillStyle = b.from;
+      ctx.fillStyle = fromColor;
       ctx.fillRect(0, 0, w, h);
 
       // Dither curtain. First and last rows stay solid so both sections join seamlessly.
@@ -179,7 +277,7 @@
         const ny = (r + 0.5) / rows;
         if (ny < 0.06) continue;
         if (ny > 0.94) {
-          ctx.fillStyle = b.to;
+          ctx.fillStyle = toColor;
           ctx.fillRect(0, r * cell, w, cell + 1);
           continue;
         }
@@ -193,7 +291,7 @@
           const threshold = (bRow[c & 3] + 0.5) / 16;
 
           if (blend > threshold) {
-            ctx.fillStyle = b.to;
+            ctx.fillStyle = toColor;
             ctx.fillRect(c * cell, r * cell, cell, cell);
           } else if (blend + 0.22 > threshold) {
             ctx.fillStyle = veil;
@@ -300,6 +398,14 @@
     }
 
     sizeBridges();
+    themeRedraws.push(function () {
+      const vh = window.innerHeight || 900;
+      bridges.forEach(function (b) {
+        const rect = b.cv.getBoundingClientRect();
+        const p = reducedMotion ? 0.5 : (vh - rect.top) / (vh + rect.height);
+        drawBridge(b, p, true);
+      });
+    });
     window.addEventListener("resize", sizeBridges, { passive: true });
     if (!reducedMotion) {
       window.addEventListener("scroll", function () {
@@ -502,11 +608,12 @@
   }
 
   function playSendFx() {
+    const pal = simFxPalette();
     playSimFx(480, function (ctx, w, h, ms) {
       const front = smooth(ms / 480) * (w + 180);
       const trail = ctx.createLinearGradient(front - 180, 0, front, 0);
-      trail.addColorStop(0, rgba(RGB.mint, 0));
-      trail.addColorStop(1, rgba(RGB.mint, 0.9));
+      trail.addColorStop(0, rgba(pal.mint, 0));
+      trail.addColorStop(1, rgba(pal.mint, 0.9));
       ctx.fillStyle = trail;
       ctx.fillRect(front - 180, h - 3, 180, 3);
       ctx.font = "500 12px \"IBM Plex Mono\", monospace";
@@ -515,23 +622,24 @@
         const x = (i + 0.5) / 30 * w;
         const d = (front - x) / 180;
         if (d < 0 || d > 1) continue;
-        ctx.fillStyle = rgba(i % 4 ? RGB.mint : RGB.sand, (1 - d) * 0.9);
+        ctx.fillStyle = rgba(i % 4 ? pal.mint : pal.sand, (1 - d) * 0.9);
         ctx.fillText("0123456789ABCDEF"[(i * 7 + Math.floor(ms / 50)) % 16], x, h - 12 - Math.sin(d * Math.PI) * 26 - (i % 3) * 9);
       }
     });
   }
 
   function playVerifyFx() {
+    const pal = simFxPalette();
     playSimFx(680, function (ctx, w, h, ms) {
       const k = 1 - Math.pow(1 - ms / 680, 3);
       const fade = 1 - Math.pow(ms / 680, 2);
       const r = 20 + k * Math.min(w, h) * 0.46;
       ctx.beginPath();
       ctx.arc(w / 2, h * 0.46, r, 0, Math.PI * 2);
-      ctx.strokeStyle = rgba(RGB.mint, fade * 0.2);
+      ctx.strokeStyle = rgba(pal.mint, fade * 0.2);
       ctx.lineWidth = 14;
       ctx.stroke();
-      ctx.strokeStyle = rgba(RGB.mint, fade * 0.9);
+      ctx.strokeStyle = rgba(pal.mint, fade * 0.9);
       ctx.lineWidth = 1.5;
       ctx.stroke();
       for (let i = 0; i < 60; i++) {
@@ -549,9 +657,10 @@
   function playBurnFx() {
     const TOTAL = 680;
     const SWEEP = 440;
+    const pal = simFxPalette();
     const area = simBurnFx.getBoundingClientRect();
     const feed = simFeed.getBoundingClientRect();
-    const ash = [RGB.burn, RGB.amber, RGB.burn, RGB.sand, RGB.mint];
+    const ash = [pal.burn, pal.amber, pal.burn, pal.sand, pal.mint];
     // Three quarters of the shards are born inside the message pane, the rest anywhere in the room.
     const shards = Array.from({ length: 176 }, function (_, i) {
       const inFeed = i % 4 !== 0;
@@ -595,14 +704,14 @@
       if (ms < SWEEP) {
         const y = ms / SWEEP * h;
         const heat = ctx.createLinearGradient(0, y - 90, 0, y + 12);
-        heat.addColorStop(0, rgba(RGB.burn, 0));
-        heat.addColorStop(0.88, rgba(RGB.burn, 0.52));
-        heat.addColorStop(1, rgba(RGB.burn, 0));
+        heat.addColorStop(0, rgba(pal.burn, 0));
+        heat.addColorStop(0.88, rgba(pal.burn, 0.52));
+        heat.addColorStop(1, rgba(pal.burn, 0));
         ctx.fillStyle = heat;
         ctx.fillRect(0, y - 90, w, 102);
-        ctx.fillStyle = rgba(RGB.burn, 1);
+        ctx.fillStyle = rgba(pal.burn, 1);
         ctx.fillRect(0, y - 1.5, w, 3);
-        ctx.fillStyle = rgba(RGB.amber, 0.95);
+        ctx.fillStyle = rgba(pal.amber, 0.95);
         ctx.fillRect(0, y - 0.5, w, 1);
       }
     });
@@ -981,9 +1090,9 @@
 
     const mist = ctx.createRadialGradient(w * 0.8, h * 0.18, 12, w * 0.8, h * 0.18, w * 0.72);
     mist.addColorStop(0, "rgba(106, 216, 180, 0.16)");
-    mist.addColorStop(0.55, "rgba(216, 200, 176, 0.05)");
-    mist.addColorStop(1, "rgba(12, 18, 25, 0)");
-    ctx.fillStyle = "#0c1219";
+    mist.addColorStop(0.55, "rgba(224, 207, 169, 0.06)");
+    mist.addColorStop(1, "rgba(21, 32, 44, 0)");
+    ctx.fillStyle = "#15202c";
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = mist;
     ctx.fillRect(0, 0, w, h);
@@ -1171,7 +1280,7 @@
       try {
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i) || "";
-          if (/^eph/i.test(k)) ephKeys.push(k);
+          if (/^eph/i.test(k) && k !== SITE_THEME_PREF) ephKeys.push(k);
         }
       } catch (_) {}
 
@@ -1228,7 +1337,7 @@
     const TAU = Math.PI * 2;
     const MONO = "\"IBM Plex Mono\", monospace";
     const DISPLAY = "\"Red Hat Display\", sans-serif";
-    const ASH = [RGB.burn, RGB.amber, RGB.burn, RGB.mint, RGB.sand];
+    const ASH_KEYS = ["burn", "amber", "burn", "mint", "sand"];
 
     const particles = Array.from({ length: 156 }, function (_, i) {
       return {
@@ -1238,10 +1347,12 @@
         c: Math.random(),
         d: Math.random(),
         e: Math.random(),
-        rgb: ASH[i % ASH.length],
+        colorKey: ASH_KEYS[i % ASH_KEYS.length],
         glyph: i % 5 < 2 ? HEX[i % 16] : ""
       };
     });
+
+    let P = sitePalette();
 
     let W = 1;
     let H = 1;
@@ -1354,14 +1465,14 @@
     }
 
     function drawBackdrop() {
-      ctx.fillStyle = "#0a1016";
+      ctx.fillStyle = P.vaultBg;
       ctx.fillRect(0, 0, W, H);
       const mist = ctx.createRadialGradient(g.cx, g.cy, 10, g.cx, g.cy, W * 0.62);
-      mist.addColorStop(0, rgba(RGB.mint, 0.08));
-      mist.addColorStop(1, rgba(RGB.mint, 0));
+      mist.addColorStop(0, rgba(P.mint, isSlateMode() ? 0.08 : 0.06));
+      mist.addColorStop(1, rgba(P.mint, 0));
       ctx.fillStyle = mist;
       ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = rgba(RGB.sand, 0.09);
+      ctx.fillStyle = P.dotGrid;
       for (let y = 12; y < H; y += 22) {
         for (let x = 12; x < W; x += 22) ctx.fillRect(x, y, 1.2, 1.2);
       }
@@ -1370,11 +1481,11 @@
     function drawDiskLane(t) {
       const y = H - 20;
       const size = g.small ? 10 : 11.5;
-      label("DISK", g.pad, y - 13, size, rgba(RGB.sand, 0.72), "left");
-      label("0 B WRITTEN", W - g.pad, y - 13, size, rgba(RGB.mint, 0.92), "right");
-      line(g.pad, y, W - g.pad, y, rgba(RGB.sand, 0.32), 1);
+      label("DISK", g.pad, y - 13, size, rgba(P.sand, 0.85), "left");
+      label("0 B WRITTEN", W - g.pad, y - 13, size, rgba(P.mint, 0.96), "right");
+      line(g.pad, y, W - g.pad, y, rgba(P.sand, 0.36), 1);
       const x = g.pad + ((t * 0.00016) % 1) * (W - g.pad * 2);
-      line(Math.max(g.pad, x - 38), y, x, y, rgba(RGB.mint, 0.75), 1.5);
+      line(Math.max(g.pad, x - 38), y, x, y, rgba(P.mint, 0.82), 1.5);
     }
 
     function drawPeer(x, name, key, fill, t, dir) {
@@ -1382,8 +1493,8 @@
       const cy = g.vy + g.vh * 0.5;
       const R = Math.min(g.vw * 0.32, g.vh * 0.27);
       const inset = g.small ? 8 : 14;
-      box(x, g.vy, g.vw, g.vh, g.small ? 10 : 14, "rgba(20, 31, 42, 0.86)", rgba(RGB.mint, 0.28 + fill * 0.4));
-      label(name, x + inset, g.vy + (g.small ? 14 : 20), g.small ? 10 : 12, rgba(RGB.ink, 0.92), "left");
+      box(x, g.vy, g.vw, g.vh, g.small ? 10 : 14, P.vaultCard, rgba(P.mint, 0.32 + fill * 0.42));
+      label(name, x + inset, g.vy + (g.small ? 14 : 20), g.small ? 10 : 12, rgba(P.ink, 0.94), "left");
 
       const spin = t * 0.00022 * dir;
       for (let i = 0; i < 32; i++) {
@@ -1393,21 +1504,21 @@
         line(
           cx + Math.cos(a) * R, cy + Math.sin(a) * R,
           cx + Math.cos(a) * (R + len), cy + Math.sin(a) * (R + len),
-          on ? rgba(RGB.mint, 0.92) : rgba(RGB.sand, 0.2), g.small ? 1.4 : 2
+          on ? rgba(P.mint, 0.94) : rgba(P.sand, isSlateMode() ? 0.28 : 0.42), g.small ? 1.4 : 2
         );
       }
       for (let k = 0; k < 3; k++) {
         ctx.beginPath();
         ctx.arc(cx, cy, R * 0.68, -spin * 2.4 + k * TAU / 3, -spin * 2.4 + k * TAU / 3 + 1.25 * Math.max(0.1, fill));
-        glowStroke(RGB.sand, 0.7, 1.4);
+        glowStroke(P.sand, 0.78, 1.4);
       }
-      dot(cx, cy, 2 + fill * (g.small ? 2 : 3.4), RGB.mint, 0.35 + fill * 0.6);
+      dot(cx, cy, 2 + fill * (g.small ? 2 : 3.4), P.mint, 0.4 + fill * 0.6);
 
       let hex = "0x";
       for (let i = 0; i < 6; i++) {
         hex += (i + 0.5) / 6 < fill ? key[i] : HEX[noise(t, i + (dir > 0 ? 0 : 9)) % 16];
       }
-      label(hex, cx, g.vy + g.vh - (g.small ? 13 : 18), g.small ? 10 : 13, rgba(RGB.mint, 0.5 + fill * 0.5));
+      label(hex, cx, g.vy + g.vh - (g.small ? 13 : 18), g.small ? 10 : 13, rgba(P.mint, 0.65 + fill * 0.35));
     }
 
     function drawPeers(fill, t) {
@@ -1432,8 +1543,8 @@
         return [x0 + (x - root) / (far - root) * (x1 - x0), g.cy - y / 2.7 * g.vh * 0.42];
       }
 
-      line(x0, g.cy, x1, g.cy, rgba(RGB.sand, 0.2), 1);
-      line(g.cx, g.vy + 6, g.cx, g.vy + g.vh - 6, rgba(RGB.sand, 0.2), 1);
+      line(x0, g.cy, x1, g.cy, rgba(P.sand, isSlateMode() ? 0.26 : 0.38), 1);
+      line(g.cx, g.vy + 6, g.cx, g.vy + g.vh - 6, rgba(P.sand, isSlateMode() ? 0.26 : 0.38), 1);
 
       const steps = Math.max(2, Math.round(64 * smooth(q / 0.6)));
       ctx.beginPath();
@@ -1442,13 +1553,13 @@
         if (k === 0) ctx.moveTo(pt[0], pt[1]);
         else ctx.lineTo(pt[0], pt[1]);
       }
-      glowStroke(RGB.mint, 0.92, g.small ? 1.6 : 2.2);
+      glowStroke(P.mint, 0.94, g.small ? 1.6 : 2.2);
 
       const s = Math.min(-1 + steps / 32, -1 + ((t * 0.00018) % 1) * 2);
       const head = curvePoint(s);
       const mirror = curvePoint(-s);
-      line(head[0], head[1], mirror[0], mirror[1], rgba(RGB.sand, 0.4), 1);
-      dot(head[0], head[1], g.small ? 2.4 : 3.6, RGB.sand, 0.95);
+      line(head[0], head[1], mirror[0], mirror[1], rgba(P.sand, 0.48), 1);
+      dot(head[0], head[1], g.small ? 2.4 : 3.6, P.sand, 0.95);
 
       const ax = g.ax + g.vw * 0.5;
       const bx = g.bx + g.vw * 0.5;
@@ -1460,23 +1571,23 @@
         ctx.beginPath();
         ctx.moveTo(ax, g.vy);
         ctx.quadraticCurveTo(g.cx, g.vy - lift * 2, bx, g.vy);
-        glowStroke(i === 1 ? RGB.sand : RGB.mint, 0.62 - i * 0.14, 1.2);
+        glowStroke(i === 1 ? P.sand : P.mint, 0.68 - i * 0.14, 1.2);
       }
       ctx.restore();
 
-      label("Curve25519", g.cx, g.vy + g.vh + (g.small ? 12 : 18), g.small ? 10 : 13, rgba(RGB.ink, 0.9));
+      label("Curve25519", g.cx, g.vy + g.vh + (g.small ? 12 : 18), g.small ? 10 : 13, rgba(P.ink, 0.94));
     }
 
     /* Stage 1: plaintext enters the prism, sealed frames leave it, the relay only holds an opaque blob */
     function drawPacket(x, y, w, h, a) {
       const iv = w * 0.22;
-      ctx.fillStyle = rgba(RGB.mint, a * 0.16);
+      ctx.fillStyle = rgba(P.mint, a * 0.18);
       ctx.fillRect(x - w / 2 - 4, y - h / 2 - 4, w + 8, h + 8);
-      ctx.fillStyle = rgba(RGB.sand, a);
+      ctx.fillStyle = rgba(P.sand, a);
       ctx.fillRect(x - w / 2, y - h / 2, iv - 1, h);
-      ctx.fillStyle = rgba(RGB.amber, a);
+      ctx.fillStyle = rgba(P.amber, a);
       ctx.fillRect(x - w / 2 + iv, y - h / 2, iv - 1, h);
-      ctx.fillStyle = rgba(RGB.mint, a);
+      ctx.fillStyle = rgba(P.mint, a);
       ctx.fillRect(x - w / 2 + iv * 2, y - h / 2, w - iv * 2, h);
     }
 
@@ -1488,14 +1599,14 @@
       const lane = g.small ? 11 : 17;
       const r = g.small ? 15 : 27;
 
-      ctx.fillStyle = rgba(RGB.mint, 0.07);
+      ctx.fillStyle = rgba(P.mint, 0.08);
       ctx.fillRect(xa, y - lane, xb - xa, lane * 2);
-      line(xa, y - lane, xb, y - lane, rgba(RGB.mint, 0.55), 1.2);
-      line(xa, y + lane, xb, y + lane, rgba(RGB.mint, 0.55), 1.2);
+      line(xa, y - lane, xb, y - lane, rgba(P.mint, 0.58), 1.2);
+      line(xa, y + lane, xb, y + lane, rgba(P.mint, 0.58), 1.2);
       ctx.save();
       ctx.setLineDash([3, 9]);
       ctx.lineDashOffset = -t * 0.04;
-      line(xa, y, xb, y, rgba(RGB.sand, 0.45), 1.2);
+      line(xa, y, xb, y, rgba(P.sand, 0.5), 1.2);
       ctx.restore();
 
       const gate = smooth((q - 0.2) / 0.14);
@@ -1507,7 +1618,7 @@
         const a = gate * Math.min(1, f * 6, (1 - f) * 6);
         const x = from + (to - from) * f;
         for (let s = 1; s <= 3; s++) {
-          ctx.fillStyle = rgba(RGB.mint, a * (0.5 - s * 0.13));
+          ctx.fillStyle = rgba(P.mint, a * (0.5 - s * 0.13));
           ctx.fillRect(x - pw / 2 - s * 6, y - 1 + Math.sin(t * 0.01 + s + i) * 4, 3, 2);
         }
         drawPacket(x, y, pw, g.small ? 9 : 14, a);
@@ -1524,10 +1635,10 @@
         else ctx.lineTo(px, py);
       }
       ctx.closePath();
-      ctx.fillStyle = "#192634";
+      ctx.fillStyle = P.vaultPrism;
       ctx.fill();
-      glowStroke(RGB.sand, 0.45 + heat * 0.5, 1.6);
-      dot(g.cx, y, g.small ? 3 : 5, RGB.mint, 0.4 + heat * 0.6);
+      glowStroke(P.sand, 0.55 + heat * 0.45, 1.6);
+      dot(g.cx, y, g.small ? 3 : 5, P.mint, 0.45 + heat * 0.55);
 
       // Plaintext frame slides in and is consumed
       const slide = smooth(q / 0.26);
@@ -1535,14 +1646,14 @@
       const fh = g.small ? 16 : 24;
       layer(1 - smooth((q - 0.2) / 0.08), function () {
         const x = g.ax + g.vw * 0.5 + (g.cx - g.ax - g.vw * 0.5) * slide;
-        box(x - fw / 2, y - fh / 2, fw, fh, 4, rgba(RGB.sand, 0.95), null);
-        label("PLAIN", x, y + 0.5, g.small ? 10 : 13, "#0c1219");
+        box(x - fw / 2, y - fh / 2, fw, fh, 4, rgba(P.vaultPlainBg, 0.95), null);
+        label("PLAIN", x, y + 0.5, g.small ? 10 : 13, P.vaultPlainInk);
       });
 
       const small = g.small ? 10 : 12;
-      label("DIRECT WEBRTC P2P", g.cx, g.vy + g.vh + (g.small ? 12 : 18), small, rgba(RGB.mint, 0.95));
+      label("DIRECT WEBRTC P2P", g.cx, g.vy + g.vh + (g.small ? 12 : 18), small, rgba(P.mint, 0.96));
       layer(gate, function () {
-        label("IV + TAG + CT", g.cx, y + r + (g.small ? 13 : 18), small, rgba(RGB.ink, 0.88));
+        label("IV + TAG + CT", g.cx, y + r + (g.small ? 13 : 18), small, rgba(P.ink, 0.92));
       });
 
       // Ghosted blind relay with a real countdown to purge
@@ -1556,18 +1667,18 @@
       ctx.save();
       ctx.setLineDash([4, 6]);
       ctx.lineDashOffset = -t * 0.02;
-      const link = rgba(RGB.sand, 0.55 * (1 - drain));
+      const link = rgba(P.sand, 0.6 * (1 - drain));
       line(g.ax + g.vw * 0.5, g.vy, bx, by + bh / 2, link, 1.2);
       line(bx + bw, by + bh / 2, g.bx + g.vw * 0.5, g.vy, link, 1.2);
       ctx.restore();
-      layer(purged ? 0.62 : 0.88, function () {
-        box(bx, by, bw, bh, 9, "rgba(17, 27, 37, 0.8)", rgba(RGB.sand, 0.36));
-        label("BLIND RELAY", bx + 10, by + bh * 0.32, small, rgba(RGB.sand, 0.95), "left");
-        label(purged ? "PURGED" : "TTL " + ttl + "s", bx + bw - 10, by + bh * 0.32, small, rgba(purged ? RGB.burn : RGB.amber, 1), "right");
+      layer(purged ? 0.68 : 0.94, function () {
+        box(bx, by, bw, bh, 9, P.vaultRelay, rgba(P.sand, 0.45));
+        label("BLIND RELAY", bx + 10, by + bh * 0.32, small, rgba(P.sand, 0.96), "left");
+        label(purged ? "PURGED" : "TTL " + ttl + "s", bx + bw - 10, by + bh * 0.32, small, rgba(purged ? P.burn : P.amber, 1), "right");
         const blobs = Math.floor((bw - 20) / (small * 1.9));
         for (let i = 0; i < blobs; i++) {
           const byteText = HEX[(i * 7 + 3) % 16] + HEX[(i * 11 + 5) % 16];
-          label(byteText, bx + 10 + i * small * 1.9, by + bh * 0.72, small, rgba(RGB.ink, 0.7 * (1 - smooth(drain * 1.6 - i / blobs * 0.6))), "left");
+          label(byteText, bx + 10 + i * small * 1.9, by + bh * 0.72, small, rgba(P.dim, 0.82 * (1 - smooth(drain * 1.6 - i / blobs * 0.6))), "left");
         }
       });
     }
@@ -1576,7 +1687,7 @@
     function drawDial(cx, cy, R, rot, rgb, lit) {
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, TAU);
-      ctx.strokeStyle = rgba(rgb, 0.36);
+      ctx.strokeStyle = rgba(rgb, 0.42);
       ctx.lineWidth = 1;
       ctx.stroke();
       for (let i = 0; i < 60; i++) {
@@ -1586,7 +1697,7 @@
         line(
           cx + Math.cos(a) * (R - 3), cy + Math.sin(a) * (R - 3),
           cx + Math.cos(a) * (R - 3 - len), cy + Math.sin(a) * (R - 3 - len),
-          rgba(on ? rgb : RGB.sand, on ? 0.95 : 0.26), i % 5 === 0 ? 2 : 1
+          rgba(on ? rgb : P.sand, on ? 0.95 : 0.32), i % 5 === 0 ? 2 : 1
         );
       }
       const top = rot - Math.PI / 2;
@@ -1595,7 +1706,7 @@
 
     function drawSas(cx, cy, R, q, t) {
       if (R < 80) {
-        label("60 / 60", cx, cy, 12, rgba(RGB.mint, 1));
+        label("60 / 60", cx, cy, 12, rgba(P.mint, 1));
         return;
       }
       const size = R * 0.094;
@@ -1609,9 +1720,9 @@
         }
         const x = cx + (i % 2 ? 1 : -1) * size * 1.8;
         const y = cy - size * 0.7 + (Math.floor(i / 2) - 2.5) * lh;
-        label(group, x, y, size, done ? rgba(RGB.ink, 0.98) : rgba(RGB.sand, 0.5));
+        label(group, x, y, size, done ? rgba(P.ink, 0.98) : rgba(P.sand, 0.62));
       }
-      label(q >= 1 ? "MATCHED" : "COMPARING", cx, cy + lh * 3.3, size, rgba(q >= 1 ? RGB.mint : RGB.amber, 1), "center", "700 " + size + "px " + MONO);
+      label(q >= 1 ? "MATCHED" : "COMPARING", cx, cy + lh * 3.3, size, rgba(q >= 1 ? P.mint : P.amber, 1), "center", "700 " + size + "px " + MONO);
     }
 
     function drawVerify(q, t) {
@@ -1622,29 +1733,29 @@
       const off = free * W * 0.17;
 
       const halo = ctx.createRadialGradient(g.cx, cy, R * 0.2, g.cx, cy, R * 1.45);
-      halo.addColorStop(0, rgba(RGB.mint, lock * 0.1));
-      halo.addColorStop(0.62, rgba(RGB.mint, lock * (0.24 + Math.sin(t * 0.003) * 0.05)));
-      halo.addColorStop(1, rgba(RGB.mint, 0));
+      halo.addColorStop(0, rgba(P.mint, lock * 0.09));
+      halo.addColorStop(0.62, rgba(P.mint, lock * (0.20 + Math.sin(t * 0.003) * 0.04)));
+      halo.addColorStop(1, rgba(P.mint, 0));
       ctx.fillStyle = halo;
       ctx.fillRect(0, 0, W, H);
 
-      drawDial(g.cx - off, cy, R, free * (3.2 + t * 0.0002), RGB.mint, 0.25 + lock * 0.75);
-      drawDial(g.cx + off, cy, R * 0.84, -free * (3.2 + t * 0.0002), RGB.sand, 0.25 + lock * 0.75);
+      drawDial(g.cx - off, cy, R, free * (3.2 + t * 0.0002), P.mint, 0.25 + lock * 0.75);
+      drawDial(g.cx + off, cy, R * 0.84, -free * (3.2 + t * 0.0002), P.sand, 0.25 + lock * 0.75);
 
       layer(free, function () {
         const size = g.small ? 10 : 12;
-        label("PEER A", g.cx - off - R * 0.5, cy + R + 10, size, rgba(RGB.mint, 1));
-        label("PEER B", g.cx + off + R * 0.5, cy + R + 10, size, rgba(RGB.sand, 1));
+        label("PEER A", g.cx - off - R * 0.5, cy + R + 10, size, rgba(P.mint, 1));
+        label("PEER B", g.cx + off + R * 0.5, cy + R + 10, size, rgba(P.sand, 1));
       });
 
       layer(smooth((q - 0.5) / 0.1), function () {
         const pulse = (t * 0.00045) % 1;
         ctx.beginPath();
         ctx.arc(g.cx, cy, R * (1 + pulse * 0.2), 0, TAU);
-        glowStroke(RGB.mint, (1 - pulse) * 0.8, 1.4);
+        glowStroke(P.mint, (1 - pulse) * 0.8, 1.4);
         for (let k = 0; k < 2; k++) {
           const a = t * 0.0009 + k * Math.PI;
-          dot(g.cx + Math.cos(a) * R * 0.92, cy + Math.sin(a) * R * 0.92, 2.6, RGB.ink, 0.95);
+          dot(g.cx + Math.cos(a) * R * 0.92, cy + Math.sin(a) * R * 0.92, 2.6, P.ink, 0.95);
         }
       });
 
@@ -1664,7 +1775,7 @@
         ctx.rect(0, ly, W, H - ly);
         ctx.clip();
         drawPeers(1, t);
-        drawDial(g.cx, g.cy, g.dialSmall, 0, RGB.mint, 1);
+        drawDial(g.cx, g.cy, g.dialSmall, 0, P.mint, 1);
         drawSas(g.cx, g.cy, g.dialSmall, 1, t);
         ctx.restore();
       }
@@ -1681,26 +1792,27 @@
         const y = oy - age * (50 + pt.d * H * 0.6);
         const a = (1 - age) * (0.78 + Math.sin(t * 0.02 + i * 1.7) * 0.22);
         const size = (g.small ? 2 : 2.6) + pt.c * 3.4;
+        const rgb = P[pt.colorKey];
         if (pt.glyph) {
-          label(pt.glyph, x, y, 9 + Math.round(pt.c * 7), rgba(pt.rgb, a));
+          label(pt.glyph, x, y, 9 + Math.round(pt.c * 7), rgba(rgb, a));
         } else {
-          ctx.fillStyle = rgba(pt.rgb, a * 0.24);
+          ctx.fillStyle = rgba(rgb, a * 0.24);
           ctx.fillRect(x - size * 1.5, y - size * 1.5, size * 3, size * 3);
-          ctx.fillStyle = rgba(pt.rgb, a);
+          ctx.fillStyle = rgba(rgb, a);
           ctx.fillRect(x - size / 2, y - size / 2, size, size);
         }
       });
 
       if (sweep > 0 && sweep < 1) {
         const heat = ctx.createLinearGradient(0, ly - 64, 0, ly + 10);
-        heat.addColorStop(0, rgba(RGB.burn, 0));
-        heat.addColorStop(0.86, rgba(RGB.burn, 0.46));
-        heat.addColorStop(1, rgba(RGB.burn, 0));
+        heat.addColorStop(0, rgba(P.burn, 0));
+        heat.addColorStop(0.86, rgba(P.burn, 0.46));
+        heat.addColorStop(1, rgba(P.burn, 0));
         ctx.fillStyle = heat;
         ctx.fillRect(0, ly - 64, W, 74);
-        ctx.fillStyle = rgba(RGB.burn, 1);
+        ctx.fillStyle = rgba(P.burn, 1);
         ctx.fillRect(0, ly - 1.5, W, 3);
-        ctx.fillStyle = "rgba(255, 226, 214, 0.95)";
+        ctx.fillStyle = P.vaultLaserCore;
         ctx.fillRect(0, ly - 0.5, W, 1);
       }
 
@@ -1720,14 +1832,15 @@
           ctx.moveTo(x - corner[0] * c, y);
           ctx.lineTo(x, y);
           ctx.lineTo(x, y - corner[1] * c);
-          glowStroke(RGB.burn, 0.95, 2);
+          glowStroke(P.burn, 0.95, 2);
         });
-        label("RAM ZEROED", 0, -size * 0.32, size, rgba(RGB.ink, 1), "center", "800 " + size + "px " + DISPLAY);
-        label("0 BYTES ON DISK", 0, size * 0.62, size * 0.42, rgba(RGB.mint, 1));
+        label("RAM ZEROED", 0, -size * 0.32, size, rgba(P.ink, 1), "center", "800 " + size + "px " + DISPLAY);
+        label("0 BYTES ON DISK", 0, size * 0.62, size * 0.42, rgba(P.mint, 1));
       });
     }
 
     function drawScene(p, t) {
+      P = sitePalette();
       drawBackdrop();
       layer(band(p, 0, 0.25), function () { drawKeygen(p * 4, t); });
       layer(band(p, 0.25, 0.5), function () { drawSeal(clamp01(p * 4 - 1), t); });
@@ -1807,6 +1920,9 @@
 
     measure();
     paint(performance.now());
+    themeRedraws.push(function () {
+      paint(performance.now());
+    });
     if ("ResizeObserver" in window) {
       new ResizeObserver(function () {
         measure();
