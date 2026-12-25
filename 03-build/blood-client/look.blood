@@ -1,0 +1,118 @@
+/// Mineral Dusk native Blood UI view matching Ephemeral Chat's web palette.
+namespace ephemeral_client
+
+priv const BG: u32 = 0x0c1219
+priv const SURFACE: u32 = 0x121b25
+priv const SURFACE_2: u32 = 0x172330
+priv const LINE: u32 = 0x243445
+priv const INK: u32 = 0xe3eaf0
+priv const INK_DIM: u32 = 0x9db0c3
+priv const MINT: u32 = 0x6ad8b4
+priv const SAND: u32 = 0xd8c8b0
+priv const DANGER: u32 = 0xeb7a82
+priv const DANGER_BG: u32 = 0x3b1b21
+
+priv fn ink(rgb: u32, a: f32) -> ui.Color { ui.Color.from_rgb(rgb, a) }
+
+priv fn txt_style(mut v: ui.View<Msg>, size: f32, face: u8, color: u32, alpha: f32) -> ui.StyleId {
+    v.style(ui.Style { font: ui.Font.sized(size, face), color: .Some(ink(color, alpha)) })
+}
+
+priv fn btn_style(mut v: ui.View<Msg>, bg: u32, hover: u32, fg: u32) -> ui.StyleId {
+    v.style(ui.Style {
+        font: ui.Font.aligned(12.0, ui.FACE_SEMIBOLD, .Center), text_trim: .Cap
+        radius: 8.0, pad: ui.Insets.xy(12.0, 6.0)
+        color: .Some(ink(fg, 1.0)), bg: .Some(ink(bg, 1.0)), hover_bg: .Some(ink(hover, 1.0))
+    })
+}
+
+priv fn input_style(mut v: ui.View<Msg>) -> ui.StyleId {
+    v.style(ui.Style {
+        font: ui.Font.sized(13.0, ui.FACE_REGULAR), color: .Some(ink(INK, 1.0))
+        bg: .Some(ink(0x090e14, 1.0)), border_w: 1.0, border: .Some(ink(LINE, 1.0))
+        radius: 8.0, pad: ui.Insets.xy(10.0, 6.0), caret_ink: .Some(ink(MINT, 1.0))
+    })
+}
+
+pub fn draw(a: App, mut v: ui.View<Msg>) {
+    let root_bg = v.style(ui.Style { bg: .Some(ink(BG, 1.0)) })
+    let bar_bg = v.style(ui.Style { bg: .Some(ink(SURFACE, 1.0)), border_w: 1.0, border: .Some(ink(LINE, 1.0)) })
+    let card_bg = v.style(ui.Style { bg: .Some(ink(SURFACE, 1.0)), border_w: 1.0, border: .Some(ink(LINE, 1.0)), radius: 12.0, pad: ui.Insets.all(14.0) })
+    let dot_rgb = if a.nuked { DANGER } else if a.connected { MINT } else { SAND }
+
+    v.col("root", ui.Box { w: .Fill, h: .Fill, style: root_bg }) { mut v =>
+        // Topbar
+        v.row("topbar", ui.Box { w: .Fill, h: .Fixed(56.0), align: .Center, gap: 10.0, pad: ui.Insets.xy(18.0, 8.0), style: bar_bg }) { mut v =>
+            v.text("brand", "ephemeral", txt_style(mut v, 18.0, ui.FACE_SEMIBOLD, INK, 1.0))
+            v.text("badge", "v0.4 Blood Native", txt_style(mut v, 11.0, ui.FACE_MEDIUM, MINT, 0.92))
+            v.text("conn_dot", if a.nuked { "NUKED" } else if a.connected { "LIVE" } else { "RAM ONLY" }, txt_style(mut v, 11.0, ui.FACE_SEMIBOLD, dot_rgb, 1.0))
+            v.space()
+            v.button_box("lock", "Lock", .Fixed(68.0), .Fixed(30.0), btn_style(mut v, SURFACE_2, LINE, INK), .LockRoom)
+            v.button_box("nuke", "Nuke Room", .Fixed(98.0), .Fixed(30.0), btn_style(mut v, DANGER_BG, 0x5c242e, DANGER), .NukeRoom)
+            v.button_box("reset", "Reset", .Fixed(68.0), .Fixed(30.0), btn_style(mut v, SURFACE_2, LINE, INK_DIM), .ResetLocal)
+        }
+
+        // Main split: Lobby sidebar + Live chat pane
+        v.row("body", ui.Box { w: .Fill, h: .Fill, gap: 14.0, pad: ui.Insets.all(16.0) }) { mut v =>
+            // Left lobby panel
+            v.col("lobby", ui.Box { w: .Fixed(300.0), h: .Fill, gap: 12.0, style: card_bg }) { mut v =>
+                v.text("lobby_h", "Zero-Disk WS Lobby", txt_style(mut v, 15.0, ui.FACE_SEMIBOLD, INK, 1.0))
+                v.text("relay_lbl", "Signal Relay URL", txt_style(mut v, 11.0, ui.FACE_MEDIUM, INK_DIM, 1.0))
+                v.field("relay_in", "ws://127.0.0.1:8787/ws", a.relay_url, ui.FieldSpec { w: .Fill, h: .Fixed(34.0), style: input_style(mut v) }) { move t => .SetRelay(move t) }
+
+                v.text("code_lbl", "6-Char Room Code", txt_style(mut v, 11.0, ui.FACE_MEDIUM, INK_DIM, 1.0))
+                v.field("code_in", "K7M-2QD", a.room_code, ui.FieldSpec { w: .Fill, h: .Fixed(34.0), style: input_style(mut v) }) { move t => .SetCode(move t) }
+
+                v.row("pair_btns", ui.Box { w: .Fill, gap: 8.0 }) { mut v =>
+                    v.button_box("create_btn", "Create", .Fixed(128.0), .Fixed(34.0), btn_style(mut v, MINT, 0x9ae8cd, 0x071913), .CreateRoom)
+                    v.button_box("join_btn", "Join", .Fixed(128.0), .Fixed(34.0), btn_style(mut v, SURFACE_2, LINE, INK), .JoinRoom)
+                }
+
+                v.text("ttl_lbl", "Burn-After-Read Timer", txt_style(mut v, 11.0, ui.FACE_MEDIUM, INK_DIM, 1.0))
+                v.row("ttl_row", ui.Box { w: .Fill, gap: 6.0 }) { mut v =>
+                    v.button_box("ttl0", "Off", .Fixed(58.0), .Fixed(28.0), btn_style(mut v, if a.ttl_sec == 0 { MINT } else { SURFACE_2 }, LINE, if a.ttl_sec == 0 { 0x071913 } else { INK_DIM }), .SetTtl(0))
+                    v.button_box("ttl10", "10s", .Fixed(58.0), .Fixed(28.0), btn_style(mut v, if a.ttl_sec == 10 { MINT } else { SURFACE_2 }, LINE, if a.ttl_sec == 10 { 0x071913 } else { INK_DIM }), .SetTtl(10))
+                    v.button_box("ttl30", "30s", .Fixed(58.0), .Fixed(28.0), btn_style(mut v, if a.ttl_sec == 30 { MINT } else { SURFACE_2 }, LINE, if a.ttl_sec == 30 { 0x071913 } else { INK_DIM }), .SetTtl(30))
+                    v.button_box("ttl60", "60s", .Fixed(58.0), .Fixed(28.0), btn_style(mut v, if a.ttl_sec == 60 { MINT } else { SURFACE_2 }, LINE, if a.ttl_sec == 60 { 0x071913 } else { INK_DIM }), .SetTtl(60))
+                }
+
+                v.text("fp_lbl", "Frame Protocol", txt_style(mut v, 11.0, ui.FACE_MEDIUM, INK_DIM, 1.0))
+                v.text("fp_val", "EPH4 / CRC32 / 0 B disk", txt_style(mut v, 12.0, ui.FACE_MEDIUM, SAND, 1.0))
+                v.space()
+                v.text("status", a.status, txt_style(mut v, 11.0, ui.FACE_REGULAR, INK_DIM, 0.92))
+            }
+
+            // Right live room pane
+            v.col("chat_card", ui.Box { w: .Fill, h: .Fill, gap: 10.0, style: card_bg }) { mut v =>
+                v.row("chat_hdr", ui.Box { w: .Fill, align: .Center, gap: 8.0 }) { mut v =>
+                    v.text("chat_h", "Encrypted Session Feed", txt_style(mut v, 15.0, ui.FACE_SEMIBOLD, INK, 1.0))
+                    if a.peer_typing {
+                        v.text("typing", "peer typing...", txt_style(mut v, 11.0, ui.FACE_MEDIUM, MINT, 0.9))
+                    }
+                    v.space()
+                    v.text("seq_lbl", "Frames: ${a.seq}", txt_style(mut v, 11.0, ui.FACE_MEDIUM, INK_DIM, 1.0))
+                }
+
+                v.scroll("feed", ui.Box { w: .Fill, h: .Fill, gap: 8.0 }) { mut v =>
+                    let idx: u64 = 0
+                    for line in a.msgs {
+                        let bubble_bg = if line.sys { 0x0e1620 } else if line.sender == "YOU" { 0x122b26 } else { SURFACE_2 }
+                        let line_col = if line.sys { 0x1a2735 } else if line.sender == "YOU" { 0x26594a } else { LINE }
+                        let bs = v.style(ui.Style { bg: .Some(ink(bubble_bg, 1.0)), border_w: 1.0, border: .Some(ink(line_col, 1.0)), radius: 8.0, pad: ui.Insets.xy(12.0, 8.0) })
+                        v.col("m$idx", ui.Box { w: .Fill, gap: 3.0, style: bs }) { mut v =>
+                            let meta = if line.sys { "SYSTEM" } else { "${line.sender}  CRC:${line.crc_hex}  TTL:${line.ttl_sec}s" }
+                            v.text("mm$idx", meta, txt_style(mut v, 10.0, ui.FACE_SEMIBOLD, if line.sys { SAND } else { MINT }, 0.85))
+                            v.text("mt$idx", line.text, txt_style(mut v, 13.0, ui.FACE_REGULAR, INK, 0.98))
+                        }
+                        idx = idx + 1
+                    }
+                }
+
+                v.row("composer", ui.Box { w: .Fill, h: .Fixed(40.0), gap: 8.0, align: .Center }) { mut v =>
+                    v.field("draft_in", "Write message (EPH4 framed in RAM)...", a.draft, ui.FieldSpec { w: .Fill, h: .Fixed(36.0), style: input_style(mut v) }) { move t => .SetDraft(move t) }
+                    v.button_box("send_btn", "Send", .Fixed(86.0), .Fixed(36.0), btn_style(mut v, MINT, 0x9ae8cd, 0x071913), .SendChat)
+                }
+            }
+        }
+    }
+}

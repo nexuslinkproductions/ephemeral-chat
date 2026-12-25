@@ -1,0 +1,229 @@
+/// Blood v0.0.22 wasm32-unknown-unknown SIMD128 packet framing, integrity, and fingerprint module.
+/// Wire format (20-byte header + payload + 4-byte CRC32 trailer):
+///   [0..4]   magic "EPH4" (0x45, 0x50, 0x48, 0x34)
+///   [4]      version (1)
+///   [5]      frame type (1=msg, 2=voice, 3=file_chunk, 4=typing, 5=lock, 6=nuke, 7=burn)
+///   [6..8]   flags (u16 LE)
+///   [8..12]  burn ttl seconds (u32 LE)
+///   [12..16] sequence number (u32 LE)
+///   [16..20] payload length (u32 LE)
+///   [20..20+len] payload bytes
+///   [20+len..24+len] IEEE CRC32 (u32 LE) over header + payload
+namespace eph_frame
+
+pub const HEADER_LEN: u32 = 20
+pub const TRAILER_LEN: u32 = 4
+
+@export("eph_frame_version")
+pub fn eph_frame_version() -> u32 { 1u32 }
+
+@export("eph_frame_header_len")
+pub fn eph_frame_header_len() -> u32 { HEADER_LEN }
+
+priv fn read_u8(ptr: std.ffi.Ptr<u8>, off: u32) -> u8 needs { std.Unsafe } {
+    std.ffi.Ptr.read_at(ptr, off.to_u64())
+}
+
+priv fn write_u8(ptr: std.ffi.MutPtr<u8>, off: u32, v: u8) needs { std.Unsafe } {
+    std.ffi.MutPtr.write_at(ptr, off.to_u64(), v)
+}
+
+priv fn write_u16_le(ptr: std.ffi.MutPtr<u8>, off: u32, v: u16) needs { std.Unsafe } {
+    write_u8(ptr, off, (v & 0xFFu16).to_u8())
+    write_u8(ptr, off + 1u32, ((v >> 8u16) & 0xFFu16).to_u8())
+}
+
+priv fn write_u32_le(ptr: std.ffi.MutPtr<u8>, off: u32, v: u32) needs { std.Unsafe } {
+    write_u8(ptr, off, (v & 0xFFu32).to_u8())
+    write_u8(ptr, off + 1u32, ((v >> 8u32) & 0xFFu32).to_u8())
+    write_u8(ptr, off + 2u32, ((v >> 16u32) & 0xFFu32).to_u8())
+    write_u8(ptr, off + 3u32, ((v >> 24u32) & 0xFFu32).to_u8())
+}
+
+priv fn read_u32_le(ptr: std.ffi.Ptr<u8>, off: u32) -> u32 needs { std.Unsafe } {
+    let b0 = read_u8(ptr, off).to_u32()
+    let b1 = read_u8(ptr, off + 1u32).to_u32()
+    let b2 = read_u8(ptr, off + 2u32).to_u32()
+    let b3 = read_u8(ptr, off + 3u32).to_u32()
+    b0 | (b1 << 8u32) | (b2 << 16u32) | (b3 << 24u32)
+}
+
+/// IEEE 802.3 CRC32 (matches standard 0xEDB88320 polynomial used by JS fallback).
+@overflow(wrap)
+priv fn crc32_raw(ptr: std.ffi.Ptr<u8>, len: u32) -> u32 needs { std.Unsafe } {
+    let crc: u32 = 0xFFFFFFFFu32
+    let i: u32 = 0u32
+    while i < len {
+        crc = crc ^ read_u8(ptr, i).to_u32()
+        let b: u32 = 0u32
+        while b < 8u32 {
+            let mask: u32 = 0u32 - (crc & 1u32)
+            crc = (crc >> 1u32) ^ (0xEDB88320u32 & mask)
+            b = b + 1u32
+        }
+        i = i + 1u32
+    }
+    crc ^ 0xFFFFFFFFu32
+}
+
+@export("eph_crc32")
+pub fn eph_crc32(ptr: std.ffi.Ptr<u8>, len: u32) -> u32 {
+    if ptr.is_null() { return 0u32 }
+    provide { std.Unsafe } { crc32_raw(ptr, len) }
+}
+
+/// SIMD128 16-byte lane XOR integrity/mask fold over linear memory.
+@overflow(wrap)
+priv fn simd_xor_mask_raw(ptr: std.ffi.MutPtr<u8>, len: u32, key_ptr: std.ffi.Ptr<u8>) needs { std.Unsafe } {
+    let cptr = std.ffi.Ptr.as_const(ptr)
+    let k = std.simd.u8x16.from_array([
+        read_u8(key_ptr, 0u32), read_u8(key_ptr, 1u32), read_u8(key_ptr, 2u32), read_u8(key_ptr, 3u32),
+        read_u8(key_ptr, 4u32), read_u8(key_ptr, 5u32), read_u8(key_ptr, 6u32), read_u8(key_ptr, 7u32),
+        read_u8(key_ptr, 8u32), read_u8(key_ptr, 9u32), read_u8(key_ptr, 10u32), read_u8(key_ptr, 11u32),
+        read_u8(key_ptr, 12u32), read_u8(key_ptr, 13u32), read_u8(key_ptr, 14u32), read_u8(key_ptr, 15u32)
+    ])
+    let i: u32 = 0u32
+    while i + 16u32 <= len {
+        let a = std.simd.u8x16.from_array([
+            read_u8(cptr, i), read_u8(cptr, i + 1u32), read_u8(cptr, i + 2u32), read_u8(cptr, i + 3u32),
+            read_u8(cptr, i + 4u32), read_u8(cptr, i + 5u32), read_u8(cptr, i + 6u32), read_u8(cptr, i + 7u32),
+            read_u8(cptr, i + 8u32), read_u8(cptr, i + 9u32), read_u8(cptr, i + 10u32), read_u8(cptr, i + 11u32),
+            read_u8(cptr, i + 12u32), read_u8(cptr, i + 13u32), read_u8(cptr, i + 14u32), read_u8(cptr, i + 15u32)
+        ])
+        let out_arr = std.simd.u8x16.to_array(a ^ k)
+        let j: u64 = 0u64
+        while j < 16u64 {
+            write_u8(ptr, i + j.to_u32(), out_arr[j])
+            j = j + 1u64
+        }
+        i = i + 16u32
+    }
+    while i < len {
+        let m = read_u8(cptr, i) ^ read_u8(key_ptr, i & 15u32)
+        write_u8(ptr, i, m)
+        i = i + 1u32
+    }
+}
+
+@export("eph_simd_xor_mask")
+pub fn eph_simd_xor_mask(ptr: std.ffi.MutPtr<u8>, len: u32, key_ptr: std.ffi.Ptr<u8>) -> u32 {
+    if ptr.is_null() || key_ptr.is_null() { return 0u32 }
+    provide { std.Unsafe } { simd_xor_mask_raw(ptr, len, key_ptr) }
+    len
+}
+
+/// SIMD128 4x u32 ARX integrity fold for fast frame fingerprint mixing.
+@overflow(wrap)
+priv fn simd_fold_raw(ptr: std.ffi.Ptr<u8>, len: u32) -> u32 needs { std.Unsafe } {
+    let acc = std.simd.u32x4.from_array([0x811C9DC5u32, 0x9E3779B9u32, 0x85EBCA6Bu32, 0xC2B2AE35u32])
+    let salt = std.simd.u32x4.from_array([0x9E3779B1u32, 0x7FEB352Du32, 0x846CA68Bu32, 0x27D4EB2Fu32])
+    let i: u32 = 0u32
+    while i + 16u32 <= len {
+        let lane = std.simd.u32x4.from_array([
+            read_u32_le(ptr, i),
+            read_u32_le(ptr, i + 4u32),
+            read_u32_le(ptr, i + 8u32),
+            read_u32_le(ptr, i + 12u32)
+        ])
+        acc = std.simd.u32x4.rotate_left(std.simd.u32x4.wrapping_add(acc ^ lane, salt), 7u32)
+        i = i + 16u32
+    }
+    let a = std.simd.u32x4.to_array(acc)
+    let h: u32 = a[0] ^ a[1] ^ a[2] ^ a[3]
+    while i < len {
+        h = (h ^ read_u8(ptr, i).to_u32()) * 0x01000193u32
+        i = i + 1u32
+    }
+    h = h ^ (h >> 16u32)
+    h = h * 0x7FEB352Du32
+    h = h ^ (h >> 15u32)
+    h
+}
+
+@export("eph_simd_checksum_fold")
+pub fn eph_simd_checksum_fold(ptr: std.ffi.Ptr<u8>, len: u32) -> u32 {
+    if ptr.is_null() { return 0u32 }
+    provide { std.Unsafe } { simd_fold_raw(ptr, len) }
+}
+
+/// FNV-1a 32-bit mixed safety fingerprint helper (matches JS fallback exactly).
+@overflow(wrap)
+@export("eph_fingerprint_u32")
+pub fn eph_fingerprint_u32(ptr: std.ffi.Ptr<u8>, len: u32) -> u32 {
+    if ptr.is_null() { return 0u32 }
+    provide { std.Unsafe } {
+        let h: u32 = 0x811C9DC5u32
+        let i: u32 = 0u32
+        while i < len {
+            h = (h ^ read_u8(ptr, i).to_u32()) * 0x01000193u32
+            i = i + 1u32
+        }
+        h = h ^ (h >> 16u32)
+        h = h * 0x85EBCA6Bu32
+        h = h ^ (h >> 13u32)
+        h = h * 0xC2B2AE35u32
+        h = h ^ (h >> 16u32)
+        h
+    }
+}
+
+/// Packs header + payload + CRC32 trailer into `out_ptr`. Returns total frame bytes (0 on invalid input).
+@export("eph_frame_seal")
+pub fn eph_frame_seal(
+    msg_type: u8,
+    flags: u16,
+    ttl_sec: u32,
+    seq: u32,
+    in_ptr: std.ffi.Ptr<u8>,
+    in_len: u32,
+    out_ptr: std.ffi.MutPtr<u8>,
+    out_cap: u32
+) -> u32 {
+    let total = HEADER_LEN + in_len + TRAILER_LEN
+    if out_ptr.is_null() || out_cap < total { return 0u32 }
+    if in_len > 0u32 && in_ptr.is_null() { return 0u32 }
+    provide { std.Unsafe } {
+        // Magic "EPH4"
+        write_u8(out_ptr, 0u32, 0x45u8)
+        write_u8(out_ptr, 1u32, 0x50u8)
+        write_u8(out_ptr, 2u32, 0x48u8)
+        write_u8(out_ptr, 3u32, 0x34u8)
+        write_u8(out_ptr, 4u32, 1u8)
+        write_u8(out_ptr, 5u32, msg_type)
+        write_u16_le(out_ptr, 6u32, flags)
+        write_u32_le(out_ptr, 8u32, ttl_sec)
+        write_u32_le(out_ptr, 12u32, seq)
+        write_u32_le(out_ptr, 16u32, in_len)
+        let i: u32 = 0u32
+        while i < in_len {
+            write_u8(out_ptr, HEADER_LEN + i, read_u8(in_ptr, i))
+            i = i + 1u32
+        }
+        let crc = crc32_raw(std.ffi.Ptr.as_const(out_ptr), HEADER_LEN + in_len)
+        write_u32_le(out_ptr, HEADER_LEN + in_len, crc)
+    }
+    total
+}
+
+/// Verifies magic, version, length, and CRC32 of a sealed frame.
+/// Returns payload length (>= 0) on success, negative error code on failure.
+@export("eph_frame_verify")
+pub fn eph_frame_verify(frame_ptr: std.ffi.Ptr<u8>, frame_len: u32) -> i32 {
+    if frame_ptr.is_null() || frame_len < HEADER_LEN + TRAILER_LEN { return -1i32 }
+    provide { std.Unsafe } {
+        if read_u8(frame_ptr, 0u32) != 0x45u8
+            || read_u8(frame_ptr, 1u32) != 0x50u8
+            || read_u8(frame_ptr, 2u32) != 0x48u8
+            || read_u8(frame_ptr, 3u32) != 0x34u8
+        { return -2i32 }
+        if read_u8(frame_ptr, 4u32) != 1u8 { return -3i32 }
+        let payload_len = read_u32_le(frame_ptr, 16u32)
+        if HEADER_LEN + payload_len + TRAILER_LEN != frame_len { return -4i32 }
+        let expected_crc = read_u32_le(frame_ptr, HEADER_LEN + payload_len)
+        let actual_crc = crc32_raw(frame_ptr, HEADER_LEN + payload_len)
+        if expected_crc != actual_crc { return -5i32 }
+        payload_len.to_i32()
+    }
+}
+
+pub fn main() -> u8 { 0u8 }

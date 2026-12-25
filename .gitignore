@@ -2,3 +2,10 @@
 .wrangler/
 03-build/output/monitor/.build/
 04-pentest/evidence/pentest-environment/fixtures/*.mp4
+**/.blood/
+**/target/
+**/__pycache__/
+*.pyc
+03-build/blood-client/ephemeral-client
+03-build/output/evidence/
+media/

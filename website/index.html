@@ -719,7 +719,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
           </details>
           <details class="faq-item">
             <summary>Can the blind relay read messages or handshake keys?</summary>
-            <p>No. The relay only holds sealed E3.1 handshake blobs in volatile RAM for up to 120 seconds before purging them. Once paired, messages travel directly peer-to-peer over WebRTC.</p>
+            <p>No. The Rust zero-disk relay (relay-rs) holds only opaque encrypted blobs in volatile RAM with WebSocket push, Trickle ICE, ephemeral HMAC-SHA1 TURN credentials, and P-256 SPAKE2+ 6-character pairing where plaintext room codes never leave your browser. Packet framing runs through a Blood v0.0.22 SIMD128 WebAssembly module (eph_frame.wasm) with transparent JS fallback.</p>
           </details>
           <details class="faq-item">
             <summary>How do both people block invite interception?</summary>
