@@ -25,6 +25,27 @@
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "WebPage",
+      "@id": "https://ephemeral.nexuslink.gg/#webpage",
+      "url": "https://ephemeral.nexuslink.gg/",
+      "name": "Ephemeral Chat | Private Chat That Never Touches Disk",
+      "description": "Private peer-to-peer WebCrypto chat in browser RAM with X25519, AES-256-GCM, 60-digit verification, fourteen built-in themes, Panic Camouflage, zero accounts, and instant burn.",
+      "inLanguage": "en",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-25",
+      "isPartOf": { "@id": "https://ephemeral.nexuslink.gg/#website" },
+      "about": { "@id": "https://ephemeral.nexuslink.gg/#app" },
+      "publisher": { "@id": "https://nexuslink.gg/#organization" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://ephemeral.nexuslink.gg/#website",
+      "name": "Ephemeral Chat",
+      "url": "https://ephemeral.nexuslink.gg/",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://nexuslink.gg/#organization" }
+    },
+    {
       "@type": "SoftwareApplication",
       "@id": "https://ephemeral.nexuslink.gg/#app",
       "name": "Ephemeral Chat v3",
@@ -33,17 +54,29 @@
       "applicationCategory": "CommunicationApplication",
       "operatingSystem": "MacOS, Windows, Linux, Web",
       "softwareVersion": "3.3.0",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-25",
       "softwareRequirements": "Chromium desktop or mobile browser, or modern browser with WebCrypto and WebRTC",
       "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      },
       "featureList": [
         "WebCrypto X25519 key agreement with P-256 fallback",
-        "AES-256-GCM authenticated encryption in browser RAM",
+        "AES-256-GCM authenticated encryption in browser RAM (0 bytes on disk)",
         "60-digit safety code verification",
-        "Direct WebRTC peer-to-peer encrypted transport",
+        "Direct WebRTC peer-to-peer encrypted transport for 2 to 16 peers",
+        "P-256 SPAKE2+ 6-character pairing via zero-disk Rust relay-rs (120s RAM TTL)",
+        "8,310-byte Blood v0.0.22 SIMD128 WebAssembly framing module (eph_frame.wasm) with JS fallback",
         "Fourteen built-in self-contained themes and Esc x2 Panic Camouflage",
         "SHA-256 verified opt-in updates and MacOS, Windows, and Linux launchers"
       ],
-      "sameAs": "https://github.com/nexuslinkproductions/ephemeral-chat",
+      "sameAs": [
+        "https://github.com/nexuslinkproductions/ephemeral-chat",
+        "https://nexuslink.gg/projects/ephemeral-chat/"
+      ],
       "publisher": { "@id": "https://nexuslink.gg/#organization" }
     },
     {
@@ -55,7 +88,7 @@
           "name": "Which browsers work best with Ephemeral Chat?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Chromium desktop and mobile browsers such as Chrome, Brave, Edge, and Chromium are the primary tested target, alongside modern browsers with WebCrypto and WebRTC DataChannel support. The MacOS, Windows, and Linux launchers open a dedicated Chromium profile with extensions disabled."
+            "text": "Chromium desktop and mobile browsers (Chrome, Brave, Edge, and Chromium) are the primary tested target, alongside modern browsers that support WebCrypto and WebRTC DataChannels. The MacOS, Windows, and Linux launchers open a dedicated Chromium profile with extensions disabled."
           }
         },
         {
@@ -63,31 +96,31 @@
           "name": "Can the blind relay read messages or handshake keys?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. The blind relay holds sealed E3.1 handshake blobs in volatile RAM for up to 120 seconds before purging them. Once paired, messages flow directly peer-to-peer over WebRTC."
+            "text": "No. The Rust zero-disk relay (relay-rs) holds only opaque encrypted blobs in volatile RAM with WebSocket push, Trickle ICE, ephemeral HMAC-SHA1 TURN credentials, and P-256 SPAKE2+ 6-character pairing where plaintext room codes never leave your browser. Packet framing runs through a Blood v0.0.22 SIMD128 WebAssembly module (eph_frame.wasm) with transparent JS fallback."
           }
         },
         {
           "@type": "Question",
-          "name": "How do both peers prevent invite interception?",
+          "name": "How do both people block invite interception?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Both people compare the 60-digit safety code derived from their shared session keys over a separate voice call or trusted channel before chatting. Any middleman key changes the code immediately."
+            "text": "Both peers compare the 60-digit safety code derived from their shared session keys over voice or a trusted secondary channel before chatting. Any middleman key changes the code immediately."
           }
         },
         {
           "@type": "Question",
-          "name": "Does Ephemeral Chat write anything to disk or browser storage?",
+          "name": "Does anything remain on disk after closing the tab?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Zero bytes. Ephemeral Chat uses no cookies, no localStorage, no IndexedDB, and no service workers. Closing the tab or clicking Burn Room clears volatile session state immediately."
+            "text": "Zero bytes. Ephemeral Chat avoids cookies, localStorage, IndexedDB, and service workers. Closing the browser tab or clicking Burn Room wipes volatile session memory immediately."
           }
         },
         {
           "@type": "Question",
-          "name": "How do verified updates work without background telemetry?",
+          "name": "How do verified updates work with zero idle telemetry?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Inside the app, nothing connects while idle. Pressing Check for Updates contacts GitHub, verifies the SHA-256 digest from latest.json pinned to one commit, and downloads the updated file. The MacOS, Windows, and Linux launchers run the same SHA-256 check at start time unless EPHEMERAL_OFFLINE=1 is set."
+            "text": "Inside the app, nothing calls out while idle. Clicking Check for Updates fetches latest.json pinned to one commit on main, checks the SHA-256 digest in RAM, and downloads the new HTML. The desktop launchers run the same SHA-256 check on launch unless EPHEMERAL_OFFLINE=1 is set."
           }
         }
       ]
@@ -97,11 +130,49 @@
       "@id": "https://nexuslink.gg/#organization",
       "name": "Nexus Link",
       "url": "https://nexuslink.gg/",
+      "logo": "https://nexuslink.gg/logo-1200x512.png",
+      "email": "contact@nexuslink.gg",
+      "telephone": "+356 79974209",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer service",
+        "email": "contact@nexuslink.gg",
+        "telephone": "+356 79974209",
+        "availableLanguage": ["English", "German"]
+      },
       "founder": [
         { "@type": "Person", "name": "Marcel Spatz" },
         { "@type": "Person", "name": "Aleksejs Zuravlovs" }
       ],
-      "address": { "@type": "PostalAddress", "addressLocality": "Gozo", "addressCountry": "MT" }
+      "address": {
+        "@type": "PostalAddress",
+        "addressRegion": "Gozo",
+        "addressCountry": "MT"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 36.0444,
+        "longitude": 14.2512
+      },
+      "hasMap": "https://www.google.com/maps/search/?api=1&query=36.0444,14.2512",
+      "openingHoursSpecification": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        "opens": "09:00",
+        "closes": "18:00"
+      },
+      "areaServed": [
+        { "@type": "AdministrativeArea", "name": "Gozo" },
+        { "@type": "Country", "name": "Malta" },
+        "Worldwide"
+      ],
+      "sameAs": [
+        "https://www.facebook.com/nexuslink.gg",
+        "https://www.instagram.com/nexuslinkproductions/",
+        "https://x.com/_nexuslink",
+        "https://github.com/nexuslinkproductions",
+        "https://www.linkedin.com/company/nexus-link-gg/"
+      ]
     }
   ]
 }
@@ -617,7 +688,56 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
     <div class="container">
       <div class="section-head" data-reveal>
         <h2 id="security-title" data-cipher-heading>Honest Security Proof in Your Browser</h2>
-        <p class="section-lead">Compare storage and key guarantees side by side, then run a live WebCrypto check inside this tab.</p>
+        <p class="section-lead">Ephemeral Chat v3.3.0 writes 0 bytes to disk, derives 256-bit X25519 + AES-256-GCM keys in browser RAM, pairs over a 120s Rust blind relay or 6-character P-256 SPAKE2+ code, and uses an 8,310-byte WebAssembly framing module (updated 2026-12-25).</p>
+      </div>
+
+      <div class="table-wrap cinema-aperture" role="region" aria-label="Technical Specification Summary" tabindex="0" data-reveal>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Specification</th>
+              <th scope="col" class="col-featured">Measured Value</th>
+              <th scope="col">Verification Basis</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Client Disk Persistence</th>
+              <td class="col-featured">0 Bytes</td>
+              <td>No cookies, localStorage, IndexedDB, or service worker</td>
+            </tr>
+            <tr>
+              <th scope="row">Key Agreement &amp; Cipher</th>
+              <td class="col-featured">X25519 (256-bit) + AES-256-GCM</td>
+              <td>ECDH P-256 fallback via native WebCrypto API</td>
+            </tr>
+            <tr>
+              <th scope="row">Out-of-Band Verification</th>
+              <td class="col-featured">60-Digit SAS + 6-Char SPAKE2+</td>
+              <td>Shared session key digest plus P-256 blind pairing</td>
+            </tr>
+            <tr>
+              <th scope="row">Relay Memory Retention</th>
+              <td class="col-featured">120 s RAM TTL (0 B Disk)</td>
+              <td>Rust relay-rs WebSocket signaling with Trickle ICE</td>
+            </tr>
+            <tr>
+              <th scope="row">WASM Packet Framing</th>
+              <td class="col-featured">8,310 Bytes (SIMD128)</td>
+              <td>Blood v0.0.22 eph_frame.wasm with transparent JS fallback</td>
+            </tr>
+            <tr>
+              <th scope="row">Group Mesh Capacity</th>
+              <td class="col-featured">2 to 16 Peers (0 Servers)</td>
+              <td>Direct browser-to-browser WebRTC full-mesh transport</td>
+            </tr>
+            <tr>
+              <th scope="row">Release &amp; Update Check</th>
+              <td class="col-featured">v3.3.0 (2026-12-25)</td>
+              <td>SHA-256 digest verified against commit-pinned latest.json</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       <div class="table-wrap cinema-aperture" role="region" aria-label="Security Comparison Table" tabindex="0" data-reveal>
@@ -768,7 +888,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
 
 <footer class="site-footer">
   <div class="container">
-    <p class="footer-signature">Built and maintained by <a href="https://nexuslink.gg/" rel="noopener">Nexus Link</a>, a private engineering team in Gozo, Malta.</p>
+    <p class="footer-signature">Built and maintained by <a href="https://nexuslink.gg/" rel="noopener">Nexus Link</a>, a private engineering team in Gozo, Malta. Founders: Marcel Spatz and Aleksejs Zuravlovs. Support: <a href="mailto:contact@nexuslink.gg">contact@nexuslink.gg</a> | <a href="tel:+35679974209">+356 79974209</a> | Mon-Fri 09:00-18:00 CET | <a href="https://www.google.com/maps/search/?api=1&amp;query=36.0444,14.2512" rel="noopener">Gozo Map</a></p>
   </div>
   <div class="container footer-grid">
     <div class="footer-brand">
@@ -809,7 +929,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
   </div>
 
   <div class="container footer-bottom">
-    <span>Ephemeral Chat v3 by Nexus Link (Gozo, Malta)</span>
+    <span>Ephemeral Chat v3.3.0 by Nexus Link (Gozo, Malta) | Updated 2026-12-25</span>
     <span>Zero Accounts. Zero Cookies. Zero Disk Writes.</span>
   </div>
 </footer>

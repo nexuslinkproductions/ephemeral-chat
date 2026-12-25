@@ -4,6 +4,8 @@ description: "Browser-RAM encrypted peer-to-peer chat with X25519 and AES-256-GC
 url: "https://ephemeral.nexuslink.gg/"
 canonical: "https://ephemeral.nexuslink.gg/"
 language: "en"
+datePublished: "2026-12-01"
+dateModified: "2026-12-25"
 ---
 
 # Private Chat That Never Touches Disk
@@ -60,6 +62,18 @@ Preview eight animated canvas worlds, three architectural dark studios, three da
 
 - [Request Sovereign Group Preview](https://nexuslink.gg/contact/)
 
+## Technical Specifications (v3.3.0, Updated 2026-12-25)
+
+| Specification | Measured Value | Verification Basis |
+|---|---|---|
+| Client Disk Persistence | 0 Bytes | No cookies, localStorage, IndexedDB, or service worker |
+| Key Agreement & Cipher | X25519 (256-bit) + AES-256-GCM | ECDH P-256 fallback via native WebCrypto API |
+| Out-of-Band Verification | 60-Digit SAS + 6-Char SPAKE2+ | Shared session key digest plus P-256 blind pairing |
+| Relay Memory Retention | 120 s RAM TTL (0 B Disk) | Rust relay-rs WebSocket signaling with Trickle ICE |
+| WASM Packet Framing | 8,310 Bytes (SIMD128) | Blood v0.0.22 eph_frame.wasm with transparent JS fallback |
+| Group Mesh Capacity | 2 to 16 Peers (0 Servers) | Direct browser-to-browser WebRTC full-mesh transport |
+| Release & Update Check | v3.3.0 (2026-12-25) | SHA-256 digest verified against commit-pinned latest.json |
+
 ## Security Comparison
 
 | Capability | Ephemeral Chat | Signal | Threema | WhatsApp | Telegram |
@@ -94,9 +108,15 @@ Built by [Nexus Link](https://nexuslink.gg/) in Gozo, Malta.
       "applicationCategory": "CommunicationApplication",
       "operatingSystem": "MacOS, Windows, Linux, Web",
       "softwareVersion": "3.3.0",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-25",
       "softwareRequirements": "Chromium desktop or mobile browser, or modern WebCrypto and WebRTC browser",
       "isAccessibleForFree": true,
-      "sameAs": "https://github.com/nexuslinkproductions/ephemeral-chat",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+      "sameAs": [
+        "https://github.com/nexuslinkproductions/ephemeral-chat",
+        "https://nexuslink.gg/projects/ephemeral-chat/"
+      ],
       "publisher": { "@id": "https://nexuslink.gg/#organization" }
     },
     {
@@ -104,11 +124,29 @@ Built by [Nexus Link](https://nexuslink.gg/) in Gozo, Malta.
       "@id": "https://nexuslink.gg/#organization",
       "name": "Nexus Link",
       "url": "https://nexuslink.gg/",
+      "logo": "https://nexuslink.gg/logo-1200x512.png",
+      "email": "contact@nexuslink.gg",
+      "telephone": "+356 79974209",
       "founder": [
         { "@type": "Person", "name": "Marcel Spatz" },
         { "@type": "Person", "name": "Aleksejs Zuravlovs" }
       ],
-      "address": { "@type": "PostalAddress", "addressLocality": "Gozo", "addressCountry": "MT" }
+      "address": { "@type": "PostalAddress", "addressRegion": "Gozo", "addressCountry": "MT" },
+      "geo": { "@type": "GeoCoordinates", "latitude": 36.0444, "longitude": 14.2512 },
+      "hasMap": "https://www.google.com/maps/search/?api=1&query=36.0444,14.2512",
+      "openingHoursSpecification": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        "opens": "09:00",
+        "closes": "18:00"
+      },
+      "sameAs": [
+        "https://www.facebook.com/nexuslink.gg",
+        "https://www.instagram.com/nexuslinkproductions/",
+        "https://x.com/_nexuslink",
+        "https://github.com/nexuslinkproductions",
+        "https://www.linkedin.com/company/nexus-link-gg/"
+      ]
     }
   ]
 }
