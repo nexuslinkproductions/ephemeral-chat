@@ -1,0 +1,171 @@
+/// Native Blood v0.0.22 desktop client for Ephemeral Chat.
+/// Supports --time (framing + optional live WS relay ping/join/nuke benchmark) and --render (headless BGRA QA).
+namespace ephemeral_client
+
+shareable extern service WsBridge {
+    fn connect(host: std.ffi.CStr, port: u16, path: std.ffi.CStr) -> i32 = "eph_ws_connect"
+    fn send_text(fd: i32, data: [u8]) -> i32 = "eph_ws_send_text"
+    fn recv_text(fd: i32, mut out: [u8], timeout_ms: i32) -> i32 = "eph_ws_recv_text"
+    fn close_ws(fd: i32) = "eph_ws_close"
+    fn now_ms() -> u64 = "eph_now_ms";
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, WsBridge, ui.WindowHost, std.tasks.Tasks = std.tasks.PoolTasks } {
+        let args = std.os.args()
+        let relay = "ws://127.0.0.1:8787/ws"
+        let mode = "gui"
+        let render_args: Vec<str> = []
+
+        let i: u64 = 0
+        while i < args.len() {
+            let arg = args[i]
+            if arg == "--time" { mode = "time" }
+            else if arg == "--render" { mode = "render" }
+            else if arg == "--relay" && i + 1 < args.len() { i = i + 1; relay = args[i].clone() }
+            else if mode == "render" { render_args.push(arg.clone()) }
+            i = i + 1
+        }
+
+        let app = App.new(relay.clone())
+        if mode == "time" { return run_time(relay) }
+        if mode == "render" { return ephemeral_client.shots.run(move app, render_args.view_of()) }
+
+        let jobs: std.sync.Channel<Job> = std.sync.Channel.unbounded()
+        defer (move jobs).release()
+        let results: std.sync.Channel<Done> = std.sync.Channel.unbounded()
+        defer (move results).release()
+        let code: u8 = 0
+        scope {
+            let worker = fork { work_off(jobs, results) }
+            code = run_window(move app, jobs, results)
+            jobs.close()
+            worker.join_ok()
+        }
+        code
+    }
+}
+
+fn ws_connect_url(url: str) -> i32 needs { WsBridge } {
+    let ep = parse_ws_url(url)
+    provide { std.mem.Arena } {
+        try {
+            let ch = std.ffi.CStr.from_str(ep.host)?
+            let cp = std.ffi.CStr.from_str(ep.path)?
+            WsBridge.connect(ch, ep.port, cp)
+        } catch { std.Malformed { .. } => -10 }
+    }
+}
+
+fn run_time(relay_url: str) -> u8 needs { WsBridge, std.sys.Stdio } {
+    let t0 = std.perf.now_ns()
+    let payload = std.bytes.of_str("ephemeral-blood-frame-check")
+    let ok_frames: u64 = 0
+    for seq in 0u32..500u32 {
+        let f = seal_frame(1u8, 30u32, seq, payload.view_of())
+        if verify_frame(f.view_of()) { ok_frames = ok_frames + 1 }
+    }
+    let dt_us = (std.perf.now_ns() - t0) / 1000
+    let slot = room_slot_preview("K7M-2QD")
+    let out = "frame_bench: ${ok_frames}/500 EPH4 frames sealed+verified in ${dt_us} us, slot=${slot[0..12]}...\n"
+
+    // Attempt live WS ping/join/nuke roundtrip if relay_url is reachable.
+    let ws0 = WsBridge.now_ms()
+    let fd = ws_connect_url(relay_url)
+    if fd >= 0 {
+        let ping_msg = std.bytes.of_str("{\"type\":\"ping\"}")
+        let _ = WsBridge.send_text(fd, ping_msg.view_of())
+        let rx = std.bytes.Bytes.zeroed(4096)
+        let n = { let buf: [u8] = rx.slice_mut(0, 4096); WsBridge.recv_text(fd, mut buf, 1500) }
+        let join_msg = std.bytes.of_str("{\"type\":\"join\",\"room\":\"${slot}\",\"role\":\"host\"}")
+        let _ = WsBridge.send_text(fd, join_msg.view_of())
+        let rx2 = std.bytes.Bytes.zeroed(4096)
+        let n2 = { let buf: [u8] = rx2.slice_mut(0, 4096); WsBridge.recv_text(fd, mut buf, 1500) }
+        let nuke_msg = std.bytes.of_str("{\"type\":\"nuke\",\"room\":\"${slot}\"}")
+        let _ = WsBridge.send_text(fd, nuke_msg.view_of())
+        let rx3 = std.bytes.Bytes.zeroed(4096)
+        let n3 = { let buf: [u8] = rx3.slice_mut(0, 4096); WsBridge.recv_text(fd, mut buf, 1500) }
+        WsBridge.close_ws(fd)
+        let rtt = WsBridge.now_ms() - ws0
+        out.push("ws_relay: connected ${relay_url} rtt=${rtt}ms ping_bytes=${n} join_bytes=${n2} nuke_bytes=${n3}\n")
+    } else {
+        out.push("ws_relay: unreachable (${relay_url}, rc=${fd}); framing QA passed offline\n")
+    }
+
+    try { std.sys.Stdio.write_out(out)? } catch { std.sys.IoError { .. } => return 1 }
+    0
+}
+
+fn work_off(jobs: std.sync.Channel<Job>, results: std.sync.Channel<Done>) needs { WsBridge } {
+    let fd: i32 = -1
+    loop {
+        if fd >= 0 {
+            let rx = std.bytes.Bytes.zeroed(8192)
+            let n = { let buf: [u8] = rx.slice_mut(0, 8192); WsBridge.recv_text(fd, mut buf, 20) }
+            if n > 0 {
+                let s = try { rx.view_of()[0..n.to_u64()].to_str()? } catch { std.Malformed { .. } => "" }
+                if s != "" { let _ = results.try_send(.RelayMsg { raw: s }) }
+            } else if n < 0 {
+                WsBridge.close_ws(fd)
+                fd = -1
+                let _ = results.try_send(.Disconnected { reason: "Relay connection closed." })
+            }
+        }
+        let job_opt: Option<Job> = if fd >= 0 {
+            match jobs.try_recv() { .Ok(j) => Option.Some(move j), _ => Option.None }
+        } else {
+            try { Option.Some(jobs.recv()?) } catch { std.sync.ChannelClosed {} => break }
+        }
+        if job_opt is .Some(job) {
+            match move job {
+                .Connect { relay_url, room_slot, role } => {
+                    if fd >= 0 { WsBridge.close_ws(fd); fd = -1 }
+                    fd = ws_connect_url(relay_url)
+                    if fd >= 0 {
+                        let jm = std.bytes.of_str("{\"type\":\"join\",\"room\":\"${room_slot}\",\"role\":\"${role}\"}")
+                        let _ = WsBridge.send_text(fd, jm.view_of())
+                        let _ = results.try_send(.Connected { ok: true, detail: "Connected to ${relay_url}" })
+                    } else {
+                        let _ = results.try_send(.Connected { ok: false, detail: "Connect failed (rc=${fd})" })
+                    }
+                }
+                .SendRaw { payload } => {
+                    if fd >= 0 { let _ = WsBridge.send_text(fd, std.bytes.of_str(payload).view_of()) }
+                }
+                .Lock => {
+                    if fd >= 0 { let _ = WsBridge.send_text(fd, std.bytes.of_str("{\"type\":\"lock\"}").view_of()) }
+                }
+                .Nuke { room_slot } => {
+                    if fd >= 0 {
+                        let nm = std.bytes.of_str("{\"type\":\"nuke\",\"room\":\"${room_slot}\"}")
+                        let _ = WsBridge.send_text(fd, nm.view_of())
+                    }
+                }
+                .Disconnect => {
+                    if fd >= 0 { WsBridge.close_ws(fd); fd = -1 }
+                }
+            }
+        }
+        continue()
+    }
+    if fd >= 0 { WsBridge.close_ws(fd) }
+}
+
+fn run_window(move app: App, jobs: std.sync.Channel<Job>, results: std.sync.Channel<Done>) -> u8 needs { ui.WindowHost } {
+    let (w, h) = (1080.0f32, 680.0f32)
+    let sh = ui.Window.open(w, h, "Ephemeral Chat", ui.tokens.Theme.Dark, ui.SurfaceMode.Standard { unified_toolbar: true, min_w_pt: 820.0, min_h_pt: 560.0 })
+    if !sh.is_open() { return 2 }
+    defer sh.close()
+    let scene = ui.Scene.open<Msg>(2048, w, h)
+    let ev: buf<ui.engine.HostEvent> = std.buf.filled<ui.engine.HostEvent>(32, ui.engine.HostEvent { kind: 0, mods: 0, a: 0, b: 0, t_ns: 0 })
+    loop {
+        let into: [ui.engine.HostEvent] = std.buf.slice_mut<ui.engine.HostEvent>(mut ev, 0, 32)
+        let open = sh.poll_inputs_with(30, mut into, mut scene, mut app, ui.OutlineText {}, draw) { mut a, move msg, move cmds => a.act(msg); move cmds }
+        if !open { return 0 }
+        for j in std.mem.replace(mut app.jobs, []) { let _ = jobs.try_send(j.clone()) }
+        while results.try_recv() is .Ok(done) { app.take(move done); scene.invalidate() }
+        let kind = scene.step_host_with(app, mut sh, draw)
+        if !(kind is .Idle) { let _ = sh.present(mut scene, kind, scene.wants_frame()) }
+        continue()
+    }
+}

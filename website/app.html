@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src https: http:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https: http: ws: wss:; base-uri 'none'; form-action 'none'">
 <meta http-equiv="Cache-Control" content="no-store">
 <meta name="color-scheme" content="dark light">
 <meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="./img/triquetra-icon.svg">
 <title>Ephemeral Chat</title>
 <style>
 /* Ephemeral Chat v3.3. Multi-theme architectural cryptographic workspace.
@@ -1541,6 +1542,7 @@ textarea[readonly] { color: var(--ink-dim); }
 }
 
 </style>
+<link rel="stylesheet" href="./eph-v4.css">
 </head>
 <body>
   <canvas id="themeBgCanvas" aria-hidden="true"></canvas>
@@ -1556,6 +1558,7 @@ textarea[readonly] { color: var(--ink-dim); }
       <span class="stage-dot" data-stage="verify" title="Verify safety number"></span>
       <span class="stage-dot" data-stage="live" title="Live room"></span>
     </div>
+    <span class="v4-pill" id="v4WasmBadge" data-wasm-mode="loading" title="Blood v0.0.22 wasm32 SIMD128 framing status">Loading WASM...</span>
     <div class="spacer"></div>
     <div class="topbar-tools">
       <button class="icon-btn" id="btnCamo" type="button" aria-label="Panic camouflage (press Esc twice)" aria-pressed="false" title="Panic camouflage (Esc twice)">
@@ -1769,9 +1772,10 @@ textarea[readonly] { color: var(--ink-dim); }
 
           <div class="mode-pane" data-pane="relay" role="tabpanel">
             <div class="field">
-              <div class="field-head"><span>Signal server</span></div>
+              <div class="field-head"><span>Signal server (WS push + Trickle ICE + TURN)</span></div>
               <input id="relayUrl" type="url" placeholder="https://signal.example.org or http://127.0.0.1:8787" spellcheck="false" autocomplete="off" aria-label="Signal server URL">
-              <p class="hint">Run <code>./launch.sh</code> on your VPS, or point at any hardened private relay. Only sealed ciphertext passes through.</p>
+              <p class="hint">Run <code>ephemeral-relay-rs</code> for zero-disk WS push, Trickle ICE, ephemeral TURN creds, and 6-char SPAKE2+ pairing. Plaintext codes never touch the relay.</p>
+              <p class="v4-spake-status" id="v4SpakeStatus" aria-live="polite"></p>
             </div>
             <div class="role-row" role="group" aria-label="Role">
               <button class="role-btn" type="button" data-rrole="host" aria-pressed="true">Host a room</button>
@@ -1821,8 +1825,35 @@ textarea[readonly] { color: var(--ink-dim); }
     <!-- Stage 3: Live Encrypted Room -->
     <section class="stage" id="stageLive" data-stage="live" hidden>
       <div class="live-wrap">
+        <div class="v4-live-bar" id="v4LiveBar">
+          <span class="v4-presence">
+            <span class="v4-dot offline" id="v4PresenceDot" aria-hidden="true"></span>
+            <span id="v4PresenceText">Waiting for peer</span>
+          </span>
+          <span class="v4-transport-tag" id="v4TransportTag">Idle</span>
+          <span class="v4-spacer"></span>
+          <button class="v4-bar-btn" id="v4QrBtn" type="button" title="Multi-device transfer QR">Link Device QR</button>
+          <button class="v4-bar-btn" id="v4LockBtn" type="button">Lock</button>
+          <button class="v4-bar-btn nuke" id="v4NukeBtn" type="button">Nuke Room</button>
+        </div>
+        <div class="v4-nuke-banner" id="v4NukeBanner" hidden role="alert"></div>
         <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
         <footer class="composer">
+          <div class="v4-controls-row">
+            <label for="v4TtlSelect" style="font-size:11px;color:var(--ink-faint);font-family:var(--font-mono)">Burn:</label>
+            <select id="v4TtlSelect" class="v4-ttl-select" aria-label="Burn after read timer">
+              <option value="0">Off</option>
+              <option value="3">3s</option>
+              <option value="10">10s</option>
+              <option value="30">30s</option>
+              <option value="60">60s</option>
+              <option value="300">5m</option>
+            </select>
+            <button class="v4-tool-btn" id="v4VoiceBtn" type="button" title="Push-to-talk ephemeral voice note (WebAudio fallback)">Push to talk</button>
+            <button class="v4-tool-btn" id="v4FileBtn" type="button" title="Send chunked E2EE file (or drag and drop)">Attach file</button>
+            <input id="v4FileInput" type="file" hidden aria-label="Choose file to encrypt and send">
+            <span id="v4FileProgress" style="font-size:11px;color:var(--accent);font-family:var(--font-mono)"></span>
+          </div>
           <div class="composer-row">
             <textarea id="chatInput" rows="1" placeholder="Write a message. Enter sends, Shift+Enter for a new line." aria-label="Message" disabled></textarea>
             <button class="btn primary" id="chatSend" type="button" disabled>Send</button>
@@ -1830,6 +1861,20 @@ textarea[readonly] { color: var(--ink-dim); }
         </footer>
       </div>
     </section>
+
+    <div class="v4-drop-overlay" id="v4DropOverlay" hidden>Drop file to chunk and encrypt in RAM (EPH4 + AES-256-GCM)</div>
+    <div class="v4-qr-modal" id="v4QrModal" hidden role="dialog" aria-label="Multi-device transfer QR">
+      <div class="v4-qr-box">
+        <h3>Transfer Room to Device</h3>
+        <p>Scan this ephemeral QR or copy the 1-tap #slot= link. Zero bytes written to disk.</p>
+        <canvas id="v4TransferQr" width="0" height="0" aria-label="Multi-device transfer QR code"></canvas>
+        <div class="link-row" style="margin-bottom:12px">
+          <input id="v4TransferLink" type="text" readonly aria-label="Transfer link">
+          <button class="btn small" id="v4QrCopy" type="button">Copy</button>
+        </div>
+        <button class="btn ghost small" id="v4QrClose" type="button">Close</button>
+      </div>
+    </div>
   </main>
 
   <div class="scrim" id="scrim"></div>
@@ -4484,8 +4529,17 @@ async function boot() {
 
 boot();
 
+window.__ephDrawQr = function (canvas, text) {
+  const m = qrEncode(TE.encode(text));
+  const pal = getQrPalette();
+  qrDraw(canvas, m, pal.fg, pal.bg);
+};
+
 })();
 </script>
+<script src="./eph-wasm.js"></script>
+<script src="./eph-spake2p.js"></script>
+<script src="./eph-v4.js"></script>
 </body>
 
 </html>

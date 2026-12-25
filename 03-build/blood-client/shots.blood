@@ -1,0 +1,50 @@
+/// Offscreen headless rendering (--render FROM TO [EVERY]) mirroring leech/shots.blood.
+namespace ephemeral_client.shots
+
+priv const W: f32 = 1080.0
+priv const H: f32 = 680.0
+
+pub fn run(move app: ephemeral_client.App, args: [str]) -> u8 needs { ui.WindowHost, std.sys.Stdio } {
+    if args.len() < 2 {
+        std.sys.Stdio.eprintln("usage: ephemeral_client --render FROM TO [EVERY]")
+        return 2
+    }
+    let from = std.num.parse_f64(args[0]) ?? 0.0
+    let to = std.num.parse_f64(args[1]) ?? 0.1
+    let every = if args.len() > 2 { (std.num.parse_f64(args[2]) ?? 1.0).to_u64() } else { 1 }
+    if every == 0 { every = 1 }
+
+    let sh = ui.Window.open(W, H, "Ephemeral Chat", ui.tokens.Theme.Dark, ui.SurfaceMode.Headless)
+    if !sh.is_open() { return 3 }
+    defer sh.close()
+
+    let scene = ui.Scene.open<ephemeral_client.Msg>(2048, W, H)
+    let px: buf<u8> = std.buf.new<u8>()
+    let last = std.num.max(1u64, (to * 60.0).to_u64())
+    let busiest: u64 = 0
+    let written: u64 = 0
+
+    for frame in 0..last {
+        if frame == 1 {
+            app.act(.SetCode("K7M-2QD"))
+            app.push_line("PEER", "Verified 60-digit safety number over voice.", 30)
+            app.push_line("YOU", "Keys live in RAM only. Zero bytes on disk.", 30)
+            app.peer_typing = true
+        }
+        let start = std.perf.now_ns()
+        scene.input_with(mut app, .Tick { now_ns: (frame + 1) * 16_666_667 }, ephemeral_client.draw) { mut a, move msg, move cmds => a.act(msg); move cmds }
+        scene.invalidate()
+        let kind = scene.step_host_with(app, mut sh, ephemeral_client.draw)
+        busiest = std.num.max(busiest, std.perf.now_ns() - start)
+        if frame.to_f64() < from * 60.0 || frame % every != 0 { continue }
+        let _ = sh.present_offscreen(mut scene, kind, true)
+        let n = sh.pixel_size().byte_len()
+        if px.len() != n { px = std.buf.filled<u8>(n, 0) }
+        let got = { let into: [u8] = std.buf.slice_u8_mut(mut px, 0, n); sh.read_pixels(mut into) }
+        if got != n { return 4 }
+        written = written + 1
+        try { std.sys.Stdio.write_out(px.slice(0, n))? } catch { std.sys.IoError { .. } => return 5 }
+    }
+    std.sys.Stdio.eprintln("rendered ${written} frame(s) at ${W}x${H}, slowest CPU step ${busiest / 1000} us")
+    0
+}

@@ -1,0 +1,20 @@
+Package {
+    name: "eph_frame"
+    entry: "eph_frame.main"
+    ffi: Ffi {
+        symbols: [
+            "eph_frame_version",
+            "eph_frame_header_len",
+            "eph_crc32",
+            "eph_simd_xor_mask",
+            "eph_frame_seal",
+            "eph_frame_verify",
+            "eph_fingerprint_u32",
+            "eph_simd_checksum_fold"
+        ]
+        common: Link {
+            ld_flags: ["--allow-undefined", "--export-memory"]
+        }
+    }
+    toolchain: "0.0.22"
+}

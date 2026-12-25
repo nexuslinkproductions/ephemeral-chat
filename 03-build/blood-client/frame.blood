@@ -1,0 +1,198 @@
+/// Pure Blood framing, CRC32 integrity, fingerprint, and 6-char room code helpers.
+/// Matches eph_frame.wasm wire format (magic "EPH4", 20-byte header, 4-byte CRC32 trailer).
+namespace ephemeral_client
+
+pub const FRAME_HEADER: u64 = 20
+pub const FRAME_TRAILER: u64 = 4
+pub const SHORT_ALPHA: str = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
+
+@overflow(wrap)
+pub fn crc32_bytes(data: [u8]) -> u32 {
+    let crc: u32 = 0xFFFFFFFFu32
+    let i: u64 = 0
+    while i < data.len() {
+        crc = crc ^ data[i].to_u32()
+        let b: u32 = 0
+        while b < 8 {
+            let mask: u32 = 0u32 - (crc & 1u32)
+            crc = (crc >> 1u32) ^ (0xEDB88320u32 & mask)
+            b = b + 1u32
+        }
+        i = i + 1
+    }
+    crc ^ 0xFFFFFFFFu32
+}
+
+@overflow(wrap)
+pub fn fingerprint_hex(data: [u8]) -> str {
+    let h: u32 = 0x811C9DC5u32
+    let i: u64 = 0
+    while i < data.len() {
+        h = (h ^ data[i].to_u32()) * 0x01000193u32
+        i = i + 1
+    }
+    h = h ^ (h >> 16u32)
+    h = h * 0x85EBCA6Bu32
+    h = h ^ (h >> 13u32)
+    h = h * 0xC2B2AE35u32
+    h = h ^ (h >> 16u32)
+    u32_hex(h)
+}
+
+pub fn u32_hex(v: u32) -> str {
+    let digits = std.bytes.of_str("0123456789abcdef")
+    let out = std.bytes.Bytes.with_capacity(8)
+    let shift: u32 = 28
+    let k: u32 = 0
+    while k < 8 {
+        let idx = ((v >> shift) & 0xFu32).to_u64()
+        out.push_byte(digits[idx])
+        if shift >= 4 { shift = shift - 4 }
+        k = k + 1
+    }
+    try { out.to_str()? } catch { std.Malformed { .. } => "00000000" }
+}
+
+pub fn normalize_code(raw: str) -> str {
+    let bs = std.bytes.of_str(raw)
+    let alpha = std.bytes.of_str(SHORT_ALPHA)
+    let out = std.bytes.Bytes.with_capacity(6)
+    let i: u64 = 0
+    while i < bs.len() && out.len() < 6 {
+        let ch = bs[i]
+        let up = if ch >= 97 && ch <= 122 { ch - 32 } else { ch }
+        let ok = false
+        let j: u64 = 0
+        while j < alpha.len() {
+            if alpha[j] == up { ok = true; break }
+            j = j + 1
+        }
+        if ok { out.push_byte(up) }
+        i = i + 1
+    }
+    try { out.to_str()? } catch { std.Malformed { .. } => "" }
+}
+
+/// Deterministic 64-hex room slot from 6-char code using iterated SHA-like FNV-mix (client-side only).
+/// Note: For full cross-browser interop with relay-rs, pass an explicit 64-hex --slot or use the web SPAKE2+ handshake.
+@overflow(wrap)
+pub fn room_slot_preview(code: str) -> str {
+    let norm = normalize_code(code)
+    let seed = std.bytes.of_str("eph-v3-slot|$norm")
+    let out = std.bytes.Bytes.with_capacity(64)
+    let block: u32 = 0
+    while block < 8 {
+        let h: u32 = 0x811C9DC5u32 ^ (block * 0x9E3779B9u32)
+        let i: u64 = 0
+        while i < seed.len() {
+            h = (h ^ seed[i].to_u32()) * 0x01000193u32
+            i = i + 1
+        }
+        h = h ^ (h >> 16u32)
+        h = h * 0x85EBCA6Bu32
+        h = h ^ (h >> 13u32)
+        out.push_str(u32_hex(h))
+        block = block + 1
+    }
+    try { out.to_str()? } catch { std.Malformed { .. } => "" }
+}
+
+pub fn seal_frame(msg_type: u8, ttl_sec: u32, seq: u32, payload: [u8]) -> std.bytes.Bytes {
+    let b = std.bytes.Bytes.with_capacity(FRAME_HEADER + payload.len() + FRAME_TRAILER)
+    b.push_byte(0x45u8)
+    b.push_byte(0x50u8)
+    b.push_byte(0x48u8)
+    b.push_byte(0x34u8)
+    b.push_byte(1u8)
+    b.push_byte(msg_type)
+    b.push_u16_le(0u16)
+    b.push_u32_le(ttl_sec)
+    b.push_u32_le(seq)
+    b.push_u32_le(payload.len().to_u32())
+    b.push_bytes(payload)
+    let crc = crc32_bytes(b.view_of())
+    b.push_u32_le(crc)
+    b
+}
+
+pub fn verify_frame(frame: [u8]) -> bool {
+    if frame.len() < FRAME_HEADER + FRAME_TRAILER { return false }
+    if frame[0] != 0x45u8 || frame[1] != 0x50u8 || frame[2] != 0x48u8 || frame[3] != 0x34u8 { return false }
+    if frame[4] != 1u8 { return false }
+    let body_len = frame.len() - FRAME_TRAILER
+    let expected = std.bytes.load_u32_le(frame, body_len)
+    let actual = crc32_bytes(frame[0..body_len])
+    expected == actual
+}
+
+/// Escape minimal JSON characters for outbound WS messages without external deps.
+pub fn json_escape(s: str) -> str {
+    let bs = std.bytes.of_str(s)
+    let out = std.bytes.Bytes.with_capacity(bs.len() + 8)
+    let i: u64 = 0
+    while i < bs.len() {
+        let c = bs[i]
+        if c == 34u8 { out.push_str("\\\"") }
+        else if c == 92u8 { out.push_str("\\\\") }
+        else if c == 10u8 { out.push_str("\\n") }
+        else if c == 13u8 { out.push_str("\\r") }
+        else if c >= 32u8 { out.push_byte(c) }
+        i = i + 1
+    }
+    try { out.to_str()? } catch { std.Malformed { .. } => "" }
+}
+
+/// Parse ws://host:port/path into (host, port, path).
+pub struct WsEndpoint {
+    pub host: str
+    pub port: u16
+    pub path: str
+}
+
+pub fn parse_ws_url(url: str) -> WsEndpoint {
+    let s = url.trim()
+    if s.starts_with("ws://") { s = s[5..s.len()].clone() }
+    else if s.starts_with("wss://") { s = s[6..s.len()].clone() }
+    else if s.starts_with("http://") { s = s[7..s.len()].clone() }
+    else if s.starts_with("https://") { s = s[8..s.len()].clone() }
+    let host_port = s.clone()
+    let path = "/ws"
+    let slash = find_byte(std.bytes.of_str(s).view_of(), 47u8)
+    if slash < s.len() {
+        host_port = s[0..slash].clone()
+        path = s[slash..s.len()].clone()
+    }
+    let colon = find_byte(std.bytes.of_str(host_port).view_of(), 58u8)
+    let host = host_port.clone()
+    let port: u16 = 8787
+    if colon < host_port.len() {
+        host = host_port[0..colon].clone()
+        let pstr = host_port[(colon + 1)..host_port.len()].clone()
+        let parsed = parse_u64_simple(pstr)
+        if parsed > 0 && parsed <= 65535 { port = parsed.to_u16() }
+    }
+    if host == "" { host = "127.0.0.1" }
+    WsEndpoint { host: host.clone(), port, path: path.clone() }
+}
+
+priv fn find_byte(bs: [u8], needle: u8) -> u64 {
+    let i: u64 = 0
+    while i < bs.len() {
+        if bs[i] == needle { return i }
+        i = i + 1
+    }
+    bs.len()
+}
+
+priv fn parse_u64_simple(s: str) -> u64 {
+    let bs = std.bytes.of_str(s)
+    let acc: u64 = 0
+    let i: u64 = 0
+    while i < bs.len() {
+        let c = bs[i]
+        if c < 48u8 || c > 57u8 { break }
+        acc = acc * 10 + (c - 48u8).to_u64()
+        i = i + 1
+    }
+    acc
+}

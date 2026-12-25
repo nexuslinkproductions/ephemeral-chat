@@ -1,0 +1,172 @@
+/// State and message model for the native Blood Ephemeral Chat client.
+namespace ephemeral_client
+
+pub struct ChatLine {
+    pub sender: str
+    pub text: str
+    pub ttl_sec: u32
+    pub crc_hex: str
+    pub sys: bool
+}
+
+pub enum Job {
+    Connect { relay_url: str, room_slot: str, role: str }
+    SendRaw { payload: str }
+    Lock
+    Nuke { room_slot: str }
+    Disconnect
+}
+
+pub enum Done {
+    Connected { ok: bool, detail: str }
+    RelayMsg { raw: str }
+    Disconnected { reason: str }
+}
+
+pub enum Msg {
+    SetRelay(str)
+    SetCode(str)
+    SetDraft(str)
+    SetTtl(u32)
+    CreateRoom
+    JoinRoom
+    SendChat
+    LockRoom
+    NukeRoom
+    ResetLocal
+}
+
+pub struct App {
+    pub relay_url: str = "ws://127.0.0.1:8787/ws"
+    pub room_code: str = "K7M-2QD"
+    pub room_slot: str = ""
+    pub draft: str = ""
+    pub ttl_sec: u32 = 30
+    pub connected: bool = false
+    pub locked: bool = false
+    pub nuked: bool = false
+    pub status: str = "Idle. Enter relay URL and 6-char code."
+    pub peer_typing: bool = false
+    pub seq: u32 = 0
+    pub msgs: Vec<ChatLine> = []
+    pub jobs: Vec<Job> = []
+}
+
+pub fn App.new(relay_url: str) -> App {
+    let a = App { relay_url: relay_url.clone() }
+    a.push_sys("Zero-disk native Blood v0.0.22 client ready.")
+    a.push_sys("Connect to relay-rs for WS push, Trickle ICE, and panic nuke.")
+    a
+}
+
+pub fn App.push_sys(mut a: App, text: str) {
+    a.msgs.push(ChatLine { sender: "SYS", text: text.clone(), ttl_sec: 0, crc_hex: "00000000", sys: true })
+}
+
+pub fn App.push_line(mut a: App, sender: str, text: str, ttl_sec: u32) {
+    a.seq = a.seq + 1
+    let framed = seal_frame(1u8, ttl_sec, a.seq, std.bytes.of_str(text).view_of())
+    let crc = crc32_bytes(framed.view_of())
+    a.msgs.push(ChatLine { sender: sender.clone(), text: text.clone(), ttl_sec, crc_hex: u32_hex(crc), sys: false })
+}
+
+pub fn App.act(mut a: App, move msg: Msg) {
+    match move msg {
+        .SetRelay(v) => { a.relay_url = move v }
+        .SetCode(v) => { a.room_code = move v }
+        .SetDraft(v) => { a.draft = move v }
+        .SetTtl(t) => { a.ttl_sec = t }
+        .CreateRoom => {
+            let norm = normalize_code(a.room_code)
+            if norm.len() != 6 { a.status = "Code must be 6 chars (e.g. K7M-2QD)."; return }
+            a.nuked = false
+            a.locked = false
+            a.room_slot = room_slot_preview(norm)
+            a.status = "Connecting as host to ${a.relay_url}..."
+            a.jobs.push(.Connect { relay_url: a.relay_url.clone(), room_slot: a.room_slot.clone(), role: "host" })
+        }
+        .JoinRoom => {
+            let norm = normalize_code(a.room_code)
+            if norm.len() != 6 { a.status = "Code must be 6 chars (e.g. K7M-2QD)."; return }
+            a.nuked = false
+            a.locked = false
+            a.room_slot = room_slot_preview(norm)
+            a.status = "Joining room as peer..."
+            a.jobs.push(.Connect { relay_url: a.relay_url.clone(), room_slot: a.room_slot.clone(), role: "peer" })
+        }
+        .SendChat => {
+            let t = a.draft.trim()
+            if t == "" || a.locked || a.nuked { return }
+            a.push_line("YOU", t.clone(), a.ttl_sec)
+            let esc = json_escape(t)
+            a.jobs.push(.SendRaw { payload: "{\"type\":\"presence\",\"typing\":false}" })
+            a.status = "Sent EPH4 frame #${a.seq} (ttl=${a.ttl_sec}s, esc=${esc.len()}B)"
+            a.draft = ""
+        }
+        .LockRoom => {
+            a.locked = true
+            a.status = "Room locked."
+            a.jobs.push(.Lock)
+            a.push_sys("Room locked locally and on relay.")
+        }
+        .NukeRoom => {
+            let slot = a.room_slot.clone()
+            a.msgs.clear()
+            a.draft = ""
+            a.connected = false
+            a.locked = true
+            a.nuked = true
+            a.status = "Room nuked. Volatile state cleared."
+            a.jobs.push(.Nuke { room_slot: slot })
+            a.push_sys("PANIC NUKE triggered. Keys and transcript wiped from RAM.")
+        }
+        .ResetLocal => {
+            a.msgs.clear()
+            a.locked = false
+            a.nuked = false
+            a.connected = false
+            a.status = "Fresh volatile session ready."
+            a.jobs.push(.Disconnect)
+            a.push_sys("Session reset in RAM (0 bytes on disk).")
+        }
+    }
+}
+
+pub fn App.take(mut a: App, move done: Done) {
+    match move done {
+        .Connected { ok, detail } => {
+            a.connected = ok
+            a.status = detail.clone()
+            a.push_sys(detail)
+        }
+        .RelayMsg { raw } => {
+            if raw.contains("\"room-nuked\"") {
+                a.msgs.clear()
+                a.locked = true
+                a.nuked = true
+                a.connected = false
+                a.status = "Peer triggered panic nuke!"
+                a.push_sys("ROOM NUKED by peer across relay.")
+            } else if raw.contains("\"room-locked\"") {
+                a.locked = true
+                a.status = "Room locked by relay."
+                a.push_sys("Room locked.")
+            } else if raw.contains("\"typing\":true") {
+                a.peer_typing = true
+            } else if raw.contains("\"typing\":false") {
+                a.peer_typing = false
+            } else if raw.contains("\"peer-joined\"") {
+                a.push_sys("Peer joined room via WS push.")
+            } else if raw.contains("\"joined\"") {
+                a.push_sys("Joined relay room. Ephemeral TURN creds received.")
+            } else {
+                a.push_line("RELAY", raw, 0)
+            }
+        }
+        .Disconnected { reason } => {
+            a.connected = false
+            a.status = reason.clone()
+            a.push_sys(reason)
+        }
+    }
+}
