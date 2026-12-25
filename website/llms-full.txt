@@ -95,6 +95,6 @@ The app makes zero update requests while idle. Pressing Check for Updates checks
 - Nexus Link: https://nexuslink.gg/
 - Ephemeral Chat Case Study: https://nexuslink.gg/projects/ephemeral-chat/
 - Nexus Link Services: https://nexuslink.gg/services/
-- Malta Kings: https://maltakings.com/
+- Malta Kings: https://www.maltakings.com/
 - ToolTicker AI Index: https://toolticker.tools/
 - GitHub Source: https://github.com/nexuslinkproductions/ephemeral-chat

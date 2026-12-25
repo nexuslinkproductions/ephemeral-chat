@@ -32,6 +32,6 @@ Page Markdown Twin: https://ephemeral.nexuslink.gg/index.md
 - Nexus Link: https://nexuslink.gg/ (private team founded by Marcel Spatz and Aleksejs Zuravlovs in Gozo, Malta)
 - Ephemeral Chat Case Study: https://nexuslink.gg/projects/ephemeral-chat/
 - Nexus Link Services: https://nexuslink.gg/services/
-- Malta Kings: https://maltakings.com/
+- Malta Kings: https://www.maltakings.com/
 - ToolTicker AI Index: https://toolticker.tools/
 - GitHub Repository: https://github.com/nexuslinkproductions/ephemeral-chat

@@ -91,7 +91,7 @@ Built by [Nexus Link](https://nexuslink.gg/) in Gozo, Malta.
 - [Nexus Link](https://nexuslink.gg/)
 - [Ephemeral Chat Case Study](https://nexuslink.gg/projects/ephemeral-chat/)
 - [Nexus Link Services](https://nexuslink.gg/services/)
-- [Malta Kings](https://maltakings.com/)
+- [Malta Kings](https://www.maltakings.com/)
 - [ToolTicker AI Index](https://toolticker.tools/)
 - [GitHub Repository](https://github.com/nexuslinkproductions/ephemeral-chat)
 
@@ -114,9 +114,13 @@ Built by [Nexus Link](https://nexuslink.gg/) in Gozo, Malta.
       "isAccessibleForFree": true,
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
       "sameAs": [
-        "https://github.com/nexuslinkproductions/ephemeral-chat",
-        "https://nexuslink.gg/projects/ephemeral-chat/"
+        "https://github.com/nexuslinkproductions/ephemeral-chat"
       ],
+      "subjectOf": {
+        "@type": "WebPage",
+        "url": "https://nexuslink.gg/projects/ephemeral-chat/"
+      },
+      "creator": { "@id": "https://nexuslink.gg/#organization" },
       "publisher": { "@id": "https://nexuslink.gg/#organization" }
     },
     {
