@@ -1,16 +1,16 @@
 ---
-title: "Ephemeral Chat | Private Chat That Never Touches Disk"
-description: "Browser-RAM encrypted peer-to-peer chat with X25519 and AES-256-GCM, 60-digit verification, fourteen built-in themes, Panic Camouflage, zero accounts, and instant mutual burn."
+title: "Ephemeral Chat | Zero-Trace Disposable Encrypted Browser Chat"
+description: "Disposable encrypted browser chat in volatile RAM with X25519, AES-256-GCM, 60-digit verification, zero accounts, anonymous encrypted voice chat, and instant burn after reading."
 url: "https://ephemeral.nexuslink.gg/"
 canonical: "https://ephemeral.nexuslink.gg/"
 language: "en"
 datePublished: "2026-12-01"
-dateModified: "2026-12-25"
+dateModified: "2026-12-27"
 ---
 
 # Private Chat That Never Touches Disk
 
-Open an end-to-end encrypted room straight in browser RAM. Verify 60 digits, create zero accounts, and burn every key on exit.
+Open a disposable encrypted chat or temporary private chat room straight in browser RAM. Use encrypted chat without signup, verify 60 digits over X25519 browser encryption, send private browser messaging or anonymous encrypted voice chat, and trigger instant burn after reading on exit.
 
 - [Launch Private Room](https://ephemeral.nexuslink.gg/app.html)
 - [Download Offline HTML](https://ephemeral.nexuslink.gg/app.html)

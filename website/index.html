@@ -6,14 +6,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://nexus-pulse-murex.vercel.app; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark light">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Private peer-to-peer WebCrypto chat in browser RAM with X25519, AES-256-GCM, 60-digit verification, fourteen built-in themes, Panic Camouflage, zero accounts, and instant burn.">
-<title>Ephemeral Chat | Private Chat That Never Touches Disk</title>
+<meta name="description" content="Disposable encrypted browser chat in volatile RAM with X25519, AES-256-GCM, 60-digit verification, zero accounts, anonymous encrypted voice chat, and instant burn after reading.">
+<title>Ephemeral Chat | Zero-Trace Disposable Encrypted Browser Chat</title>
 <link rel="canonical" href="https://ephemeral.nexuslink.gg/">
 <link rel="alternate" type="text/markdown" href="./index.md">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ephemeral Chat">
-<meta property="og:title" content="Ephemeral Chat | Private Chat That Never Touches Disk">
-<meta property="og:description" content="Browser-RAM encrypted rooms with 60-digit verification, fourteen built-in themes, Panic Camouflage, zero accounts, and instant mutual burn.">
+<meta property="og:title" content="Ephemeral Chat | Zero-Trace Disposable Encrypted Browser Chat">
+<meta property="og:description" content="No-account private browser messaging and self-destructing chat rooms in RAM with X25519 + AES-256-GCM, 60-digit verification, and instant mutual burn.">
 <meta property="og:url" content="https://ephemeral.nexuslink.gg/">
 <meta property="og:image" content="https://ephemeral.nexuslink.gg/img/live-proof-poster.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -28,11 +28,11 @@
       "@type": "WebPage",
       "@id": "https://ephemeral.nexuslink.gg/#webpage",
       "url": "https://ephemeral.nexuslink.gg/",
-      "name": "Ephemeral Chat | Private Chat That Never Touches Disk",
-      "description": "Private peer-to-peer WebCrypto chat in browser RAM with X25519, AES-256-GCM, 60-digit verification, fourteen built-in themes, Panic Camouflage, zero accounts, and instant burn.",
+      "name": "Ephemeral Chat | Zero-Trace Disposable Encrypted Browser Chat",
+      "description": "Disposable encrypted browser chat in volatile RAM with X25519, AES-256-GCM, 60-digit verification, zero accounts, anonymous encrypted voice chat, and instant burn after reading.",
       "inLanguage": "en",
       "datePublished": "2026-12-01",
-      "dateModified": "2026-12-25",
+      "dateModified": "2026-12-27",
       "isPartOf": { "@id": "https://ephemeral.nexuslink.gg/#website" },
       "about": { "@id": "https://ephemeral.nexuslink.gg/#app" },
       "publisher": { "@id": "https://nexuslink.gg/#organization" }
@@ -50,12 +50,13 @@
       "@id": "https://ephemeral.nexuslink.gg/#app",
       "name": "Ephemeral Chat v3",
       "url": "https://ephemeral.nexuslink.gg/",
-      "description": "Single-file peer-to-peer WebCrypto messenger running strictly in browser RAM with X25519 key agreement, AES-256-GCM encryption, 60-digit verification, fourteen built-in themes, Panic Camouflage, zero accounts, and zero disk writes.",
+      "description": "Single-file disposable encrypted chat and self-destructing chat room running strictly in browser RAM with X25519 browser encryption, AES-256-GCM, 60-digit verification, anonymous encrypted voice chat, zero accounts, and zero disk writes.",
+      "disambiguatingDescription": "Ephemeral Chat is a zero-trace disposable encrypted browser chat and voice room engineered by Nexus Link in Gozo, Malta using volatile tab memory and X25519 + AES-256-GCM.",
       "applicationCategory": "CommunicationApplication",
       "operatingSystem": "MacOS, Windows, Linux, Web",
       "softwareVersion": "3.3.0",
       "datePublished": "2026-12-01",
-      "dateModified": "2026-12-25",
+      "dateModified": "2026-12-27",
       "softwareRequirements": "Chromium desktop or mobile browser, or modern browser with WebCrypto and WebRTC",
       "isAccessibleForFree": true,
       "offers": {
@@ -113,10 +114,18 @@
         },
         {
           "@type": "Question",
-          "name": "Does anything remain on disk after closing the tab?",
+          "name": "How does a no-account private chat room work without signup?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Zero bytes. Ephemeral Chat avoids cookies, localStorage, IndexedDB, and service workers. Closing the browser tab or clicking Burn Room wipes volatile session memory immediately."
+            "text": "Open Ephemeral Chat directly in your browser to create a temporary private chat room or one-time secret chat room with encrypted chat without signup, email, or phone number. Both peers establish X25519 browser encryption in volatile RAM and exchange text, files, or anonymous encrypted voice chat peer-to-peer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does anything remain on disk after burn after reading or closing the tab?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Zero bytes. As a zero-trace browser chat and self-destructing chat room, Ephemeral Chat avoids cookies, localStorage, IndexedDB, and service workers. Closing the browser tab or clicking Burn Room wipes volatile session memory immediately."
           }
         },
         {
@@ -850,8 +859,12 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
             <p>Both peers compare the 60-digit safety code derived from their shared session keys over voice or a trusted secondary channel before chatting. Any middleman key changes the code immediately.</p>
           </details>
           <details class="faq-item">
-            <summary>Does anything remain on disk after closing the tab?</summary>
-            <p>Zero bytes. Ephemeral Chat avoids cookies, localStorage, IndexedDB, and service workers. Closing the browser tab or clicking Burn Room wipes volatile session memory immediately.</p>
+            <summary>How does a no-account private chat room work without signup?</summary>
+            <p>Open Ephemeral Chat directly in your browser to create a temporary private chat room or one-time secret chat room with encrypted chat without signup, email, or phone number. Both peers establish X25519 browser encryption in volatile RAM and exchange text, files, or anonymous encrypted voice chat peer-to-peer.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does anything remain on disk after burn after reading or closing the tab?</summary>
+            <p>Zero bytes. As a zero-trace browser chat and self-destructing chat room, Ephemeral Chat avoids cookies, localStorage, IndexedDB, and service workers. Closing the browser tab or clicking Burn Room wipes volatile session memory immediately.</p>
           </details>
           <details class="faq-item">
             <summary>How do verified updates work with zero idle telemetry?</summary>
@@ -933,7 +946,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
   </div>
 
   <div class="container footer-bottom">
-    <span>Ephemeral Chat v3.3.0 by Nexus Link (Gozo, Malta) | Updated 2026-12-25</span>
+    <span>Ephemeral Chat v3.3.0 by Nexus Link (Gozo, Malta) | Updated 2026-12-27</span>
     <span>Zero Accounts. Zero Cookies. Zero Disk Writes.</span>
   </div>
 </footer>

@@ -1,6 +1,8 @@
 # Ephemeral Chat v3
 
-> Private peer-to-peer WebCrypto chat that runs strictly in browser RAM, with 60-digit verification, fourteen built-in themes, Panic Camouflage, zero accounts, and zero disk writes.
+> Zero-trace disposable encrypted browser chat and self-destructing chat room running strictly in browser RAM, with X25519 browser encryption, AES-256-GCM, 60-digit verification, anonymous encrypted voice chat, no-account private chat without signup, Panic Camouflage, and instant burn after reading.
+
+Disambiguation: Ephemeral Chat is a zero-trace disposable encrypted browser chat and voice room engineered by Nexus Link in Gozo, Malta using volatile tab memory and X25519 + AES-256-GCM.
 
 Canonical URL: https://ephemeral.nexuslink.gg/
 Full Markdown Digest: https://ephemeral.nexuslink.gg/llms-full.txt

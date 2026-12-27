@@ -7,7 +7,7 @@ Publisher: Nexus Link (https://nexuslink.gg/)
 
 ## Overview
 
-Ephemeral Chat v3 is a single-file, zero-disk peer-to-peer messenger built by Nexus Link in Gozo, Malta. Every session runs strictly inside browser RAM with no accounts, no phone numbers, no database, and no persistent browser storage.
+Ephemeral Chat v3 is a single-file, zero-trace disposable encrypted browser chat and temporary private chat room built by Nexus Link in Gozo, Malta. Every session runs strictly inside browser RAM for private browser messaging, one-time secret chat rooms, encrypted chat without signup, anonymous encrypted voice chat, and burn after reading with no accounts, no phone numbers, no database, and no persistent browser storage.
 
 ## How a Session Works
 

@@ -6,6 +6,13 @@
 
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // Yield heavy canvas and particle setup past the first painted frame so first paint and INP stay crisp.
+  function afterFirstPaint(fn) {
+    requestAnimationFrame(function () {
+      setTimeout(fn, 0);
+    });
+  }
+
   /* ---------- Site Reading Mode (Architectural Slate Default | Cool Light) ---------- */
   const SITE_THEME_PREF = "eph_site_theme";
   const siteThemeToggle = document.getElementById("siteThemeToggle");
@@ -185,7 +192,7 @@
       }
     }
 
-    resizeHero();
+    afterFirstPaint(resizeHero);
     themeRedraws.push(drawHeroAmbient);
     window.addEventListener("resize", resizeHero, { passive: true });
     if (!reducedMotion) {
@@ -371,39 +378,51 @@
       }
     }
 
-    function sizeBridges() {
+    function drawVisibleBridge(b, force) {
       const vh = window.innerHeight || 900;
-      bridges.forEach(function (b) {
-        const rect = b.cv.getBoundingClientRect();
-        const box = fitCanvas(b.cv, b.ctx);
-        b.w = box.w;
-        b.h = box.h;
-        // Snap cells to device pixels so fractional DPR never shows seams.
-        b.cell = Math.round((box.w < 600 ? 6 : 7) * box.dpr) / box.dpr;
-        const p = reducedMotion ? 0.5 : (vh - rect.top) / (vh + rect.height);
-        drawBridge(b, p, true);
-      });
+      const rect = b.cv.getBoundingClientRect();
+      if (rect.bottom < -120 || rect.top > vh + 120) {
+        b.lastP = -1;
+        return;
+      }
+      const p = reducedMotion ? 0.5 : (vh - rect.top) / (vh + rect.height);
+      drawBridge(b, p, force);
+    }
+
+    function sizeBridge(b) {
+      const box = fitCanvas(b.cv, b.ctx);
+      b.w = box.w;
+      b.h = box.h;
+      // Snap cells to device pixels so fractional DPR never shows seams.
+      b.cell = Math.round((box.w < 600 ? 6 : 7) * box.dpr) / box.dpr;
+      drawVisibleBridge(b, true);
+    }
+
+    function sizeBridges() {
+      bridges.forEach(sizeBridge);
     }
 
     let bridgeRaf = 0;
     function updateBridgesOnScroll() {
       bridgeRaf = 0;
-      const vh = window.innerHeight || 900;
       bridges.forEach(function (b) {
-        const rect = b.cv.getBoundingClientRect();
-        if (rect.bottom < -120 || rect.top > vh + 120) return;
-        const p = (vh - rect.top) / (vh + rect.height);
-        drawBridge(b, p, false);
+        drawVisibleBridge(b, false);
       });
     }
 
-    sizeBridges();
+    // Size and paint one bridge per task after first paint so wide viewports never stack
+    // six full-surface draws into one long main-thread task.
+    afterFirstPaint(function () {
+      let i = 0;
+      (function nextBridge() {
+        if (i >= bridges.length) return;
+        sizeBridge(bridges[i++]);
+        setTimeout(nextBridge, 0);
+      })();
+    });
     themeRedraws.push(function () {
-      const vh = window.innerHeight || 900;
       bridges.forEach(function (b) {
-        const rect = b.cv.getBoundingClientRect();
-        const p = reducedMotion ? 0.5 : (vh - rect.top) / (vh + rect.height);
-        drawBridge(b, p, true);
+        drawVisibleBridge(b, true);
       });
     });
     window.addEventListener("resize", sizeBridges, { passive: true });
@@ -794,6 +813,17 @@
     });
   }
 
+  const ANIMATED_THEMES = {
+    "matrix-rain": 1,
+    "demon-ember": 1,
+    "water-breathing": 1,
+    "tactical-cs": 1,
+    "blade-rain": 1,
+    "nordic-aurora": 1,
+    "ocean-sonar": 1,
+    "amber-crt": 1
+  };
+
   /* Shared Animated Theme Painter for Hero Simulator & Mini Cards */
   const matrixGlyphs = "0123456789ABCDEFアウエオカキクケコサシスセソタチツテト";
 
@@ -1119,24 +1149,26 @@
     }
 
     forceRenderSim = renderSimFrame;
-    resizeSimCanvas();
-    window.addEventListener("resize", resizeSimCanvas, { passive: true });
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries) {
-        simVisible = entries[0] ? entries[0].isIntersecting : true;
-      }, { threshold: 0.02 }).observe(simCanvas);
-    }
-    if (!reducedMotion) {
-      let lastTs = 0;
-      function loop(ts) {
-        if (simVisible && ts - lastTs >= 60) {
-          lastTs = ts;
-          renderSimFrame();
+    afterFirstPaint(function () {
+      resizeSimCanvas();
+      window.addEventListener("resize", resizeSimCanvas, { passive: true });
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) {
+          simVisible = entries[0] ? entries[0].isIntersecting : true;
+        }, { threshold: 0.02 }).observe(simCanvas);
+      }
+      if (!reducedMotion) {
+        let lastTs = 0;
+        function loop(ts) {
+          if (simVisible && ANIMATED_THEMES[activeSimTheme] && ts - lastTs >= 60) {
+            lastTs = ts;
+            renderSimFrame();
+          }
+          requestAnimationFrame(loop);
         }
         requestAnimationFrame(loop);
       }
-      requestAnimationFrame(loop);
-    }
+    });
   }
 
   /* ---------- Platform Tabs & Copy Buttons ---------- */
@@ -1364,6 +1396,7 @@
     let manualY = 0;
     let visible = !("IntersectionObserver" in window);
     let raf = 0;
+    let lastFrame = 0;
 
     function measure() {
       const box = fitCanvas(lcCanvas, ctx);
@@ -1464,18 +1497,35 @@
       return Math.floor(Math.abs(Math.sin(Math.floor(t / 70) * 12.9898 + i * 78.233)) * 9973);
     }
 
+    let backdropCache = null;
+    let backdropKey = "";
+
     function drawBackdrop() {
-      ctx.fillStyle = P.vaultBg;
-      ctx.fillRect(0, 0, W, H);
-      const mist = ctx.createRadialGradient(g.cx, g.cy, 10, g.cx, g.cy, W * 0.62);
-      mist.addColorStop(0, rgba(P.mint, isSlateMode() ? 0.08 : 0.06));
-      mist.addColorStop(1, rgba(P.mint, 0));
-      ctx.fillStyle = mist;
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = P.dotGrid;
-      for (let y = 12; y < H; y += 22) {
-        for (let x = 12; x < W; x += 22) ctx.fillRect(x, y, 1.2, 1.2);
+      const key = lcCanvas.width + "x" + lcCanvas.height + ":" + (isSlateMode() ? "slate" : "light");
+      if (!backdropCache || backdropKey !== key) {
+        backdropCache = document.createElement("canvas");
+        backdropCache.width = lcCanvas.width;
+        backdropCache.height = lcCanvas.height;
+        const bctx = backdropCache.getContext("2d");
+        const scale = lcCanvas.width / W;
+        bctx.setTransform(scale, 0, 0, scale, 0, 0);
+        bctx.fillStyle = P.vaultBg;
+        bctx.fillRect(0, 0, W, H);
+        const mist = bctx.createRadialGradient(g.cx, g.cy, 10, g.cx, g.cy, W * 0.62);
+        mist.addColorStop(0, rgba(P.mint, isSlateMode() ? 0.08 : 0.06));
+        mist.addColorStop(1, rgba(P.mint, 0));
+        bctx.fillStyle = mist;
+        bctx.fillRect(0, 0, W, H);
+        bctx.fillStyle = P.dotGrid;
+        for (let y = 12; y < H; y += 22) {
+          for (let x = 12; x < W; x += 22) bctx.fillRect(x, y, 1.2, 1.2);
+        }
+        backdropKey = key;
       }
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(backdropCache, 0, 0);
+      ctx.restore();
     }
 
     function drawDiskLane(t) {
@@ -1895,6 +1945,12 @@
 
     function loop(now) {
       raf = 0;
+      // Cap the vault to 30 fps so hero taps and scrolling keep the main thread responsive.
+      if (now - lastFrame < 32) {
+        if (visible && !reducedMotion) raf = requestAnimationFrame(loop);
+        return;
+      }
+      lastFrame = now;
       paint(now);
       if (visible && !reducedMotion) raf = requestAnimationFrame(loop);
     }
@@ -1918,31 +1974,33 @@
       });
     });
 
-    measure();
-    paint(performance.now());
     themeRedraws.push(function () {
       paint(performance.now());
     });
-    if ("ResizeObserver" in window) {
-      new ResizeObserver(function () {
-        measure();
-        paint(performance.now());
-      }).observe(lcCanvas);
-    } else {
-      window.addEventListener("resize", function () {
-        measure();
-        paint(performance.now());
-      }, { passive: true });
-    }
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries) {
-        visible = entries[entries.length - 1].isIntersecting;
+    afterFirstPaint(function () {
+      measure();
+      paint(performance.now());
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(function () {
+          measure();
+          paint(performance.now());
+        }).observe(lcCanvas);
+      } else {
+        window.addEventListener("resize", function () {
+          measure();
+          paint(performance.now());
+        }, { passive: true });
+      }
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) {
+          visible = entries[entries.length - 1].isIntersecting;
+          wake();
+        }).observe(lcCanvas);
+      } else {
         wake();
-      }).observe(lcCanvas);
-    } else {
-      wake();
-    }
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(wake);
+      }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(wake);
+    });
   }
 
   /* ---------- Cipher Reveal Headings ---------- */
