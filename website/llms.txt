@@ -5,6 +5,8 @@
 Disambiguation: Ephemeral Chat is a zero-trace disposable encrypted browser chat and voice room engineered by Nexus Link in Gozo, Malta using volatile tab memory and X25519 + AES-256-GCM.
 
 Canonical URL: https://ephemeral.nexuslink.gg/
+Security Architecture: https://ephemeral.nexuslink.gg/security/
+Burn After Reading Guide: https://ephemeral.nexuslink.gg/burn-after-reading/
 Full Markdown Digest: https://ephemeral.nexuslink.gg/llms-full.txt
 Page Markdown Twin: https://ephemeral.nexuslink.gg/index.md
 

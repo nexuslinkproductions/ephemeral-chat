@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://nexus-pulse-murex.vercel.app; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Explore how Ephemeral Chat combines X25519 browser encryption, AES-256-GCM, P-256 SPAKE2+, non-extractable Web Crypto keys, 60-digit safety verification, and EXIF-stripped file transfer for zero-trace private browser messaging.">
+<title>X25519 Browser Encryption &amp; Zero-Trace Security Architecture | Ephemeral Chat</title>
+<link rel="canonical" href="https://ephemeral.nexuslink.gg/security/">
+<link rel="alternate" type="text/markdown" href="/security/index.md">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ephemeral Chat">
+<meta property="og:title" content="X25519 Browser Encryption &amp; Zero-Trace Security Architecture | Ephemeral Chat">
+<meta property="og:description" content="Non-extractable Web Crypto keys, X25519 ECDH + AES-256-GCM, SPAKE2+ pairing, 60-digit spoken safety numbers, EXIF-stripped WebP transfer, and Mutual Burn in volatile RAM.">
+<meta property="og:url" content="https://ephemeral.nexuslink.gg/security/">
+<meta property="og:image" content="https://ephemeral.nexuslink.gg/img/live-proof-poster.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="X25519 Browser Encryption &amp; Zero-Trace Security | Ephemeral Chat">
+<meta name="twitter:description" content="Zero-trace browser chat architecture: X25519 + AES-256-GCM, SPAKE2+, 60-digit SAS, and 0 bytes persisted to disk.">
+<meta name="twitter:image" content="https://ephemeral.nexuslink.gg/img/live-proof-poster.webp">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://ephemeral.nexuslink.gg/security/#webpage",
+      "url": "https://ephemeral.nexuslink.gg/security/",
+      "name": "X25519 Browser Encryption & Zero-Trace Security Architecture | Ephemeral Chat",
+      "description": "Technical architecture of Ephemeral Chat: X25519 browser encryption, AES-256-GCM, P-256 SPAKE2+, non-extractable Web Crypto keys, 60-digit spoken safety number, EXIF-stripped WebP transfer, and zero-trace volatile RAM wipe.",
+      "inLanguage": "en",
+      "datePublished": "2026-12-27",
+      "dateModified": "2026-12-27",
+      "isPartOf": { "@id": "https://ephemeral.nexuslink.gg/#website" },
+      "about": { "@id": "https://ephemeral.nexuslink.gg/#app" },
+      "breadcrumb": { "@id": "https://ephemeral.nexuslink.gg/security/#breadcrumb" },
+      "publisher": { "@id": "https://nexuslink.gg/#organization" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://ephemeral.nexuslink.gg/security/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Ephemeral Chat",
+          "item": "https://ephemeral.nexuslink.gg/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Security Architecture",
+          "item": "https://ephemeral.nexuslink.gg/security/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://ephemeral.nexuslink.gg/security/#article",
+      "headline": "X25519 Browser Encryption and Zero-Trace Security Architecture",
+      "description": "How Ephemeral Chat implements private browser messaging strictly in volatile tab memory with non-extractable Web Crypto keys, X25519 + AES-256-GCM, P-256 SPAKE2+ pairing, 60-digit safety verification, and Mutual Burn.",
+      "url": "https://ephemeral.nexuslink.gg/security/",
+      "inLanguage": "en",
+      "datePublished": "2026-12-27",
+      "dateModified": "2026-12-27",
+      "proficiencyLevel": "Intermediate",
+      "image": "https://ephemeral.nexuslink.gg/img/live-proof-poster.webp",
+      "author": { "@id": "https://nexuslink.gg/#organization" },
+      "publisher": { "@id": "https://nexuslink.gg/#organization" },
+      "mainEntityOfPage": { "@id": "https://ephemeral.nexuslink.gg/security/#webpage" },
+      "about": [
+        "X25519 browser encryption chat",
+        "Zero trace browser chat",
+        "Private browser messaging",
+        "AES-256-GCM",
+        "SPAKE2+"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://ephemeral.nexuslink.gg/security/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does X25519 browser encryption protect messages inside a tab?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each browser generates a fresh X25519 keypair (with ECDH P-256 fallback) via the native Web Crypto API with extractable set to false. HKDF-SHA-256 derives AES-256-GCM session keys strictly inside volatile RAM, so private key bytes cannot be exported or written to disk."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does P-256 SPAKE2+ pairing keep secret from the relay?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "During 6-character short-code pairing over the zero-disk Rust relay (relay-rs), the plaintext room code never leaves either browser. SPAKE2+ binds both peers to a password-authenticated key agreement while the relay only holds opaque encrypted handshake blobs in RAM for up to 120 seconds."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why compare the 60-digit spoken safety number before sending sensitive files?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The 60-digit safety number (SAS) is derived directly from the shared session keys of both peers. Reading it aloud over voice or confirming it on a trusted channel detects any man-in-the-middle key substitution immediately because a substituted key produces different digits."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are photos and videos stripped of hidden metadata before transfer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Images accepted into the chat are decoded and re-encoded through a browser canvas to WebP pixels only, stripping EXIF, GPS, XMP, and ICC metadata before encryption. Received video plays from in-memory blob URLs and is revoked immediately when the room is wiped."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Ephemeral Chat store transcripts, cookies, or keys on disk?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The chat app uses zero accounts, zero server transcripts, zero cookies, zero localStorage, zero IndexedDB, and zero service workers. Triggering Mutual Burn or closing the browser tab clears volatile memory and revokes active blob URLs immediately."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://nexuslink.gg/#organization",
+      "name": "Nexus Link",
+      "url": "https://nexuslink.gg/",
+      "logo": "https://nexuslink.gg/logo-1200x512.png"
+    }
+  ]
+}
+</script>
+<link rel="icon" type="image/svg+xml" href="/img/triquetra-icon.svg">
+<link rel="preload" href="/fonts/redhatdisplay.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script defer src="/p.js" data-site="ephemeral-chat" data-endpoint="https://nexus-pulse-murex.vercel.app/api/collect"></script>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to Content</a>
+
+<header class="topbar" id="top">
+  <div class="container topbar-inner">
+    <a class="brand" href="/" aria-label="Ephemeral Chat Home">
+      <img class="brand-mark" src="/img/triquetra-icon.svg" alt="" width="28" height="28">
+      <span class="brand-name">Ephemeral Chat</span>
+    </a>
+
+    <nav class="nav-links" id="primaryNav" aria-label="Primary">
+      <a href="/">Overview</a>
+      <a href="/security/" aria-current="page">Security</a>
+      <a href="/burn-after-reading/">Burn After Reading</a>
+      <a href="/#platforms">Platforms</a>
+      <a href="/#sovereign">Sovereign Groups</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="theme-mode-toggle" id="siteThemeToggle" type="button" aria-pressed="false" aria-label="Switch reading mode between Slate and Light">
+        <span class="mode-seg mode-seg-slate">Slate</span>
+        <span class="mode-sep" aria-hidden="true">|</span>
+        <span class="mode-seg mode-seg-light">Light</span>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/app.html" data-pulse-goal="launch_room_sec_nav">Launch Private Room</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle Menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="sub-hero" aria-labelledby="sec-title">
+    <div class="container sub-hero-inner">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Security Architecture</span>
+      </nav>
+      <p class="sub-kicker">X25519 Browser Encryption &amp; Zero-Trace Architecture</p>
+      <h1 id="sec-title">Private Browser Messaging Built in <span class="tone-sand">Volatile Tab RAM</span></h1>
+      <p class="section-lead">Ephemeral Chat is a zero-trace browser chat engineered so cryptographic keys never become exportable files, transcripts never hit a server database, and closing the tab erases the session completely.</p>
+      <div class="sub-hero-cta">
+        <a class="btn btn-primary" href="/app.html" data-pulse-goal="launch_room_sec_hero">Launch Private Room</a>
+        <a class="btn btn-secondary" href="/">Back to Home</a>
+        <a class="btn btn-secondary" href="/burn-after-reading/">Burn-After-Reading Guide</a>
+      </div>
+      <dl class="hero-stats sub-stats" aria-label="Security Primitives">
+        <div class="hero-stat">
+          <dt>Key Agreement</dt>
+          <dd>X25519 + P-256 SPAKE2+</dd>
+        </div>
+        <div class="hero-stat">
+          <dt>Symmetric Cipher</dt>
+          <dd>AES-256-GCM (Non-Extractable)</dd>
+        </div>
+        <div class="hero-stat">
+          <dt>Disk Persistence</dt>
+          <dd>0 Bytes / Zero Accounts</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="crypto-layers-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2 id="crypto-layers-title">Six Cryptographic Layers Protecting Every Session</h2>
+        <p class="section-lead">Every mechanism below runs natively inside your browser using the Web Crypto API and WebRTC DataChannels, with an 8,310-byte WebAssembly framing module (<code>eph_frame.wasm</code>) and transparent JS fallback.</p>
+      </div>
+
+      <div class="sub-grid">
+        <article class="truth-card sub-card" data-reveal>
+          <h3>Non-Extractable Web Crypto Keys</h3>
+          <p>Session keypairs and derived secrets (<code>X25519</code>, ECDH <code>P-256</code> fallback, <code>HKDF</code>, <code>HMAC</code>, and <code>AES-GCM</code>) are generated with <code>extractable: false</code>. Raw private key bytes remain sealed inside the browser cryptographic boundary and cannot be dumped by JavaScript.</p>
+        </article>
+
+        <article class="truth-card sub-card" data-reveal>
+          <h3>X25519 ECDH + AES-256-GCM</h3>
+          <p>An X25519 browser encryption chat handshake negotiates a fresh shared secret per room, expands it via HKDF-SHA-256, and seals every message, voice note, and file chunk with authenticated AES-256-GCM encryption directly between peers.</p>
+        </article>
+
+        <article class="truth-card sub-card" data-reveal>
+          <h3>P-256 SPAKE2+ Short-Code Pairing</h3>
+          <p>Pair using a 6-character code without sending the plaintext code to the relay. The zero-disk Rust <code>relay-rs</code> signaling service handles WebSocket push, Trickle ICE, and ephemeral HMAC-SHA1 TURN credentials with a 120-second RAM TTL.</p>
+        </article>
+
+        <article class="truth-card sub-card" data-reveal>
+          <h3>60-Digit Spoken Safety Number</h3>
+          <p>Both participants verify the 60-digit Short Authentication String (SAS) derived from their shared session keys over voice or a separate trusted channel. Any key interception changes the digits immediately before sensitive traffic moves.</p>
+        </article>
+
+        <article class="truth-card sub-card" data-reveal>
+          <h3>EXIF-Stripped WebP &amp; RAM Playback</h3>
+          <p>Images pass through a browser canvas re-encode to WebP pixels only, stripping EXIF, GPS, XMP, and ICC metadata prior to encryption. Encrypted file chunks and videos play strictly from in-memory <code>blob:</code> URLs revoked on wipe.</p>
+        </article>
+
+        <article class="truth-card sub-card" data-reveal>
+          <h3>Volatile Memory &amp; Mutual Burn</h3>
+          <p>Zero accounts, zero server transcripts, zero cookies, zero <code>localStorage</code>, zero <code>IndexedDB</code>, and zero service workers. Clicking Mutual Burn clears the DOM first, revokes every blob URL, and zeroes active volatile session references.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="spec-matrix-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2 id="spec-matrix-title">Measured Architecture Summary (v3.3.0)</h2>
+        <p class="section-lead">Concrete parameters observed in Ephemeral Chat v3.3.0 so security-conscious readers can verify every claim against the open source repository.</p>
+      </div>
+
+      <div class="table-wrap" role="region" aria-label="Security Architecture Specifications" tabindex="0" data-reveal>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Layer</th>
+              <th scope="col" class="col-featured">Implementation</th>
+              <th scope="col">Operational Property</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Browser Key Material</th>
+              <td class="col-featured">Web Crypto (<code>extractable: false</code>)</td>
+              <td>Private keys stay non-extractable in tab memory only</td>
+            </tr>
+            <tr>
+              <th scope="row">Key Agreement &amp; AEAD</th>
+              <td class="col-featured">X25519 (P-256 fallback) + AES-256-GCM</td>
+              <td>HKDF-SHA-256 derivation with authenticated ciphertext</td>
+            </tr>
+            <tr>
+              <th scope="row">Blind Pairing</th>
+              <td class="col-featured">P-256 SPAKE2+ (6-char code)</td>
+              <td>Plaintext room code never leaves either browser</td>
+            </tr>
+            <tr>
+              <th scope="row">Signaling Relay</th>
+              <td class="col-featured">Rust <code>relay-rs</code> (120 s RAM TTL)</td>
+              <td>Opaque blobs only, WebSocket push, Trickle ICE, ephemeral TURN</td>
+            </tr>
+            <tr>
+              <th scope="row">Packet Framing</th>
+              <td class="col-featured">8,310 B SIMD128 <code>eph_frame.wasm</code></td>
+              <td>Blood v0.0.22 WASM module with transparent JS fallback</td>
+            </tr>
+            <tr>
+              <th scope="row">Peer Verification</th>
+              <td class="col-featured">60-digit SAS (1:1 and Groups)</td>
+              <td>Spoken or out-of-band check detects middleman keys</td>
+            </tr>
+            <tr>
+              <th scope="row">Media Sanitization</th>
+              <td class="col-featured">Canvas WebP Re-encode</td>
+              <td>Strips EXIF, GPS, XMP, and ICC before encryption</td>
+            </tr>
+            <tr>
+              <th scope="row">Persistence</th>
+              <td class="col-featured">0 Bytes on Disk</td>
+              <td>No accounts, server transcripts, cookies, or service workers</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-cta-band truth-card" data-reveal>
+        <div>
+          <h2>Verify It Live Inside Your Browser</h2>
+          <p>Run the interactive X25519 + AES-256-GCM WebCrypto check on the home page or open a fresh private room right now with zero signup.</p>
+        </div>
+        <div class="sub-hero-cta">
+          <a class="btn btn-primary" href="/app.html" data-pulse-goal="launch_room_sec_band">Launch Private Room</a>
+          <a class="btn btn-secondary" href="/#security">Run Live WebCrypto Check</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="sec-faq-title">
+    <div class="container">
+      <div class="faq-block" data-reveal>
+        <h2 id="sec-faq-title">Security Architecture FAQ</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>How does X25519 browser encryption protect messages inside a tab?</summary>
+            <p>Each browser generates a fresh X25519 keypair (with ECDH P-256 fallback) via the native Web Crypto API with extractable set to false. HKDF-SHA-256 derives AES-256-GCM session keys strictly inside volatile RAM, so private key bytes cannot be exported or written to disk.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What does P-256 SPAKE2+ pairing keep secret from the relay?</summary>
+            <p>During 6-character short-code pairing over the zero-disk Rust relay (relay-rs), the plaintext room code never leaves either browser. SPAKE2+ binds both peers to a password-authenticated key agreement while the relay only holds opaque encrypted handshake blobs in RAM for up to 120 seconds.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Why compare the 60-digit spoken safety number before sending sensitive files?</summary>
+            <p>The 60-digit safety number (SAS) is derived directly from the shared session keys of both peers. Reading it aloud over voice or confirming it on a trusted channel detects any man-in-the-middle key substitution immediately because a substituted key produces different digits.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Are photos and videos stripped of hidden metadata before transfer?</summary>
+            <p>Images accepted into the chat are decoded and re-encoded through a browser canvas to WebP pixels only, stripping EXIF, GPS, XMP, and ICC metadata before encryption. Received video plays from in-memory blob URLs and is revoked immediately when the room is wiped.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does Ephemeral Chat store transcripts, cookies, or keys on disk?</summary>
+            <p>No. The chat app uses zero accounts, zero server transcripts, zero cookies, zero localStorage, zero IndexedDB, and zero service workers. Triggering Mutual Burn or closing the browser tab clears volatile memory and revokes active blob URLs immediately.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p class="footer-signature">Built and maintained by <a href="https://nexuslink.gg/" rel="noopener">Nexus Link</a>, a private engineering team in Gozo, Malta. Support: <a href="mailto:contact@nexuslink.gg">contact@nexuslink.gg</a> | <a href="tel:+35679974209">+356 79974209</a></p>
+  </div>
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <div class="brand">
+        <img class="brand-mark" src="/img/triquetra-icon.svg" alt="" width="26" height="26">
+        <span class="brand-name">Ephemeral Chat</span>
+      </div>
+      <p>Single-file WebCrypto rooms built strictly in browser memory.</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Product</h4>
+      <ul>
+        <li><a href="/">Home Overview</a></li>
+        <li><a href="/security/">Security Architecture</a></li>
+        <li><a href="/burn-after-reading/">Burn After Reading</a></li>
+        <li><a href="/app.html">Launch Private Room</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Nexus Link</h4>
+      <ul>
+        <li><a href="https://nexuslink.gg/" rel="noopener">Nexus Link Home</a></li>
+        <li><a href="https://nexuslink.gg/projects/ephemeral-chat/" rel="noopener">Ephemeral Chat Case Study</a></li>
+        <li><a href="https://github.com/nexuslinkproductions/ephemeral-chat" rel="noopener">GitHub Repository</a></li>
+        <li><a href="/llms.txt">AI Summary (llms.txt)</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Ecosystem</h4>
+      <ul>
+        <li><a href="https://www.maltakings.com/" rel="noopener">Malta Kings</a></li>
+        <li><a href="https://toolticker.tools/" rel="noopener">ToolTicker AI Index</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>Ephemeral Chat v3.3.0 by Nexus Link (Gozo, Malta) | Updated 2026-12-27</span>
+    <span>Zero Accounts. Zero Cookies. Zero Disk Writes.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -76,12 +76,73 @@
     } catch (_) {}
     return "browser";
   }
-  function netType() {
+  function netInfo() {
     try {
       var c = N.connection || N.mozConnection || N.webkitConnection;
       var t = c && typeof c.effectiveType === "string" ? c.effectiveType.toLowerCase() : "";
-      return /^(4g|3g|2g|slow-2g)$/.test(t) ? t : "";
-    } catch (_) { return ""; }
+      var nt = /^(4g|3g|2g|slow-2g)$/.test(t) ? t : "";
+      var rtt = c && typeof c.rtt === "number" && isFinite(c.rtt) && c.rtt >= 0 ? Math.round(c.rtt / 25) * 25 : 0;
+      var sd = !!(c && c.saveData);
+      return { netType: nt, rttMs: Math.min(10000, rtt), saveData: sd };
+    } catch (_) { return { netType: "", rttMs: 0, saveData: false }; }
+  }
+  var cachedModel = "";
+  try { cachedModel = sessionStorage.getItem("np_dm") || ""; } catch (_) {}
+  function syncDeviceModel() {
+    if (cachedModel) return cachedModel;
+    var ua = String(N.userAgent || "");
+    var dprVal = Math.round((W.devicePixelRatio || 1) * 10) / 10;
+    var vw = W.innerWidth || 0, vh = W.innerHeight || 0;
+    var am = ua.match(/Android [^;]+;\s*([^;)]+?)(?:\s+Build\/|\))/i);
+    if (am && am[1]) {
+      var cand = am[1].replace(/\s+/g, " ").trim();
+      if (cand && cand !== "K" && cand !== "Mobile" && cand !== "wv" && cand.length <= 48) {
+        cachedModel = cand;
+        try { sessionStorage.setItem("np_dm", cachedModel); } catch (_) {}
+        return cachedModel;
+      }
+    }
+    if (/iPhone/i.test(ua)) return "iPhone (" + vw + "x" + vh + " @" + dprVal + "x)";
+    if (/iPad/i.test(ua)) return "iPad (" + vw + "x" + vh + " @" + dprVal + "x)";
+    if (/Android/i.test(ua)) return "Android (" + vw + "x" + vh + " @" + dprVal + "x)";
+    return "";
+  }
+  try {
+    if (N.userAgentData && typeof N.userAgentData.getHighEntropyValues === "function" && /Android/i.test(N.userAgent || "")) {
+      N.userAgentData.getHighEntropyValues(["model"]).then(function (vals) {
+        var m = vals && typeof vals.model === "string" ? vals.model.replace(/\s+/g, " ").trim().slice(0, 48) : "";
+        if (m && m !== "K" && m !== "Mobile") {
+          cachedModel = m;
+          try { sessionStorage.setItem("np_dm", m); } catch (_) {}
+        }
+      }).catch(function () {});
+    }
+  } catch (_) {}
+  function hwInfo() {
+    var cpuCores = typeof N.hardwareConcurrency === "number" && isFinite(N.hardwareConcurrency) ? Math.max(1, Math.min(64, Math.round(N.hardwareConcurrency))) : 0;
+    var ramGb = typeof N.deviceMemory === "number" && isFinite(N.deviceMemory) ? Math.max(0.25, Math.min(32, N.deviceMemory)) : 0;
+    var dpr = Math.round((W.devicePixelRatio || 1) * 10) / 10;
+    var ni = netInfo();
+    var vw = W.innerWidth || 0;
+    var isMob = vw > 0 && vw <= 640;
+    var tier = "unknown";
+    if ((ramGb > 0 && ramGb <= 3) || (cpuCores > 0 && cpuCores <= 4 && isMob) || ni.netType === "2g" || ni.netType === "slow-2g" || ni.netType === "3g" || ni.saveData || ni.rttMs >= 400) {
+      tier = "low";
+    } else if (ramGb >= 8 || (cpuCores >= 8 && (ramGb === 0 || ramGb >= 6))) {
+      tier = "high";
+    } else if (ramGb > 0 || cpuCores > 0 || ni.netType !== "") {
+      tier = "mid";
+    }
+    return {
+      cpuCores: cpuCores,
+      ramGb: ramGb,
+      dpr: dpr,
+      netType: ni.netType,
+      rttMs: ni.rttMs,
+      saveData: ni.saveData,
+      deviceModel: syncDeviceModel(),
+      hwTier: tier
+    };
   }
 
   function scrubPii(val, max) {
@@ -380,8 +441,17 @@
         if (pv) ev.variant = pv;
       }
     }
-    var nt = netType();
-    if (nt) ev.netType = nt;
+    var hw = hwInfo();
+    if (hw.netType) ev.netType = hw.netType;
+    if (ev.type === "pageview" || ev.type === "diagnostic" || ev.type === "vital") {
+      if (hw.cpuCores) ev.cpuCores = hw.cpuCores;
+      if (hw.ramGb) ev.ramGb = hw.ramGb;
+      if (hw.dpr) ev.dpr = hw.dpr;
+      if (hw.rttMs) ev.rttMs = hw.rttMs;
+      if (hw.saveData) ev.saveData = true;
+      if (hw.deviceModel) ev.deviceModel = hw.deviceModel;
+      if (hw.hwTier) ev.hwTier = hw.hwTier;
+    }
     queue.push(ev);
     if (queue.length >= 8) flush();
     else if (!flushTimer) flushTimer = setTimeout(flush, 1800);

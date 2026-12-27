@@ -1,6 +1,8 @@
 # Ephemeral Chat v3: Full Technical and Product Digest
 
 Canonical URL: https://ephemeral.nexuslink.gg/
+Security Architecture: https://ephemeral.nexuslink.gg/security/ (Markdown: https://ephemeral.nexuslink.gg/security/index.md)
+Burn After Reading Guide: https://ephemeral.nexuslink.gg/burn-after-reading/ (Markdown: https://ephemeral.nexuslink.gg/burn-after-reading/index.md)
 Live App: https://ephemeral.nexuslink.gg/app.html
 Source Code: https://github.com/nexuslinkproductions/ephemeral-chat
 Publisher: Nexus Link (https://nexuslink.gg/)

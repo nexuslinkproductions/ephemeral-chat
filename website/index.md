@@ -13,6 +13,8 @@ dateModified: "2026-12-27"
 Open a disposable encrypted chat or temporary private chat room straight in browser RAM. Use encrypted chat without signup, verify 60 digits over X25519 browser encryption, send private browser messaging or anonymous encrypted voice chat, and trigger instant burn after reading on exit.
 
 - [Launch Private Room](https://ephemeral.nexuslink.gg/app.html)
+- [Security Architecture (X25519 & SPAKE2+)](https://ephemeral.nexuslink.gg/security/)
+- [Burn-After-Reading Guide](https://ephemeral.nexuslink.gg/burn-after-reading/)
 - [Download Offline HTML](https://ephemeral.nexuslink.gg/app.html)
 - [GitHub Source](https://github.com/nexuslinkproductions/ephemeral-chat)
 
