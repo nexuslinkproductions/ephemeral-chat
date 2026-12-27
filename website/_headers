@@ -33,6 +33,14 @@
   Cache-Control: public, max-age=300
   Access-Control-Allow-Origin: *
 
+/indexnow-key.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300
+
+/c3a7e19b5f2048d6a1e4c9b7f2d05814.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300
+
 /.well-known/*
   Access-Control-Allow-Origin: *
 
