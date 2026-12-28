@@ -1,6 +1,6 @@
 ---
-title: "X25519 Browser Encryption & Zero-Trace Security Architecture | Ephemeral Chat"
-description: "Explore how Ephemeral Chat combines X25519 browser encryption, AES-256-GCM, P-256 SPAKE2+, non-extractable Web Crypto keys, 60-digit safety verification, and EXIF-stripped file transfer for zero-trace private browser messaging."
+title: "X25519 Browser Encryption, Zero-Trace Chat & Private Browser Messaging | Ephemeral Chat"
+description: "X25519 browser encryption chat and zero-trace browser chat architecture. Private browser messaging in volatile RAM with AES-256-GCM, SPAKE2+, and 60-digit SAS."
 url: "https://ephemeral.nexuslink.gg/security/"
 canonical: "https://ephemeral.nexuslink.gg/security/"
 language: "en"
@@ -8,7 +8,7 @@ datePublished: "2026-12-27"
 dateModified: "2026-12-27"
 ---
 
-# X25519 Browser Encryption & Zero-Trace Security Architecture
+# X25519 Zero-Trace Browser Encryption & Private Browser Messaging
 
 Ephemeral Chat is a zero-trace browser chat engineered for private browser messaging strictly in volatile tab RAM. Cryptographic keys are never exportable, server transcripts do not exist, and closing the tab clears session memory completely.
 
@@ -17,7 +17,7 @@ Ephemeral Chat is a zero-trace browser chat engineered for private browser messa
 - [Burn-After-Reading Guide](https://ephemeral.nexuslink.gg/burn-after-reading/)
 - [GitHub Source](https://github.com/nexuslinkproductions/ephemeral-chat)
 
-## Six Cryptographic Layers Protecting Every Session
+## Six Cryptographic Layers for X25519 & Zero-Trace Browser Chat
 
 1. **Non-Extractable Web Crypto Keys**: `X25519`, ECDH `P-256` fallback, `HKDF`, `HMAC`, and `AES-GCM` keys are generated with `extractable: false`, keeping raw private key material sealed inside the browser cryptographic boundary.
 2. **X25519 ECDH + AES-256-GCM**: Fresh per-room key agreement expands through HKDF-SHA-256 to seal messages, voice notes, and file chunks with authenticated AES-256-GCM directly peer-to-peer.
