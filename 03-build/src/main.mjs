@@ -78,6 +78,20 @@ const pendingTransfers = new Map();
 let sessionObjectUrls = [];
 const activeBurnTimers = new Set();
 
+// ---- replies, reactions & emoji picker state ----
+const QUICK_EMOJIS = ['👍', '❤️', '😂', '🔥', '👀'];
+const MORE_EMOJIS = ['🎉', '🙌', '🤝', '💯', '✨', '😎', '🤔', '😢', '👏', '🙏', '⚡', '🔒'];
+const COMPOSER_EMOJIS = [
+  '👍', '❤️', '😂', '🔥', '👀', '✨', '😊', '😎',
+  '🙌', '🤝', '💯', '🎉', '🤔', '😢', '👏', '🙏',
+  '😉', '😍', '🥳', '😅', '🤯', '😴', '🫡', '🫶',
+  '⚡', '🔒', '🛡️', '✅', '🚀', '💬', '📎', '👋'
+];
+const msgIndex = new Map();
+let pendingReply = null;
+let openQuickBarEl = null;
+let safetyVerified = false;
+
 // ---- voice recorder state ----
 let voiceRecording = false;
 let voiceStream = null;
@@ -102,17 +116,21 @@ function cacheEls() {
     'connectBtn', 'offerIn', 'joinState', 'replyBtn', 'answerOut', 'copyReply', 'copyOffer',
     'shareOffer', 'shareReply', 'createInviteBtn', 'directLink', 'copyDirectLink', 'shareDirectLink', 'directLinkRow',
     'relayUrl', 'relayCreate', 'relayRoomCode', 'relayCopyCode', 'relayShareCode', 'relayInviteLink', 'relayCopyLink', 'relayShareLink',
-    'relayHostOut', 'relayHostState', 'relayRoomIn', 'relayJoin', 'relayJoinState', 'relayQr',
+    'relayHostOut', 'relayHostState', 'relayRoomIn', 'relayJoin', 'relayJoinState', 'relayQr', 'relayQrWrap', 'btnToggleRelayQr',
+    'btnShowManualCode', 'btnShowManualCodeJoin', 'btnBackToLink',
     'btnDrawer', 'btnCloseDrawer', 'drawer', 'scrim', 'btnLock', 'btnBurn', 'btnPanic', 'drawerSuite', 'toast',
     'btnCamo', 'btnDrawerCamo', 'btnCamoResume', 'btnCamoWipe', 'themePopover', 'btnTheme',
     'drawerRelayUrl', 'btnApplyRelay', 'btnClearRelay', 'drawerRelayState', 'buildShaStamp', 'btnCopyBuildSha',
     'btnUpdate', 'updateState', 'updateResult', 'btnUpdateGet', 'updateCmd', 'updateCmdCopy',
     'v4LiveBar', 'v4PresenceDot', 'v4PresenceText', 'v4TransportTag',
+    'v4VerifyPill', 'v4VerifyLabel', 'safetyModal', 'safetyModalTitle', 'safetyModalDesc', 'safetySasGrid', 'safetyCopyBtn', 'safetyConfirmBtn', 'safetyCloseBtn',
     'v4ToolsToggle', 'v4TtlPill', 'v4ToolsTray', 'v4TtlSelect',
     'v4QrBtn', 'v4QrBtnInline', 'v4LockBtn', 'v4LockBtnInline', 'v4NukeBtn',
     'v4NukeBanner', 'v4NukeText', 'v4NewRoomBtn',
     'v4FileBtn', 'v4FileInput', 'v4VoiceBtn', 'v4FileProgress',
     'liveTransferBar', 'liveTransferFill', 'liveVoiceBar', 'voiceRecTimer', 'voiceCancelBtn', 'voiceSendBtn',
+    'replyComposeBar', 'replyComposeWho', 'replyComposeText', 'replyCancelBtn',
+    'emojiPickerBar', 'btnEmojiPicker',
     'v4DropOverlay', 'v4QrModal', 'v4QrTitle', 'v4QrDesc', 'v4TransferQr', 'v4TransferLink', 'v4QrCopy', 'v4QrShare', 'v4QrClose'
   ];
   for (const id of ids) el[id] = $(id);
@@ -169,7 +187,19 @@ function setPhase(p) {
 function isLiveReady() {
   if (liveLocked || liveNuked) return false;
   if (v4Transport) return true;
-  return unlocked && Boolean(dc && dc.readyState === 'open');
+  return Boolean(dc && dc.readyState === 'open' && ckS);
+}
+
+function updateSafetyPill() {
+  if (!el.v4VerifyPill || !el.v4VerifyLabel) return;
+  if (!sasText || liveNuked) {
+    el.v4VerifyPill.hidden = true;
+    return;
+  }
+  const shortCode = sasText.slice(0, 5);
+  el.v4VerifyPill.hidden = false;
+  el.v4VerifyPill.classList.toggle('verified', safetyVerified);
+  el.v4VerifyLabel.textContent = safetyVerified ? 'Verified' : ('Unverified · ' + shortCode);
 }
 
 function updateLiveChrome() {
@@ -179,6 +209,7 @@ function updateLiveChrome() {
   if (el.chatSend) el.chatSend.disabled = disabled;
   if (el.v4FileBtn) el.v4FileBtn.disabled = disabled;
   if (el.v4VoiceBtn) el.v4VoiceBtn.disabled = disabled;
+  if (el.btnEmojiPicker) el.btnEmojiPicker.disabled = disabled;
   if (el.v4PresenceDot) {
     el.v4PresenceDot.classList.toggle('offline', !peerOnline || liveNuked);
     el.v4PresenceDot.classList.toggle('typing', peerTyping && !liveLocked && !liveNuked);
@@ -203,6 +234,7 @@ function updateLiveChrome() {
     }
   }
   if (el.v4NukeBanner) el.v4NukeBanner.hidden = !liveNuked;
+  updateSafetyPill();
 }
 
 // ---- crypto helpers ----
@@ -336,12 +368,21 @@ function bindChannel(ch) {
   ch.onopen = () => {
     peerOnline = true;
     transportLabel = 'P2P Direct';
-    addSys('P2P channel open. Verifying the safety number.');
+    if (ckS && !liveLocked && !liveNuked) {
+      unlocked = true;
+      setPhase('live');
+      addSys('Encrypted P2P channel active. Tap the shield badge to compare safety digits.');
+      for (const t of pendingFrames) addBubble({ mine: false, kind: 'text', text: t, ttlSec: 0 });
+      pendingFrames = [];
+    } else {
+      addSys('P2P channel open.');
+    }
     if (localConfirmed && !sasOkSent) {
       sasOkSent = true;
       sendMsg({ t: 'sas-ok' }).catch(() => { sasOkSent = false; });
     }
     updateLiveChrome();
+    if (el.chatInput && !el.chatInput.disabled) el.chatInput.focus();
   };
   ch.onmessage = (ev) => onFrame(ev.data);
   ch.onclose = () => {
@@ -391,11 +432,8 @@ function handleObj(obj) {
   if (!obj || typeof obj !== 'object') return;
   if (obj.t === 'sas-ok') {
     peerConfirmed = true;
+    if (safetyVerified) toast('Both sides verified the safety number.');
     maybeUnlock();
-    return;
-  }
-  if (!unlocked && obj.t !== 'lock' && obj.t !== 'nuke') {
-    addSys('Blocked an encrypted frame received before both sides verified safety numbers.');
     return;
   }
   handleLiveObj(obj, null);
@@ -482,7 +520,93 @@ function showTransferProgress(label, pct) {
   if (el.liveTransferFill) el.liveTransferFill.style.width = Math.max(0, Math.min(100, pct)) + '%';
 }
 
-// ---- rendering ----
+// ---- rendering, replies, reactions & emoji picker ----
+function closeQuickBar() {
+  if (openQuickBarEl) {
+    openQuickBarEl.hidden = true;
+    const more = openQuickBarEl.parentElement && openQuickBarEl.parentElement.querySelector('.quick-more-strip');
+    if (more) more.hidden = true;
+    openQuickBarEl = null;
+  }
+}
+
+function setPendingReply(target) {
+  if (!target || !target.id) {
+    pendingReply = null;
+    if (el.replyComposeBar) el.replyComposeBar.hidden = true;
+    return;
+  }
+  pendingReply = {
+    id: target.id,
+    who: target.who || 'Peer',
+    text: String(target.text || '').slice(0, 80)
+  };
+  if (el.replyComposeWho) el.replyComposeWho.textContent = 'Replying to ' + pendingReply.who;
+  if (el.replyComposeText) el.replyComposeText.textContent = pendingReply.text;
+  if (el.replyComposeBar) el.replyComposeBar.hidden = false;
+  closeQuickBar();
+  if (el.chatInput && !el.chatInput.disabled) el.chatInput.focus();
+}
+
+function applyReaction(targetId, emoji, actor) {
+  const entry = msgIndex.get(targetId);
+  if (!entry || !emoji) return;
+  let set = entry.reactions.get(emoji);
+  if (!set) {
+    set = new Set();
+    entry.reactions.set(emoji, set);
+  }
+  if (actor.on === false) set.delete(actor.who);
+  else if (actor.on === true) set.add(actor.who);
+  else {
+    if (set.has(actor.who)) set.delete(actor.who);
+    else set.add(actor.who);
+  }
+  if (set.size === 0) entry.reactions.delete(emoji);
+  renderReactions(targetId);
+}
+
+function toggleMyReaction(targetId, emoji) {
+  const entry = msgIndex.get(targetId);
+  if (!entry || !isLiveReady()) return;
+  const set = entry.reactions.get(emoji);
+  const nextOn = !(set && set.has('me'));
+  applyReaction(targetId, emoji, { who: 'me', on: nextOn });
+  sendLiveObj({ t: 'react', targetId, emoji, on: nextOn }, 1, 0).catch(() => {
+    toast('Could not send reaction');
+  });
+  closeQuickBar();
+}
+
+function renderReactions(targetId) {
+  const entry = msgIndex.get(targetId);
+  if (!entry || !entry.reactRow) return;
+  entry.reactRow.textContent = '';
+  for (const [emoji, actors] of entry.reactions.entries()) {
+    if (actors.size === 0) continue;
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'react-pill' + (actors.has('me') ? ' is-mine' : '');
+    pill.textContent = emoji + ' ' + actors.size;
+    pill.setAttribute('aria-label', emoji + ' ' + actors.size + ' reaction' + (actors.size === 1 ? '' : 's'));
+    pill.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMyReaction(targetId, emoji);
+    });
+    entry.reactRow.appendChild(pill);
+  }
+}
+
+function jumpToMessage(targetId) {
+  const entry = msgIndex.get(targetId);
+  if (!entry || !entry.bubble) return;
+  entry.bubble.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  entry.bubble.classList.remove('msg-highlight');
+  void entry.bubble.offsetWidth;
+  entry.bubble.classList.add('msg-highlight');
+  setTimeout(() => entry.bubble.classList.remove('msg-highlight'), 1400);
+}
+
 function addSys(text) {
   if (!el.chatLog) return;
   const div = document.createElement('div');
@@ -494,9 +618,20 @@ function addSys(text) {
 
 function addBubble(opts) {
   if (!el.chatLog) return;
+  const msgId = opts.id || ('m' + randHex(4));
+  const snippet = opts.kind === 'voice'
+    ? ('Voice note (' + fmtDur(opts.durationMs || 1000) + ')')
+    : (opts.kind === 'file' ? (opts.fileName || 'Encrypted file') : String(opts.text || '').slice(0, 80));
+  const whoLabel = opts.mine ? 'You' : 'Peer';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-wrap' + (opts.mine ? ' me' : '');
+  wrap.dataset.msgId = msgId;
+
   const div = document.createElement('div');
   div.className = 'msg' + (opts.mine ? ' me' : '');
   div.dataset.kind = opts.kind || 'text';
+  div.dataset.msgId = msgId;
   if (opts.seq != null) div.dataset.seq = String(opts.seq);
 
   const meta = document.createElement('div');
@@ -514,10 +649,29 @@ function addBubble(opts) {
   }
   div.appendChild(meta);
 
+  if (opts.replyTo && opts.replyTo.id) {
+    const quote = document.createElement('button');
+    quote.type = 'button';
+    quote.className = 'msg-reply-quote';
+    const qWho = document.createElement('span');
+    qWho.className = 'msg-reply-who';
+    qWho.textContent = opts.replyTo.who || 'Peer';
+    const qText = document.createElement('span');
+    qText.className = 'msg-reply-snippet';
+    qText.textContent = String(opts.replyTo.text || '').slice(0, 80);
+    quote.appendChild(qWho);
+    quote.appendChild(qText);
+    quote.addEventListener('click', (e) => {
+      e.stopPropagation();
+      jumpToMessage(opts.replyTo.id);
+    });
+    div.appendChild(quote);
+  }
+
   let objUrl = '';
   if (opts.kind === 'voice') {
-    const wrap = document.createElement('div');
-    wrap.className = 'v4-voice-card';
+    const wrapCard = document.createElement('div');
+    wrapCard.className = 'v4-voice-card';
     const head = document.createElement('div');
     head.className = 'v4-voice-head';
     const lbl = document.createElement('span');
@@ -530,17 +684,19 @@ function addBubble(opts) {
     saveLink.href = objUrl;
     saveLink.download = opts.fileName || ('voice-note.' + extForAudioMime(mime));
     saveLink.textContent = 'Save';
+    saveLink.addEventListener('click', (e) => e.stopPropagation());
     head.appendChild(lbl);
     head.appendChild(saveLink);
-    wrap.appendChild(head);
+    wrapCard.appendChild(head);
 
     const audio = document.createElement('audio');
     audio.controls = true;
     audio.setAttribute('playsinline', '');
     audio.preload = 'metadata';
     audio.src = objUrl;
-    wrap.appendChild(audio);
-    div.appendChild(wrap);
+    audio.addEventListener('click', (e) => e.stopPropagation());
+    wrapCard.appendChild(audio);
+    div.appendChild(wrapCard);
     scheduleBurn(div, opts.ttlSec || 0, ttlSpan, opts.bytes, objUrl);
   } else if (opts.kind === 'file') {
     const card = document.createElement('div');
@@ -567,6 +723,7 @@ function addBubble(opts) {
     a.href = objUrl;
     a.download = opts.fileName || 'file.bin';
     a.textContent = 'Save';
+    a.addEventListener('click', (e) => e.stopPropagation());
     row.appendChild(info);
     row.appendChild(a);
     card.appendChild(row);
@@ -580,7 +737,82 @@ function addBubble(opts) {
     scheduleBurn(div, opts.ttlSec || 0, ttlSpan, null, '');
   }
 
-  el.chatLog.appendChild(div);
+  const reactRow = document.createElement('div');
+  reactRow.className = 'msg-reactions';
+
+  const quickBar = document.createElement('div');
+  quickBar.className = 'msg-quick-bar';
+  quickBar.hidden = true;
+
+  const replyBtn = document.createElement('button');
+  replyBtn.type = 'button';
+  replyBtn.className = 'quick-reply-btn';
+  replyBtn.textContent = 'Reply';
+  replyBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setPendingReply({ id: msgId, who: whoLabel, text: snippet });
+  });
+  quickBar.appendChild(replyBtn);
+
+  for (const em of QUICK_EMOJIS) {
+    const eb = document.createElement('button');
+    eb.type = 'button';
+    eb.className = 'quick-emoji-btn';
+    eb.textContent = em;
+    eb.setAttribute('aria-label', 'React with ' + em);
+    eb.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMyReaction(msgId, em);
+    });
+    quickBar.appendChild(eb);
+  }
+
+  const moreStrip = document.createElement('div');
+  moreStrip.className = 'quick-more-strip';
+  moreStrip.hidden = true;
+  for (const em of MORE_EMOJIS) {
+    const mb = document.createElement('button');
+    mb.type = 'button';
+    mb.className = 'quick-emoji-btn';
+    mb.textContent = em;
+    mb.setAttribute('aria-label', 'React with ' + em);
+    mb.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMyReaction(msgId, em);
+    });
+    moreStrip.appendChild(mb);
+  }
+
+  const moreBtn = document.createElement('button');
+  moreBtn.type = 'button';
+  moreBtn.className = 'quick-emoji-btn';
+  moreBtn.textContent = '+';
+  moreBtn.setAttribute('aria-label', 'More emojis');
+  moreBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    moreStrip.hidden = !moreStrip.hidden;
+  });
+  quickBar.appendChild(moreBtn);
+
+  div.addEventListener('click', (e) => {
+    if (div.dataset.burned === 'true') return;
+    if (e.target && e.target.closest && e.target.closest('a, audio, .msg-reply-quote')) return;
+    e.stopPropagation();
+    const opening = quickBar.hidden;
+    closeQuickBar();
+    if (opening) {
+      quickBar.hidden = false;
+      openQuickBarEl = quickBar;
+    }
+  });
+
+  wrap.appendChild(div);
+  wrap.appendChild(reactRow);
+  wrap.appendChild(quickBar);
+  wrap.appendChild(moreStrip);
+
+  msgIndex.set(msgId, { wrap, bubble: div, reactRow, who: whoLabel, text: snippet, reactions: new Map() });
+  el.chatLog.appendChild(wrap);
   el.chatLog.scrollTop = el.chatLog.scrollHeight;
 }
 
@@ -592,13 +824,22 @@ function handleLiveObj(obj, meta) {
     peerTyping = false;
     updateLiveChrome();
     addBubble({
+      id: obj.id || ('m' + randHex(4)),
       mine: false,
       kind: 'text',
       text: String(obj.text || ''),
+      replyTo: obj.replyTo && obj.replyTo.id ? obj.replyTo : null,
       ttlSec: Number(obj.ttl || (meta && meta.ttlSec) || 0),
       seq,
       crcHex
     });
+  } else if (obj.t === 'react') {
+    if (obj.targetId && obj.emoji) {
+      applyReaction(String(obj.targetId), String(obj.emoji), { who: 'peer', on: obj.on });
+    }
+  } else if (obj.t === 'sas-ok') {
+    peerConfirmed = true;
+    if (safetyVerified) toast('Both sides verified the safety number.');
   } else if (obj.t === 'typing') {
     peerTyping = Boolean(obj.on);
     clearTimeout(peerTypingClearTimer);
@@ -636,6 +877,7 @@ function handleLiveObj(obj, meta) {
       let entry = pendingTransfers.get(id);
       if (!entry) {
         entry = {
+          msgId: obj.msgId ? String(obj.msgId) : ('m' + randHex(4)),
           kind: obj.kind === 'voice' ? 'voice' : 'file',
           name: String(obj.name || (obj.kind === 'voice' ? 'voice-note.webm' : 'file.bin')),
           mime: String(obj.mime || 'application/octet-stream'),
@@ -665,6 +907,7 @@ function handleLiveObj(obj, meta) {
       pendingTransfers.delete(id);
       if (entry.kind === 'voice') {
         addBubble({
+          id: entry.msgId,
           mine: false,
           kind: 'voice',
           bytes: merged,
@@ -677,6 +920,7 @@ function handleLiveObj(obj, meta) {
         });
       } else {
         addBubble({
+          id: entry.msgId,
           mine: false,
           kind: 'file',
           fileName: entry.name,
@@ -765,6 +1009,7 @@ async function sendBinaryChunks(bytes, meta) {
     return;
   }
   const id = randHex(6);
+  const msgId = 'm' + randHex(4);
   const total = Math.max(1, Math.ceil(bytes.length / CHUNK_SIZE));
   const frameType = meta.kind === 'voice' ? 2 : 3;
   const ttl = activeTtl;
@@ -778,6 +1023,7 @@ async function sendBinaryChunks(bytes, meta) {
         t: 'file-chunk',
         kind: meta.kind,
         id,
+        msgId,
         name: meta.name,
         mime: meta.mime,
         size: bytes.length,
@@ -791,6 +1037,7 @@ async function sendBinaryChunks(bytes, meta) {
     showTransferProgress('', 0);
     if (meta.kind === 'voice') {
       addBubble({
+        id: msgId,
         mine: true,
         kind: 'voice',
         bytes,
@@ -803,6 +1050,7 @@ async function sendBinaryChunks(bytes, meta) {
       });
     } else {
       addBubble({
+        id: msgId,
         mine: true,
         kind: 'file',
         fileName: meta.name,
@@ -1213,9 +1461,9 @@ async function relayCreate() {
     const link = base + '?signal=' + encodeURIComponent(relayUrl) + '#' + buildSlotFragment(relaySlot, relayWrapBytes);
     el.relayInviteLink.value = link;
     el.relayHostOut.hidden = false;
-    el.relayHostState.textContent = 'Room live. Waiting for the other person to join.';
+    el.relayHostState.textContent = 'Link ready. Waiting for peer to open...';
     el.relayHostState.classList.remove('err');
-    drawRelayQr(link);
+    if (el.relayQrWrap && !el.relayQrWrap.hidden) drawRelayQr(link);
     startPoll();
   } catch (e) {
     el.relayHostState.textContent = e && e.message ? e.message : 'Could not create the room';
@@ -1402,6 +1650,13 @@ function applyLiveBurn(reason, notifyPeer) {
 
   // Clear visible screen immediately (0ms), then zero key material and close sockets once nuke frame flushes.
   if (el.chatLog) el.chatLog.textContent = '';
+  msgIndex.clear();
+  setPendingReply(null);
+  closeQuickBar();
+  safetyVerified = false;
+  if (el.emojiPickerBar) el.emojiPickerBar.hidden = true;
+  if (el.btnEmojiPicker) el.btnEmojiPicker.setAttribute('aria-expanded', 'false');
+  if (el.safetyModal) el.safetyModal.hidden = true;
   if (el.chatInput) {
     el.chatInput.value = '';
     el.chatInput.style.height = '';
@@ -1475,6 +1730,18 @@ function resetSession(note) {
   v3SendChain = Promise.resolve();
   if (el.sasState) el.sasState.textContent = '';
   if (el.chatLog) el.chatLog.textContent = '';
+  msgIndex.clear();
+  setPendingReply(null);
+  closeQuickBar();
+  safetyVerified = false;
+  if (el.emojiPickerBar) el.emojiPickerBar.hidden = true;
+  if (el.btnEmojiPicker) el.btnEmojiPicker.setAttribute('aria-expanded', 'false');
+  if (el.safetyModal) el.safetyModal.hidden = true;
+  if (el.relayQrWrap) el.relayQrWrap.hidden = true;
+  if (el.btnToggleRelayQr) {
+    el.btnToggleRelayQr.setAttribute('aria-expanded', 'false');
+    el.btnToggleRelayQr.textContent = 'Show QR';
+  }
   if (el.chatInput) {
     el.chatInput.value = '';
     el.chatInput.style.height = '';
@@ -1544,14 +1811,60 @@ function openQrModal() {
   el.v4QrModal.hidden = false;
 }
 
+function openSafetyModal() {
+  if (!el.safetyModal || !sasText) return;
+  if (el.safetySasGrid) {
+    el.safetySasGrid.textContent = '';
+    for (const g of groupSas(sasText)) {
+      const cell = document.createElement('div');
+      cell.className = 'sas-cell';
+      cell.textContent = g;
+      el.safetySasGrid.appendChild(cell);
+    }
+  }
+  if (el.safetyModalTitle) {
+    el.safetyModalTitle.textContent = safetyVerified ? 'Safety Number Verified' : 'Safety Number';
+  }
+  if (el.safetyConfirmBtn) {
+    el.safetyConfirmBtn.textContent = safetyVerified ? 'Verified' : 'Mark Verified';
+    el.safetyConfirmBtn.disabled = safetyVerified;
+  }
+  el.safetyModal.hidden = false;
+}
+
+function buildComposerEmojiPicker() {
+  if (!el.emojiPickerBar) return;
+  el.emojiPickerBar.textContent = '';
+  for (const em of COMPOSER_EMOJIS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'emoji-pick-item';
+    b.textContent = em;
+    b.setAttribute('aria-label', 'Insert ' + em);
+    b.addEventListener('click', () => {
+      if (!el.chatInput || el.chatInput.disabled) return;
+      const start = el.chatInput.selectionStart ?? el.chatInput.value.length;
+      const end = el.chatInput.selectionEnd ?? start;
+      const val = el.chatInput.value;
+      el.chatInput.value = val.slice(0, start) + em + val.slice(end);
+      const nextPos = start + em.length;
+      try { el.chatInput.setSelectionRange(nextPos, nextPos); } catch (_) {}
+      autoResizeChatInput();
+      el.chatInput.focus();
+    });
+    el.emojiPickerBar.appendChild(b);
+  }
+}
+
 // ---- ui wiring ----
 function setMode(mode) {
+  const m = mode === 'direct' ? 'direct' : (mode === 'join' ? 'join' : 'relay');
   document.querySelectorAll('.mode-tab').forEach((b) => {
-    const on = b.dataset.mode === mode;
+    const on = b.dataset.mode === m;
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
   document.querySelectorAll('.mode-pane').forEach((p) => {
-    p.dataset.active = p.dataset.pane === mode ? 'true' : 'false';
+    p.dataset.active = p.dataset.pane === m ? 'true' : 'false';
   });
 }
 
@@ -1560,17 +1873,15 @@ function setRole(r) {
   document.querySelectorAll('[data-role]').forEach((b) => {
     b.setAttribute('aria-pressed', b.dataset.role === r ? 'true' : 'false');
   });
-  document.getElementById('hostPane').hidden = r !== 'host';
-  document.getElementById('joinPane').hidden = r !== 'join';
+  const hp = document.getElementById('hostPane');
+  const jp = document.getElementById('joinPane');
+  if (hp) hp.hidden = r !== 'host';
+  if (jp) jp.hidden = r !== 'join';
 }
 
 function setRRole(r) {
   rrole = r;
-  document.querySelectorAll('[data-rrole]').forEach((b) => {
-    b.setAttribute('aria-pressed', b.dataset.rrole === r ? 'true' : 'false');
-  });
-  document.getElementById('relayHostPane').hidden = r !== 'host';
-  document.getElementById('relayJoinPane').hidden = r !== 'join';
+  setMode(r === 'join' ? 'join' : 'relay');
 }
 
 let role_ui = 'host';
@@ -1703,6 +2014,69 @@ function wireEvents() {
   }
   el.relayCreate.addEventListener('click', relayCreate);
   el.relayJoin.addEventListener('click', relayJoin);
+  if (el.relayRoomIn) {
+    el.relayRoomIn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); el.relayJoin.click(); }
+    });
+  }
+  if (el.btnToggleRelayQr && el.relayQrWrap) {
+    el.btnToggleRelayQr.addEventListener('click', () => {
+      const opening = el.relayQrWrap.hidden;
+      el.relayQrWrap.hidden = !opening;
+      el.btnToggleRelayQr.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      el.btnToggleRelayQr.textContent = opening ? 'Hide QR' : 'Show QR';
+      if (opening && el.relayInviteLink && el.relayInviteLink.value) {
+        drawRelayQr(el.relayInviteLink.value);
+      }
+    });
+  }
+  if (el.btnShowManualCode) el.btnShowManualCode.addEventListener('click', () => setMode('direct'));
+  if (el.btnShowManualCodeJoin) el.btnShowManualCodeJoin.addEventListener('click', () => setMode('direct'));
+  if (el.btnBackToLink) el.btnBackToLink.addEventListener('click', () => setMode('relay'));
+
+  // Compact Safety Number Modal & Pill
+  if (el.v4VerifyPill) el.v4VerifyPill.addEventListener('click', openSafetyModal);
+  const closeSafety = () => { if (el.safetyModal) el.safetyModal.hidden = true; };
+  if (el.safetyCloseBtn) el.safetyCloseBtn.addEventListener('click', closeSafety);
+  if (el.safetyModal) {
+    el.safetyModal.addEventListener('click', (e) => { if (e.target === el.safetyModal) closeSafety(); });
+  }
+  if (el.safetyCopyBtn) {
+    el.safetyCopyBtn.addEventListener('click', () => copyText(sasText ? groupSas(sasText).join(' ') : '', 'Safety number copied', el.safetyCopyBtn, el.safetySasGrid, 'No safety number yet'));
+  }
+  if (el.safetyConfirmBtn) {
+    el.safetyConfirmBtn.addEventListener('click', () => {
+      safetyVerified = true;
+      localConfirmed = true;
+      updateSafetyPill();
+      if (isLiveReady()) {
+        sendLiveObj({ t: 'sas-ok' }, 1, 0).catch(() => {});
+      }
+      closeSafety();
+      toast('Safety number marked verified');
+    });
+  }
+
+  // Threaded Reply Cancel & Composer Emoji Picker
+  if (el.replyCancelBtn) el.replyCancelBtn.addEventListener('click', () => setPendingReply(null));
+  buildComposerEmojiPicker();
+  if (el.btnEmojiPicker && el.emojiPickerBar) {
+    el.btnEmojiPicker.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const opening = el.emojiPickerBar.hidden;
+      el.emojiPickerBar.hidden = !opening;
+      el.btnEmojiPicker.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (openQuickBarEl && (!e.target || !e.target.closest || !e.target.closest('.msg-wrap'))) {
+      closeQuickBar();
+    }
+    if (el.emojiPickerBar && !el.emojiPickerBar.hidden && e.target && !el.emojiPickerBar.contains(e.target) && e.target !== el.btnEmojiPicker && !el.btnEmojiPicker.contains(e.target)) {
+      el.emojiPickerBar.hidden = true;
+      if (el.btnEmojiPicker) el.btnEmojiPicker.setAttribute('aria-expanded', 'false');
+    }
+  });
 
   // Live chat controls (unified for v3 Direct Code and v4 Relay)
   el.chatSend.addEventListener('click', sendChat);
@@ -1832,6 +2206,10 @@ function wireEvents() {
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    if (el.safetyModal && !el.safetyModal.hidden) {
+      el.safetyModal.hidden = true;
+      return;
+    }
     if (el.v4QrModal && !el.v4QrModal.hidden) {
       el.v4QrModal.hidden = true;
       return;
@@ -1865,17 +2243,26 @@ async function sendChat() {
   if (!t || !isLiveReady()) return;
   try {
     const ttl = activeTtl;
-    const sentMeta = await sendLiveObj({ t: 'msg', text: t, ttl }, 1, ttl);
+    const msgId = 'm' + randHex(4);
+    const replyTo = pendingReply ? { id: pendingReply.id, who: pendingReply.who, text: pendingReply.text } : null;
+    const payload = { t: 'msg', id: msgId, text: t, ttl };
+    if (replyTo) payload.replyTo = replyTo;
+    const sentMeta = await sendLiveObj(payload, 1, ttl);
     addBubble({
+      id: msgId,
       mine: true,
       kind: 'text',
       text: t,
+      replyTo,
       ttlSec: ttl,
       seq: sentMeta && sentMeta.seq != null ? sentMeta.seq : null,
       crcHex: (sentMeta && sentMeta.crcHex) || ''
     });
+    setPendingReply(null);
     el.chatInput.value = '';
     autoResizeChatInput();
+    if (el.emojiPickerBar) el.emojiPickerBar.hidden = true;
+    if (el.btnEmojiPicker) el.btnEmojiPicker.setAttribute('aria-expanded', 'false');
     if (v4Transport && v4Transport.onTyping) v4Transport.onTyping(false);
     else sendMsg({ t: 'typing', on: false }).catch(() => {});
   } catch (e) {
@@ -2057,13 +2444,20 @@ window.__ephDrawQr = function (canvas, text) {
 // Unified bridge for v4 WASM + SPAKE2+ WS Relay controller
 window.__ephBridge = {
   DEFAULT_RELAY_URL,
-  attachV4Transport(adapter) {
+  async attachV4Transport(adapter) {
     v4Transport = adapter;
     ended = false;
     liveLocked = false;
     liveNuked = false;
+    safetyVerified = false;
     peerOnline = Boolean(adapter.peerOnline);
     transportLabel = adapter.transportLabel || 'E2EE Relay';
+    if (adapter.sasHex) {
+      try {
+        const th = await sha256(TE.encode('eph-v4-sas|' + adapter.sasHex));
+        sasText = await sasFrom(th);
+      } catch (_) {}
+    }
     setPhase('live');
     updateLiveChrome();
     if (el.chatInput && !el.chatInput.disabled) el.chatInput.focus();

@@ -121,7 +121,8 @@
 
   // Layout size, not getBoundingClientRect: scroll transforms must not leak into the backing store.
   function fitCanvas(cv, ctx) {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const isMobile = window.innerWidth <= 860;
+    const dpr = Math.min(isMobile ? 1.25 : 1.75, window.devicePixelRatio || 1);
     const w = Math.max(1, cv.clientWidth);
     const h = Math.max(1, cv.clientHeight);
     cv.width = Math.round(w * dpr);
@@ -154,16 +155,24 @@
     let pointerY = 0.34;
     let rafHero = 0;
 
+    let heroW = 320;
+    let heroH = 240;
+
     function resizeHero() {
+      const isMobile = window.innerWidth <= 860;
+      const dpr = Math.min(isMobile ? 1.25 : 1.75, window.devicePixelRatio || 1);
       const rect = heroAmbient.getBoundingClientRect();
-      heroAmbient.width = Math.max(320, Math.floor(rect.width));
-      heroAmbient.height = Math.max(240, Math.floor(rect.height));
+      heroW = Math.max(320, Math.floor(rect.width));
+      heroH = Math.max(240, Math.floor(rect.height));
+      heroAmbient.width = Math.round(heroW * dpr);
+      heroAmbient.height = Math.round(heroH * dpr);
+      hCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawHeroAmbient();
     }
 
     function drawHeroAmbient() {
-      const w = heroAmbient.width;
-      const h = heroAmbient.height;
+      const w = heroW;
+      const h = heroH;
       const slate = isSlateMode();
       const pal = sitePalette();
       hCtx.clearRect(0, 0, w, h);
@@ -1134,18 +1143,34 @@
     let simState = makeAnimState(360, 480, true);
     let simTick = 0;
     let simVisible = true;
+    let simW = 360;
+    let simH = 480;
 
     function resizeSimCanvas() {
+      const isMobile = window.innerWidth <= 860;
+      const dpr = Math.min(isMobile ? 1.25 : 1.75, window.devicePixelRatio || 1);
       const rect = simCanvas.getBoundingClientRect();
-      simCanvas.width = Math.max(260, Math.floor(rect.width));
-      simCanvas.height = Math.max(320, Math.floor(rect.height));
-      simState = makeAnimState(simCanvas.width, simCanvas.height, true);
-      renderSimFrame();
+      simW = Math.max(260, Math.floor(rect.width));
+      simH = Math.max(320, Math.floor(rect.height));
+      simCanvas.width = Math.round(simW * dpr);
+      simCanvas.height = Math.round(simH * dpr);
+      sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      simState = makeAnimState(simW, simH, true);
+      if (activeSimTheme === "matrix-rain") {
+        sCtx.fillStyle = "#040f09";
+        sCtx.fillRect(0, 0, simW, simH);
+        for (let pre = 0; pre < 14; pre++) {
+          simTick += 1;
+          paintAnyTheme(sCtx, activeSimTheme, simW, simH, simTick, simState, true);
+        }
+      } else {
+        renderSimFrame();
+      }
     }
 
     function renderSimFrame() {
       simTick += 1;
-      paintAnyTheme(sCtx, activeSimTheme, simCanvas.width, simCanvas.height, simTick, simState, true);
+      paintAnyTheme(sCtx, activeSimTheme, simW, simH, simTick, simState, true);
     }
 
     forceRenderSim = renderSimFrame;

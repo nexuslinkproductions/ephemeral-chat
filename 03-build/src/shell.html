@@ -179,21 +179,82 @@
         <div class="forge-panel" id="forgePanel">
           <div class="pixel-wipe" id="forgeWipe" aria-hidden="true"></div>
           <div class="mode-tabs" role="tablist" aria-label="Connection mode">
-            <button class="mode-tab" type="button" role="tab" data-mode="direct" aria-selected="true">Direct code</button>
-            <button class="mode-tab" type="button" role="tab" data-mode="relay" aria-selected="false">Relay room</button>
+            <button class="mode-tab" type="button" role="tab" data-mode="relay" aria-selected="true">Start Private Chat</button>
+            <button class="mode-tab" type="button" role="tab" data-mode="join" aria-selected="false">Join</button>
           </div>
 
-          <div class="mode-pane" data-pane="direct" data-active="true" role="tabpanel">
+          <div class="mode-pane" data-pane="relay" data-active="true" role="tabpanel">
+            <div id="relayHostPane">
+              <button class="btn primary cta-wide" id="relayCreate" type="button">Create Encrypted Link</button>
+              <p class="hint" style="text-align:center">Keys stay in browser RAM. One tap creates a temporary encrypted link.</p>
+              <div class="invite-share-card" id="relayHostOut" hidden>
+                <input class="invite-link-input" id="relayInviteLink" type="text" readonly aria-label="Temporary encrypted invite link">
+                <div class="invite-cta-row">
+                  <button class="btn primary small" id="relayCopyLink" type="button">Copy Link</button>
+                  <button class="btn small share-btn" id="relayShareLink" type="button" hidden>Share</button>
+                  <button class="btn ghost small" id="btnToggleRelayQr" type="button" aria-expanded="false" aria-controls="relayQrWrap">Show QR</button>
+                </div>
+                <div class="invite-code-pill-row">
+                  <div class="invite-code-meta">
+                    <span>Code</span>
+                    <strong id="relayRoomCode" aria-label="Room code"></strong>
+                  </div>
+                  <div class="invite-code-actions">
+                    <button class="btn ghost small" id="relayCopyCode" type="button">Copy</button>
+                    <button class="btn ghost small share-btn" id="relayShareCode" type="button" hidden>Share</button>
+                  </div>
+                </div>
+                <div class="relay-qr-wrap" id="relayQrWrap" hidden>
+                  <canvas id="relayQr" width="0" height="0" aria-label="Invite QR code"></canvas>
+                </div>
+                <p class="state-line" id="relayHostState" aria-live="polite" style="margin:0"></p>
+              </div>
+            </div>
+
+            <details class="relay-advanced">
+              <summary>Custom signal server (optional)</summary>
+              <div class="field" style="margin-bottom:4px">
+                <input id="relayUrl" type="url" placeholder="https://ephemeral-relay.aleksbusiness1.workers.dev" spellcheck="false" autocomplete="off" aria-label="Signal server URL">
+                <p class="hint">Uses our zero-disk RAM relay by default, or point at your own <code>ephemeral-relay-rs</code> server. Only encrypted ciphertext passes through.</p>
+                <p class="v4-spake-status" id="v4SpakeStatus" aria-live="polite"></p>
+              </div>
+            </details>
+
+            <div class="manual-code-footer">
+              <button class="link-switch-btn" id="btnShowManualCode" type="button">Manual Offline Code (No Relay)</button>
+            </div>
+          </div>
+
+          <div class="mode-pane" data-pane="join" role="tabpanel">
+            <div id="relayJoinPane">
+              <div class="field">
+                <div class="field-head"><span>6-character room code</span></div>
+                <input id="relayRoomIn" type="text" placeholder="K7M-2QD" spellcheck="false" autocomplete="off" aria-label="Room code">
+                <button class="btn primary cta-wide field-action" id="relayJoin" type="button">Join Room</button>
+                <p class="state-line" id="relayJoinState" aria-live="polite"></p>
+                <p class="hint">Have an encrypted invite link? Just tap it to connect automatically.</p>
+              </div>
+            </div>
+            <div class="manual-code-footer">
+              <button class="link-switch-btn" id="btnShowManualCodeJoin" type="button">Manual Offline Code (No Relay)</button>
+            </div>
+          </div>
+
+          <div class="mode-pane" data-pane="direct" role="tabpanel">
+            <div class="manual-back-row">
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:0.06em">Offline SDP mode</span>
+              <button class="link-switch-btn" id="btnBackToLink" type="button">Back to Encrypted Link</button>
+            </div>
             <div class="role-row" role="group" aria-label="Role">
               <button class="role-btn" type="button" data-role="host" aria-pressed="true">Create invite</button>
               <button class="role-btn" type="button" data-role="join" aria-pressed="false">Join session</button>
             </div>
 
             <div id="hostPane">
-              <button class="btn primary" id="createInviteBtn" type="button" style="margin-bottom:16px">Create invite</button>
+              <button class="btn primary cta-wide" id="createInviteBtn" type="button" style="margin-bottom:16px">Create offline invite</button>
               <div class="field">
                 <div class="field-head"><span>1. Your invite</span><span class="field-tools"><button class="btn ghost small" id="copyOffer" type="button">Copy</button><button class="btn ghost small share-btn" id="shareOffer" type="button" hidden>Share</button></span></div>
-                <textarea id="offerOut" readonly placeholder="Press Create invite to generate" spellcheck="false" aria-label="Invite code"></textarea>
+                <textarea id="offerOut" readonly placeholder="Press Create offline invite to generate" spellcheck="false" aria-label="Invite code"></textarea>
                 <p class="hint" id="offerState">Send this over any channel, then paste their reply below.</p>
                 <div class="link-row" id="directLinkRow" hidden>
                   <input id="directLink" type="text" readonly aria-label="One click invite link">
@@ -220,46 +281,6 @@
                 <div class="field-head"><span>2. Your reply</span><span class="field-tools"><button class="btn ghost small" id="copyReply" type="button">Copy</button><button class="btn ghost small share-btn" id="shareReply" type="button" hidden>Share</button></span></div>
                 <textarea id="answerOut" readonly placeholder="Your reply appears here" spellcheck="false" aria-label="Reply code"></textarea>
                 <p class="hint">Send this back. It carries your keys and the answer.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="mode-pane" data-pane="relay" role="tabpanel">
-            <div class="field">
-              <div class="field-head"><span>Signal server (RAM-only WS + ICE)</span></div>
-              <input id="relayUrl" type="url" placeholder="https://ephemeral-relay.aleksbusiness1.workers.dev" spellcheck="false" autocomplete="off" aria-label="Signal server URL">
-              <p class="hint">Uses the built-in zero-disk RAM relay by default, or point at your own <code>ephemeral-relay-rs</code> server. Only encrypted ciphertext passes through.</p>
-              <p class="v4-spake-status" id="v4SpakeStatus" aria-live="polite"></p>
-            </div>
-            <div class="role-row" role="group" aria-label="Role">
-              <button class="role-btn" type="button" data-rrole="host" aria-pressed="true">Host a room</button>
-              <button class="role-btn" type="button" data-rrole="join" aria-pressed="false">Join a room</button>
-            </div>
-
-            <div id="relayHostPane">
-              <button class="btn primary" id="relayCreate" type="button">Create room</button>
-              <div id="relayHostOut" hidden>
-                <div class="room-code-wrap">
-                  <div class="room-code" id="relayRoomCode" aria-label="Room code"></div>
-                  <button class="btn ghost small" id="relayCopyCode" type="button">Copy code</button>
-                  <button class="btn ghost small share-btn" id="relayShareCode" type="button" hidden>Share</button>
-                </div>
-                <div class="link-row">
-                  <input id="relayInviteLink" type="text" readonly aria-label="Invite link">
-                  <button class="btn small" id="relayCopyLink" type="button">Copy link</button>
-                  <button class="btn ghost small share-btn" id="relayShareLink" type="button" hidden>Share</button>
-                </div>
-                <canvas id="relayQr" width="0" height="0" hidden aria-label="Invite QR code" style="margin-top:12px;border-radius:8px"></canvas>
-                <p class="state-line" id="relayHostState" aria-live="polite"></p>
-              </div>
-            </div>
-
-            <div id="relayJoinPane" hidden>
-              <div class="field">
-                <div class="field-head"><span>Room code</span></div>
-                <input id="relayRoomIn" type="text" placeholder="K7M-2QD" spellcheck="false" autocomplete="off" aria-label="Room code">
-                <button class="btn primary field-action" id="relayJoin" type="button">Join room</button>
-                <p class="state-line" id="relayJoinState" aria-live="polite"></p>
               </div>
             </div>
           </div>
@@ -301,6 +322,10 @@
               <span id="v4PresenceText">Waiting for peer</span>
             </span>
             <span class="v4-transport-tag" id="v4TransportTag">Idle</span>
+            <button class="verify-pill" id="v4VerifyPill" type="button" title="Compare 60-digit safety number" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12.5l1.8 1.8 3.6-4.2"/></svg>
+              <span id="v4VerifyLabel">Unverified</span>
+            </button>
           </div>
           <div class="v4-live-actions">
             <button class="v4-bar-btn" id="v4ToolsToggle" type="button" aria-expanded="false" aria-controls="v4ToolsTray" title="Room tools (Burn timer, Device QR, Lock)">Tools<span class="v4-ttl-pill" id="v4TtlPill" hidden></span></button>
@@ -349,6 +374,14 @@
         </div>
 
         <footer class="composer">
+          <div class="reply-compose-bar" id="replyComposeBar" hidden>
+            <div class="reply-compose-meta">
+              <strong id="replyComposeWho">Replying to Peer</strong>
+              <span id="replyComposeText"></span>
+            </div>
+            <button class="reply-cancel-btn" id="replyCancelBtn" type="button" aria-label="Cancel reply">&times;</button>
+          </div>
+          <div class="emoji-picker-bar" id="emojiPickerBar" role="group" aria-label="Insert emoji" hidden></div>
           <div class="composer-row">
             <button class="composer-icon-btn" id="v4FileBtn" type="button" aria-label="Attach photo or file" title="Attach photo or file (encrypted P2P)">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
@@ -356,6 +389,9 @@
             <input id="v4FileInput" type="file" hidden aria-label="Choose photo or file to encrypt and send">
             <button class="composer-icon-btn" id="v4VoiceBtn" type="button" aria-label="Record voice note" aria-pressed="false" title="Tap to record voice note">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+            </button>
+            <button class="composer-icon-btn" id="btnEmojiPicker" type="button" aria-label="Insert emoji" aria-expanded="false" aria-controls="emojiPickerBar" title="Insert emoji">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.6 2.2 2.2 3.5 2.2s2.5-.6 3.5-2.2"/><circle cx="9" cy="10" r="0.8" fill="currentColor"/><circle cx="15" cy="10" r="0.8" fill="currentColor"/></svg>
             </button>
             <textarea id="chatInput" rows="1" placeholder="Encrypted message..." aria-label="Message" disabled></textarea>
             <button class="btn primary composer-send-btn" id="chatSend" type="button" disabled>Send</button>
@@ -376,6 +412,18 @@
           <button class="btn ghost small share-btn" id="v4QrShare" type="button" hidden>Share</button>
         </div>
         <button class="btn ghost small" id="v4QrClose" type="button">Close</button>
+      </div>
+    </div>
+    <div class="v4-qr-modal" id="safetyModal" hidden role="dialog" aria-label="Safety number verification">
+      <div class="v4-qr-box">
+        <h3 id="safetyModalTitle">Safety Number</h3>
+        <p id="safetyModalDesc">Optional check: compare these 60 digits with the other person over voice or in person.</p>
+        <div class="safety-sas-grid" id="safetySasGrid" aria-label="60-digit safety number"></div>
+        <div class="safety-modal-actions">
+          <button class="btn ghost small" id="safetyCopyBtn" type="button">Copy</button>
+          <button class="btn primary small" id="safetyConfirmBtn" type="button">Mark Verified</button>
+          <button class="btn ghost small" id="safetyCloseBtn" type="button">Close</button>
+        </div>
       </div>
     </div>
   </main>

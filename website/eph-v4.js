@@ -173,15 +173,41 @@
     });
   }
 
-  function buildShareLink() {
+  async function buildEncryptedLink() {
     const base = location.href.split("#")[0].split("?")[0];
-    const sig = encodeURIComponent(st.relayHttp || DEFAULT_RELAY);
+    const relay = st.relayHttp || DEFAULT_RELAY;
     if (st.codeClean) {
-      return base + "?signal=" + sig + "#code=" + st.codeClean;
+      const linkKey = crypto.getRandomValues(new Uint8Array(32));
+      const payload = { c: st.codeClean, r: relay, t: Date.now() };
+      const env = await sealJsonEnv(linkKey, payload);
+      return base + "#link=" + b64u(linkKey) + "." + env.iv + "." + env.ct;
     }
     if (st.slot && st.wrapBytes) {
-      return base + "?signal=" + sig + "#slot=" + st.slot + "." + b64u(st.wrapBytes);
+      return base + "?signal=" + encodeURIComponent(relay) + "#slot=" + st.slot + "." + b64u(st.wrapBytes);
     }
+    return base;
+  }
+
+  async function openEncryptedLink(hash) {
+    const body = String(hash || "").slice(6).split("&")[0];
+    const parts = body.split(".");
+    if (parts.length !== 3) return null;
+    const linkKey = ub64u(parts[0]);
+    if (linkKey.length !== 32) return null;
+    try {
+      const obj = await openJsonEnv(linkKey, { iv: parts[1], ct: parts[2] });
+      if (!obj || typeof obj.c !== "string") return null;
+      return { code: obj.c, relay: typeof obj.r === "string" ? obj.r : DEFAULT_RELAY };
+    } finally {
+      try { linkKey.fill(0); } catch (_) {}
+    }
+  }
+
+  function buildShareLink() {
+    if (st._lastEncryptedLink) return st._lastEncryptedLink;
+    const base = location.href.split("#")[0].split("?")[0];
+    const sig = encodeURIComponent(st.relayHttp || DEFAULT_RELAY);
+    if (st.codeClean) return base + "?signal=" + sig + "#code=" + st.codeClean;
     return base;
   }
 
@@ -401,9 +427,10 @@
     setStatus("SPAKE2+ verified. FP " + fp, false);
 
     if (window.__ephBridge) {
-      window.__ephBridge.attachV4Transport({
+      await window.__ephBridge.attachV4Transport({
         mode: "v4",
         peerOnline: true,
+        sasHex: keys.sasHex,
         transportLabel: st.dcOpen ? "P2P Direct" : "E2EE Relay",
         sendObj: (obj, frameType, ttlSec) => sendPayload(frameType || 1, ttlSec || 0, obj),
         lock: sendLockOverRelay,
@@ -412,7 +439,7 @@
         getShareInfo: () => ({ link: buildShareLink(), code: fmtCode(st.codeClean) }),
         reset: cleanupTransport
       });
-      window.__ephBridge.addSys("SPAKE2+ P-256 verified over RAM-only relay. Fingerprint: " + fp);
+      window.__ephBridge.addSys("Encrypted room live. Tap the shield badge above to compare safety digits.");
     }
     maybeSendRtcOffer();
   }
@@ -426,7 +453,7 @@
       }
       st.peerOnline = (msg.peers || 1) >= 2;
       if (st.role === "host") {
-        setStatus("Room live (" + fmtCode(st.codeClean) + "). Waiting for peer to join.", false);
+        setStatus("Link ready. Waiting for peer to open...", false);
         await startSpakeRound();
       } else {
         setStatus("Joined room. Running SPAKE2+ handshake...", false);
@@ -562,12 +589,16 @@
       st.wrapBytes = mat.wrapBytes;
       const codeEl = $("relayRoomCode");
       if (codeEl) codeEl.textContent = fmtCode(mat.clean);
-      const link = buildShareLink();
+      st.relayHttp = urls.http;
+      st.relayWs = urls.ws;
+      const link = await buildEncryptedLink();
+      st._lastEncryptedLink = link;
       const linkEl = $("relayInviteLink");
       if (linkEl) linkEl.value = link;
       const hostOut = $("relayHostOut");
       if (hostOut) hostOut.hidden = false;
-      drawQrTo("relayQr", link);
+      const qrWrap = $("relayQrWrap");
+      if (qrWrap && !qrWrap.hidden) drawQrTo("relayQr", link);
       setStatus("Connecting to zero-disk relay...", false);
       connectWs(urls);
     } catch (e) {
@@ -609,12 +640,27 @@
     }
 
     const hash = location.hash || "";
-    if (hash.startsWith("#code=")) {
+    if (hash.startsWith("#link=")) {
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
+      openEncryptedLink(hash).then((parsed) => {
+        if (!parsed || normalizeCode(parsed.code).length !== 6) {
+          setStatus("Encrypted invite link could not be opened.", true);
+          return;
+        }
+        if ($("relayUrl")) $("relayUrl").value = parsed.relay;
+        if ($("relayRoomIn")) $("relayRoomIn").value = parsed.code;
+        if (window.__ephBridge) {
+          window.__ephBridge.setMode("join");
+        }
+        joinRoomV4();
+      }).catch(() => {
+        setStatus("Encrypted invite link could not be opened.", true);
+      });
+    } else if (hash.startsWith("#code=")) {
       const c = hash.slice(6).split("&")[0];
       if ($("relayRoomIn")) $("relayRoomIn").value = c;
       if (window.__ephBridge) {
-        window.__ephBridge.setMode("relay");
-        window.__ephBridge.setRRole("join");
+        window.__ephBridge.setMode("join");
       }
       try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
       if (normalizeCode(c).length === 6) {
