@@ -2554,10 +2554,10 @@ body.phase-live .toast { bottom: 86px; }
       <div class="build-stamp">
         <div class="build-stamp-row">
           <span>Version <strong>v3.4.0</strong></span>
-          <span>Commit <strong>bd1bed3</strong></span>
+          <span>Commit <strong>850b08e</strong></span>
         </div>
         <div class="build-stamp-hash">
-          <code id="buildShaStamp" title="Deterministic source bundle SHA-256">18d1d007f9fcef0ec7176c93af2a4e2b81b05d734bb79d0b9050e2c3a6ddedd3</code>
+          <code id="buildShaStamp" title="Deterministic source bundle SHA-256">add9ac2f69a6558cee110cc99c4cda98d0c701945681c7c115c8852bc8352d27</code>
           <button class="btn ghost small" id="btnCopyBuildSha" type="button">Copy</button>
         </div>
       </div>
@@ -2565,7 +2565,7 @@ body.phase-live .toast { bottom: 86px; }
 
     <div class="drawer-sec">
       <h3>Updates</h3>
-      <p>Version 3.4.0, build bd1bed3. Nothing is checked until you press the button. Pressing it shows your IP address to GitHub.</p>
+      <p>Version 3.4.0, build 850b08e. Nothing is checked until you press the button. Pressing it shows your IP address to GitHub.</p>
       <div class="stack">
         <button class="btn" id="btnUpdate" type="button">Check for Updates</button>
       </div>
@@ -4240,7 +4240,7 @@ async function checkSameOrigin(currentCommit, fetchFn) {
     commit: m.commit,
     sha256: m.sha256,
     version: m.version || '',
-    url: new URL('./ephemeral-chat-v3.html', location.href).href,
+    url: new URL('./ephemeral-chat-v3.bin', location.href).href,
     source: 'origin'
   };
 }
@@ -4296,8 +4296,8 @@ async function downloadVerified(update, fetchFn = fetch) {
 
 // Filled in by build-v3.mjs.
 const APP_VERSION = '3.4.0';
-const APP_COMMIT = 'bd1bed3';
-const APP_BUILD_SHA256 = '18d1d007f9fcef0ec7176c93af2a4e2b81b05d734bb79d0b9050e2c3a6ddedd3';
+const APP_COMMIT = '850b08e';
+const APP_BUILD_SHA256 = 'add9ac2f69a6558cee110cc99c4cda98d0c701945681c7c115c8852bc8352d27';
 const LAUNCHER_RAW = 'https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/';
 const DEFAULT_RELAY_URL = 'https://ephemeral-relay.aleksbusiness1.workers.dev';
 
