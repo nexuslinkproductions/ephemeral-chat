@@ -115,6 +115,7 @@ if (existsSync(webDir)) {
   const webAppHtml = renderHtml(true);
   writeFileSync(join(webDir, 'app.html'), webAppHtml);
   writeFileSync(join(webDir, 'ephemeral-chat-v3.html'), html);
+  writeFileSync(join(webDir, 'ephemeral-chat-v3.bin'), html);
   writeFileSync(join(webDir, 'latest.json'), manifestJson);
 }
 

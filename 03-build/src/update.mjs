@@ -52,7 +52,7 @@ async function checkSameOrigin(currentCommit, fetchFn) {
     commit: m.commit,
     sha256: m.sha256,
     version: m.version || '',
-    url: new URL('./ephemeral-chat-v3.html', location.href).href,
+    url: new URL('./ephemeral-chat-v3.bin', location.href).href,
     source: 'origin'
   };
 }

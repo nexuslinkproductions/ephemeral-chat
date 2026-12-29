@@ -27,8 +27,21 @@
   Cache-Control: no-store
   Access-Control-Allow-Origin: *
 
+/ephemeral-chat-v3.bin
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment; filename="ephemeral-chat-v3.html"
+  Cache-Control: no-store
+  Access-Control-Allow-Origin: *
+
+/ephemeral-chat-v3
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment; filename="ephemeral-chat-v3.html"
+  Cache-Control: no-store
+  Access-Control-Allow-Origin: *
+
 /ephemeral-chat-v3.html
-  Content-Type: text/html; charset=utf-8
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment; filename="ephemeral-chat-v3.html"
   Cache-Control: no-store
   Access-Control-Allow-Origin: *
 

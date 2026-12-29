@@ -58,7 +58,7 @@ test('same-origin manifest is preferred over GitHub and HTML SPA fallback is rej
       if (url === 'https://ephemeral.nexuslink.gg/latest.json') {
         return new Response(JSON.stringify(manifest), { headers: { 'content-type': 'application/json; charset=utf-8' } });
       }
-      if (url === 'https://ephemeral.nexuslink.gg/ephemeral-chat-v3.html') {
+      if (url === 'https://ephemeral.nexuslink.gg/ephemeral-chat-v3.bin') {
         return new Response('origin app');
       }
       return new Response('unexpected', { status: 500 });
@@ -66,7 +66,7 @@ test('same-origin manifest is preferred over GitHub and HTML SPA fallback is rej
     const u = await checkForUpdate('7654321', originFetch);
     assert.equal(u.source, 'origin');
     assert.equal(u.upToDate, false);
-    assert.equal(u.url, 'https://ephemeral.nexuslink.gg/ephemeral-chat-v3.html');
+    assert.equal(u.url, 'https://ephemeral.nexuslink.gg/ephemeral-chat-v3.bin');
     assert.equal(new TextDecoder().decode(await downloadVerified(u, originFetch)), 'origin app');
     assert.ok(!seen.some((x) => x.includes('api.github.com')), 'should not hit GitHub when origin latest.json is valid');
 
