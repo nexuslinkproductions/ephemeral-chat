@@ -2525,6 +2525,10 @@ body.phase-live .toast { bottom: 86px; }
 @media (max-width: 400px) {
   .stage-indicator { display: none; }
 }
+@media (max-width: 440px) {
+  .composer-icon-btn { width: 40px; height: 42px; }
+  .composer-send-btn { min-width: 58px; padding: 0 11px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
