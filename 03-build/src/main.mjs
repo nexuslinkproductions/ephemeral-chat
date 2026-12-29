@@ -640,6 +640,13 @@ function addBubble(opts) {
   who.textContent = (opts.mine ? 'YOU' : 'PEER') + (opts.crcHex ? '  CRC:' + opts.crcHex : '');
   meta.appendChild(who);
 
+  const actHint = document.createElement('button');
+  actHint.type = 'button';
+  actHint.className = 'msg-act-hint';
+  actHint.textContent = '⋯';
+  actHint.setAttribute('aria-label', 'Reply or react');
+  meta.appendChild(actHint);
+
   let ttlSpan = null;
   if (opts.ttlSec > 0) {
     ttlSpan = document.createElement('span');
@@ -650,12 +657,14 @@ function addBubble(opts) {
   div.appendChild(meta);
 
   if (opts.replyTo && opts.replyTo.id) {
+    const origEntry = msgIndex.get(opts.replyTo.id);
+    const resolvedWho = origEntry ? origEntry.who : (opts.replyTo.who || 'Peer');
     const quote = document.createElement('button');
     quote.type = 'button';
     quote.className = 'msg-reply-quote';
     const qWho = document.createElement('span');
     qWho.className = 'msg-reply-who';
-    qWho.textContent = opts.replyTo.who || 'Peer';
+    qWho.textContent = resolvedWho;
     const qText = document.createElement('span');
     qText.className = 'msg-reply-snippet';
     qText.textContent = String(opts.replyTo.text || '').slice(0, 80);
@@ -794,9 +803,8 @@ function addBubble(opts) {
   });
   quickBar.appendChild(moreBtn);
 
-  div.addEventListener('click', (e) => {
+  const toggleQuick = (e) => {
     if (div.dataset.burned === 'true') return;
-    if (e.target && e.target.closest && e.target.closest('a, audio, .msg-reply-quote')) return;
     e.stopPropagation();
     const opening = quickBar.hidden;
     closeQuickBar();
@@ -804,6 +812,11 @@ function addBubble(opts) {
       quickBar.hidden = false;
       openQuickBarEl = quickBar;
     }
+  };
+  actHint.addEventListener('click', toggleQuick);
+  div.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('a, audio, .msg-reply-quote, .msg-act-hint')) return;
+    toggleQuick(e);
   });
 
   wrap.appendChild(div);
