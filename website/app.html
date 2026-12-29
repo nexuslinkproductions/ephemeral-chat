@@ -69,7 +69,7 @@
   color-scheme: dark;
   --bg: #060d09;
   --bg-2: #08150d;
-  --surface: rgba(9, 22, 15, 0.78);
+  --surface: rgba(9, 22, 15, 0.72);
   --surface-solid: #0a170f;
   --surface-2: rgba(13, 30, 20, 0.84);
   --line: #1d442d;
@@ -106,7 +106,7 @@
   color-scheme: dark;
   --bg: #120c0b;
   --bg-2: #1b110f;
-  --surface: rgba(28, 18, 16, 0.80);
+  --surface: rgba(28, 18, 16, 0.74);
   --surface-solid: #1c1210;
   --surface-2: rgba(38, 24, 20, 0.86);
   --line: #442b23;
@@ -143,7 +143,7 @@
   color-scheme: dark;
   --bg: #07141f;
   --bg-2: #0a1d2b;
-  --surface: rgba(11, 29, 43, 0.78);
+  --surface: rgba(11, 29, 43, 0.72);
   --surface-solid: #0b1d2b;
   --surface-2: rgba(15, 38, 56, 0.85);
   --line: #1f445c;
@@ -180,7 +180,7 @@
   color-scheme: dark;
   --bg: #0f1310;
   --bg-2: #151b16;
-  --surface: rgba(22, 28, 23, 0.84);
+  --surface: rgba(22, 28, 23, 0.76);
   --surface-solid: #161c17;
   --surface-2: rgba(29, 36, 30, 0.90);
   --line: #323f33;
@@ -217,7 +217,7 @@
   color-scheme: dark;
   --bg: #081116;
   --bg-2: #0d1a21;
-  --surface: rgba(13, 25, 32, 0.80);
+  --surface: rgba(13, 25, 32, 0.74);
   --surface-solid: #0d1920;
   --surface-2: rgba(18, 34, 43, 0.86);
   --line: #233c48;
@@ -254,7 +254,7 @@
   color-scheme: dark;
   --bg: #09151d;
   --bg-2: #0e1f2a;
-  --surface: rgba(14, 30, 41, 0.76);
+  --surface: rgba(14, 30, 41, 0.72);
   --surface-solid: #0e1e29;
   --surface-2: rgba(20, 40, 54, 0.84);
   --line: #214052;
@@ -291,7 +291,7 @@
   color-scheme: dark;
   --bg: #06111a;
   --bg-2: #091a26;
-  --surface: rgba(10, 25, 36, 0.80);
+  --surface: rgba(10, 25, 36, 0.74);
   --surface-solid: #0a1924;
   --surface-2: rgba(14, 34, 48, 0.86);
   --line: #1b3d52;
@@ -328,7 +328,7 @@
   color-scheme: dark;
   --bg: #120e07;
   --bg-2: #1a1409;
-  --surface: rgba(27, 20, 10, 0.84);
+  --surface: rgba(27, 20, 10, 0.76);
   --surface-solid: #1b140a;
   --surface-2: rgba(36, 27, 13, 0.90);
   --line: #473619;
@@ -551,7 +551,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
-html, body {
+html {
   margin: 0;
   min-height: 100%;
   overflow-x: clip;
@@ -565,12 +565,28 @@ html, body {
   transition: background-color 0.22s ease, color 0.22s ease;
 }
 
-/* Layered atmosphere: ambient wash + live theme canvas + dot-matrix */
+body {
+  margin: 0;
+  min-height: 100%;
+  overflow-x: clip;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: color 0.22s ease;
+}
+
+/* Layered atmosphere (strictly non-negative stacking above html base):
+   ambient wash (0) -> live theme canvas (1) -> dot-matrix (2) -> main UI (5) */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -3;
+  z-index: 0;
+  pointer-events: none;
   background:
     radial-gradient(960px 560px at 8% -6%, var(--wash-1), transparent 58%),
     radial-gradient(900px 640px at 96% 106%, var(--wash-2), transparent 56%),
@@ -581,10 +597,10 @@ body::before {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: -2;
+  z-index: 1;
   pointer-events: none;
   display: block;
-  opacity: 0.92;
+  opacity: 0.96;
   transition: opacity 0.28s ease;
 }
 #themeBgCanvas.paused { opacity: 0; }
@@ -592,7 +608,7 @@ body::after {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 2;
   pointer-events: none;
   background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
   background-size: 20px 20px;
@@ -951,7 +967,7 @@ a:hover { text-decoration: underline; }
 }
 
 /* ---------- layout ---------- */
-main { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 34px 22px 64px; }
+main { position: relative; z-index: 5; max-width: 1180px; margin: 0 auto; padding: 34px 22px 64px; }
 
 .stage { animation: rise 0.32s ease both; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -1212,7 +1228,407 @@ textarea[readonly] { color: var(--ink-dim); }
 .link-row input { flex: 1; min-width: 0; }
 .link-row .btn { flex-shrink: 0; }
 .field-action { margin-top: 12px; }
-#relayQr { max-width: 100%; height: auto; display: block; }
+#relayQr { max-width: 100%; height: auto; display: block; margin: 12px auto 0; border-radius: 8px; }
+
+/* Streamlined 1-tap encrypted invite card */
+.btn.cta-wide {
+  width: 100%;
+  min-height: 52px;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+.invite-share-card {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 13px;
+  background: var(--tab-well);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+}
+.invite-share-card[hidden] { display: none; }
+.invite-link-input {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--input-bg);
+  color: var(--ink);
+}
+.invite-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.invite-cta-row .btn { flex: 1 1 112px; }
+.invite-code-pill-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px dashed var(--line);
+}
+.invite-code-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.invite-code-meta span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+}
+.invite-code-meta strong {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+.invite-code-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.relay-qr-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 2px;
+}
+.relay-qr-wrap[hidden] { display: none; }
+.relay-advanced {
+  margin-top: 14px;
+  border-top: 1px solid var(--line-soft);
+  padding-top: 10px;
+}
+.relay-advanced summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+.relay-advanced summary:hover { color: var(--ink-dim); }
+.relay-advanced[open] summary { color: var(--accent); margin-bottom: 8px; }
+.manual-code-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.link-switch-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 6px 2px;
+  color: var(--ink-dim);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link-switch-btn:hover { color: var(--accent); }
+.manual-back-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+/* Compact Safety Number Pill & Sheet */
+.verify-pill {
+  appearance: none;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(224, 182, 108, 0.45);
+  background: rgba(224, 182, 108, 0.14);
+  color: var(--warn);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.16s, background 0.16s, color 0.16s;
+}
+.verify-pill:hover { border-color: var(--accent); }
+.verify-pill.verified {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.verify-pill svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+.safety-sas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin: 12px 0 14px;
+}
+.safety-sas-grid .sas-cell {
+  font-size: 15px;
+  padding: 8px 4px;
+  border-radius: 9px;
+}
+.safety-modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.safety-modal-actions .btn { flex: 1 1 92px; }
+
+/* Threaded Reply Quote, Quick-Action Bar & Emoji Reactions */
+.msg-wrap {
+  display: flex;
+  flex-direction: column;
+  max-width: 82%;
+  align-self: flex-start;
+  gap: 4px;
+}
+.msg-wrap.me {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.msg-wrap .msg {
+  max-width: 100%;
+  align-self: auto;
+  cursor: pointer;
+  transition: border-color 0.16s, box-shadow 0.22s, transform 0.12s;
+}
+.msg-wrap .msg.msg-highlight {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-glow), var(--shadow-1);
+}
+.msg-reply-quote {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+  margin: 2px 0 6px;
+  padding: 6px 9px;
+  border: 0;
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: var(--tab-well);
+  color: var(--ink-dim);
+  cursor: pointer;
+  font: inherit;
+}
+.msg-reply-quote:hover { background: var(--accent-soft); }
+.msg-reply-who {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+.msg-reply-snippet {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--ink-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.msg-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0 4px;
+}
+.msg-reactions:empty { display: none; }
+.react-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s, transform 0.1s;
+}
+.react-pill:active { transform: scale(0.95); }
+.react-pill.is-mine {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.msg-quick-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 5px;
+  border-radius: 999px;
+  background: var(--surface-solid);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+  max-width: 100%;
+}
+.msg-quick-bar[hidden] { display: none; }
+.quick-emoji-btn,
+.quick-reply-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.12s, transform 0.1s;
+}
+.quick-emoji-btn:hover,
+.quick-reply-btn:hover { background: var(--accent-soft); }
+.quick-emoji-btn:active,
+.quick-reply-btn:active { transform: scale(0.92); }
+.quick-reply-btn {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 11px;
+  color: var(--accent);
+  border-right: 1px solid var(--line-soft);
+  border-radius: 999px 0 0 999px;
+  margin-right: 2px;
+}
+.quick-more-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--surface-solid);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+  max-width: 290px;
+}
+.quick-more-strip[hidden] { display: none; }
+
+/* Composer Reply Preview & Emoji Picker Strip */
+.reply-compose-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  border-radius: 11px;
+  background: var(--surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+}
+.reply-compose-bar[hidden] { display: none; }
+.reply-compose-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.reply-compose-meta strong {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+.reply-compose-meta span {
+  font-size: 12.5px;
+  color: var(--ink-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reply-cancel-btn {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface-2);
+  color: var(--ink-dim);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.emoji-picker-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background: var(--surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-1);
+}
+.emoji-picker-bar[hidden] { display: none; }
+.emoji-pick-item {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 21px;
+  cursor: pointer;
+  transition: background 0.12s, transform 0.08s;
+}
+.emoji-pick-item:hover { background: var(--accent-soft); }
+.emoji-pick-item:active { transform: scale(0.92); }
 
 /* ---------- verify (stage 2) ---------- */
 .verify-wrap {
@@ -1283,6 +1699,7 @@ body.phase-live {
 body.phase-live {
   display: flex;
   flex-direction: column;
+  background: transparent;
 }
 body.phase-live .topbar {
   flex: 0 0 auto;
@@ -1532,11 +1949,28 @@ body.phase-live #stageLive {
 .v4-msg-meta {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   margin-bottom: 4px;
   font-family: var(--font-mono);
   font-size: 10px;
   color: var(--ink-faint);
+}
+.msg-act-hint {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-faint);
+  font-size: 14px;
+  line-height: 1;
+  padding: 2px 6px;
+  margin: -2px -4px -2px auto;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.msg-act-hint:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 .v4-ttl-badge {
   padding: 1px 6px;
@@ -2057,9 +2491,9 @@ body.phase-live .toast { bottom: 86px; }
   .topbar-tools { gap: 6px; flex-shrink: 0; }
   .theme-btn-label { display: none; }
   .theme-popover { right: 12px; left: 12px; width: auto; top: 62px; }
-  .forge-grid { grid-template-columns: 1fr; gap: 24px; }
+  .forge-grid { grid-template-columns: 1fr; gap: 22px; }
+  .forge-panel { order: -1; padding: 16px; }
   .forge-intro .lede { max-width: none; }
-  .forge-panel { padding: 16px; }
   main { padding: 18px 14px 36px; }
   textarea, input[type="text"], input[type="url"], select { font-size: 16px; }
   .field-head { align-items: center; gap: 8px; }
@@ -2069,7 +2503,11 @@ body.phase-live .toast { bottom: 86px; }
   .verify-actions .btn { flex: 1 1 140px; }
   .sas-grid { grid-template-columns: repeat(3, 1fr); }
   .msg { max-width: 86%; }
+  .msg-wrap { max-width: 88%; }
   .v4-desktop-only { display: none !important; }
+  .v4-transport-tag { display: none; }
+  .quick-emoji-btn { min-width: 38px; min-height: 38px; }
+  .quick-reply-btn { min-height: 38px; }
   body.phase-live .topbar { padding: 5px 10px; min-height: 46px; }
   body.phase-live .topbar .icon-btn { min-width: 40px; height: 38px; padding: 0 7px; }
   body.phase-live .stage-indicator { display: none; }
@@ -2105,6 +2543,10 @@ body.phase-live .toast { bottom: 86px; }
 @media (max-width: 400px) {
   .stage-indicator { display: none; }
 }
+@media (max-width: 440px) {
+  .composer-icon-btn { width: 40px; height: 42px; }
+  .composer-send-btn { min-width: 58px; padding: 0 11px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
@@ -2121,7 +2563,7 @@ body.phase-live .toast { bottom: 86px; }
     <div class="brand">
       <svg class="mark-svg" width="24" height="24" viewBox="140 130 744 764" fill="none" aria-hidden="true"><defs><linearGradient id="appBrandKnot" x1="210" y1="180" x2="820" y2="830" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff5e57"/><stop offset="55%" stop-color="#d91e27"/><stop offset="100%" stop-color="#8b0a12"/></linearGradient></defs><g transform="translate(190.97 182.00) scale(0.74687)" fill="url(#appBrandKnot)"><path d="M412.62,691.4c-2.19,1.68-4.42,3.35-6.67,4.99-40.74,29.92-86.18,52.36-135.05,66.7-29.6,8.69-59.7,14.18-90.05,16.47-1.65.13-3.31.24-4.96.34-1.66.11-3.32.21-4.98.3-4.28.22-8.55.38-12.84.47-1.67.04-3.34.07-5.01.08-1.67.03-3.35.03-5.03.03-14.35-.01-28.72-.73-43.11-2.18-11.6-1.16-23.31-2.82-34.8-4.92-3.54-.64-7.03-1.32-10.38-2.02l-.24-.06c-.28-.06-.56-.11-.84-.17l-.78-.17c-4.21-.89-8.31-1.83-12.22-2.79-.64-.15-1.28-.3-1.97-.48-.71-.17-1.42-.34-2.18-.55-.64-.16-1.29-.32-1.95-.49-2.02-.52-4.06-1.06-6.09-1.63l-.19-.05c-.95-.26-1.9-.52-2.85-.79-1.01-.29-2.01-.57-3.04-.88-2.08-.6-4.16-1.22-6.2-1.85l-.98-.3c-.62-.19-1.24-.38-1.92-.6-.78-.24-1.56-.49-2.34-.74l-.4-.13c-.28-.09-.55-.18-.76-.25l-3.43-1.12c-.67-.23-1.35-.45-2.08-.71-.76-.25-1.53-.51-2.29-.77-2.29-.79-4.63-1.62-6.99-2.48.4-3.19.86-6.46,1.36-9.77.36-2.45.77-4.98,1.19-7.49.23-1.33.46-2.66.69-3.99.73-4.03,1.5-8.04,2.31-11.91.96-4.64,2.01-9.27,3.11-13.8.95-3.93,2-8.01,3.11-12.08l.44-1.6c.94-3.42,1.96-6.92,3.02-10.41,3.36-11.06,7.26-22.23,11.59-33.19,5.26-13.29,11.2-26.39,17.75-39.11,4.04,13.49,8.83,26.79,14.36,39.87,2.32,5.48,4.75,10.89,7.31,16.24-3.83,9.8-7.27,19.74-10.28,29.81-1.13,3.76-2.25,7.74-3.36,11.91-.03.09-.06.19-.08.28-1.08,4.1-2.09,8.21-3.01,12.21l-.76,3.32,3.3.85c3.93,1.01,7.95,1.97,12.34,2.94l.25.06c3.86.85,7.91,1.68,12.05,2.46,10.34,1.93,20.78,3.43,31.26,4.51,1.59.16,3.17.31,4.76.45,1.58.15,3.17.28,4.75.39,4.04.33,8.09.58,12.15.76,1.57.08,3.14.14,4.71.19,1.57.06,3.13.1,4.7.13,40.29.89,80.86-4.43,119.77-15.85,40.45-11.87,78.28-29.84,112.44-53.41,2.6-1.77,5.25-3.65,8.07-5.7,10.53,10,21.71,19.63,33.32,28.68Z"/><path d="M859.67,734.34c-.67.28-1.34.56-2.04.84-.66.28-1.33.56-2.08.85-1.51.63-3.04,1.24-4.48,1.81l-.55.21c-1.48.59-2.97,1.16-4.46,1.73l-.22.08c-.68.26-1.36.52-2.09.78-2.13.8-4.21,1.56-6.21,2.26-1.2.44-2.4.86-3.62,1.27-1.98.69-3.97,1.37-5.99,2.03-.73.25-1.46.49-2.22.73-1.52.49-3.05.97-4.59,1.45-2.04.65-4.2,1.3-6.43,1.95-3.74,1.1-7.69,2.2-12.06,3.35l-1.57.41c-3.4.89-6.94,1.76-10.54,2.59-11.33,2.63-22.95,4.84-34.52,6.56-16.75,2.48-33.66,3.98-50.56,4.49,13.69-14.46,26.17-29.83,37.4-46.03,13.17-1.7,26.23-4.07,39.12-7.11,3.89-.91,7.9-1.92,11.92-3.01l.32-.09c3.89-1.05,7.85-2.19,12.11-3.49l3.27-1-.92-3.29c-1.13-4.03-2.34-8.08-3.59-12.05-.04-.14-.08-.27-.12-.4-1.18-3.72-2.45-7.53-3.89-11.62-4.53-12.84-9.76-25.46-15.64-37.77-.69-1.44-1.38-2.87-2.08-4.29-.7-1.43-1.42-2.85-2.14-4.26-1.83-3.61-3.72-7.19-5.67-10.74-.75-1.38-1.51-2.75-2.28-4.12-.77-1.36-1.54-2.71-2.32-4.06-18.66-32.23-41.96-61.91-69.07-87.77-30.5-29.08-64.98-52.86-102.47-70.67-2.95-1.41-5.96-2.79-8.97-4.13,3.41-14.19,6.15-28.69,8.16-43.2,2.47,1.03,5,2.12,7.66,3.28,46.31,20.34,88.47,48.47,125.3,83.61,19.8,18.9,37.63,39.38,53.36,61.31.99,1.34,1.95,2.7,2.89,4.06.97,1.36,1.91,2.73,2.84,4.11,2.43,3.54,4.8,7.11,7.1,10.72.92,1.41,1.82,2.83,2.7,4.26.89,1.42,1.77,2.85,2.64,4.28,9.23,15.16,17.53,30.92,24.89,47.24,4.84,10.75,9.26,21.72,13.14,32.63,1.15,3.18,2.3,6.54,3.53,10.27.17.5.33,1,.49,1.53,1.34,4.06,2.58,8.08,3.7,11.95.56,1.88,1.09,3.77,1.63,5.67l.09.36c.05.19.11.38.16.57.41,1.47.8,2.95,1.19,4.39.16.64.33,1.28.51,1.96.39,1.5.78,3.03,1.15,4.56l.07.3c.3,1.21.59,2.42.88,3.66.32,1.3.62,2.6.93,3.99.05.19.09.38.13.58l.03.14c.33,1.39.63,2.76.93,4.18.34,1.53.65,3.05.97,4.62.1.48.2.97.29,1.46l.16.79c.01.07.03.15.05.23.33,1.7.66,3.4.96,5.1l.03.12c.04.21.08.42.12.63l.57,3.15Z"/><path d="M519.05,384.13c-1.46,14.22-3.78,28.47-6.92,42.46-3.14-.65-6.1-1.23-8.99-1.76-26.52-4.89-53.78-7.05-81-6.4-27.21.64-54.33,4.08-80.61,10.22-3.94.91-7.93,1.91-11.89,2.96l-.36.1c-4.1,1.1-8.19,2.26-12.12,3.46-16.11,4.88-32.04,10.87-47.35,17.8-4.24,1.91-8.01,3.7-11.48,5.43-.64.3-1.28.61-1.89.92-3.46,1.73-6.6,3.36-9.58,4.96-36.64,19.58-69.95,44.96-99.02,75.43-22.57,23.65-42.09,49.92-58.02,78.08-3.91,6.93-7.62,13.98-11.09,21.14-7.56-18.34-13.57-37.12-18.03-56.28,15.98-25.98,34.77-50.35,56.02-72.62,35.14-36.84,75.92-66.92,121.22-89.42,3.65-1.82,7.55-3.69,11.61-5.56.89-.42,1.78-.83,2.69-1.23.2-.09.39-.17.54-.23,3.03-1.37,5.79-2.58,8.43-3.71,15.39-6.54,31.35-12.27,47.42-17,4.07-1.19,8.12-2.31,12.13-3.36.48-.14.96-.27,1.48-.4,3.48-.9,7.02-1.76,10.55-2.58,28.66-6.65,58.38-10.39,88.34-11.1,29.91-.71,59.76,1.62,88.75,6.92,3.26.6,6.28,1.18,9.17,1.77Z"/><path d="M712.34,724.42c-9.53,12.29-19.87,24.02-31,35.15-2.7,2.7-5.43,5.35-8.2,7.95-.22-.01-.45-.02-.67-.03-13.87-.63-27.78-1.95-41.65-3.95-13.86-1.99-27.67-4.65-41.34-7.97-49.5-12.01-95.95-32.28-138.07-60.25-3.34-2.22-6.81-4.59-10.6-7.26l-.22-.16c-.72-.51-1.45-1.02-2.12-1.51l-.49-.37c-2.5-1.79-5.02-3.64-7.49-5.5-13.46-10.13-26.39-21.09-38.43-32.58-3.04-2.9-6.03-5.85-8.95-8.81-.38-.36-.74-.73-1.1-1.1-2.57-2.61-5.1-5.25-7.51-7.84-20.13-21.53-38.23-45.4-53.79-70.94-15.57-25.55-28.48-52.57-38.38-80.34-1.02-2.84-2.05-5.79-3.05-8.82,13.09-5.86,26.6-10.98,40.23-15.23.98,2.98,1.98,5.89,2.97,8.67,9.03,25.41,20.79,50.09,34.96,73.35,14.17,23.26,30.71,45.03,49.14,64.71,2.89,3.08,5.74,6.02,8.46,8.75.07.07.15.15.22.22l.11.1c3.1,3.1,6.06,5.97,9.04,8.76,12.28,11.5,25.43,22.31,39.11,32.13,3.4,2.43,6.93,4.88,10.45,7.23.4.27.79.53,1.19.79l.54.36c2.99,1.98,6.05,3.94,9.08,5.83,35.29,21.94,73.92,38.1,114.84,48.03,36.91,8.96,75.02,12.5,112.72,10.63Z"/><path d="M582.58,373.07c-.28,4.53-.61,8.72-1.01,12.84-.09,1.1-.19,2.19-.3,3.3l-.09.86c-.26,2.63-.57,5.42-.95,8.52-2.03,16.72-5.06,33.4-8.99,49.59-.94,3.9-1.96,7.86-3.15,12.15-.13.51-.26,1-.4,1.49-1,3.61-2.02,7.12-3.04,10.43-8.58,28.19-20.21,55.8-34.56,82.06-14.3,26.2-31.25,50.9-50.36,73.42-2,2.36-4.05,4.72-6.11,7.05-11.61-8.39-22.79-17.53-33.33-27.23,2.07-2.32,4.08-4.63,6.01-6.9,17.49-20.5,32.99-43.03,46.06-66.95,13.06-23.91,23.65-49.12,31.46-74.94,1.14-3.73,2.24-7.57,3.34-11.64.03-.11.06-.22.09-.34l.04-.14c1.09-4.07,2.12-8.19,3.06-12.24,3.83-16.37,6.61-33.16,8.27-49.91.45-4.58.79-8.75,1.03-12.65.04-.51.07-1.01.1-1.51l.04-.57c.22-3.55.39-7.18.5-10.8,1.37-41.47-3.94-83.01-15.81-123.46-10.56-35.98-26.26-70.32-46.35-101.68,19.54,3.06,38.75,7.7,57.54,13.89,12.3,24.08,22.35,49.36,30.07,75.68,14.34,48.88,20.01,99.24,16.84,149.68Z"/><path d="M519.62,119.02c-19.41-5.08-39.19-8.64-59.26-10.67-8.24-10.86-17.04-21.27-26.36-31.16-2.6-2.77-5.4-5.65-8.52-8.76-.11-.11-.22-.23-.34-.34-2.99-2.98-6.03-5.91-9.04-8.69l-2.5-2.32-2.38,2.44c-2.88,2.94-5.8,6.02-8.67,9.16l-.09.09c-.05.06-.1.12-.15.17-2.94,3.21-5.6,6.22-8.12,9.19-8.59,10.02-16.66,20.51-24.18,31.39-.89,1.28-1.77,2.57-2.64,3.87-.87,1.29-1.74,2.59-2.59,3.9-2.19,3.33-4.32,6.69-6.39,10.08-.82,1.32-1.62,2.64-2.39,3.96-.81,1.32-1.59,2.65-2.35,3.98-19.03,32.7-33.39,68.25-42.37,105.22-9.94,40.93-13.29,82.68-9.97,124.08.28,3.43.58,6.66.92,9.84-13.97,4.12-27.9,8.99-41.5,14.51-.36-2.72-.69-5.48-.99-8.27-5.54-50.25-2.25-100.82,9.76-150.3,6.71-27.68,16.06-54.51,27.89-80.12.68-1.48,1.37-2.95,2.07-4.42.7-1.48,1.41-2.95,2.13-4.42,1.86-3.79,3.76-7.55,5.73-11.28.76-1.45,1.53-2.9,2.31-4.34.79-1.45,1.59-2.91,2.39-4.35.49-.88.98-1.76,1.48-2.64,7.73-13.67,16.33-27.1,25.55-39.93,6.88-9.56,14.17-18.88,21.66-27.69,2.39-2.82,4.79-5.57,7.11-8.16l.38-.41c.22-.25.45-.5.73-.81,2.75-3.07,5.61-6.15,8.5-9.16,1.37-1.43,2.74-2.86,4.13-4.28l.07-.07.19-.19c.86-.89,1.73-1.76,2.62-2.65.5-.5,1.01-.99,1.51-1.49l.33-.32c.72-.72,1.45-1.44,2.18-2.15,2.57-2.5,5.19-4.98,7.78-7.37.94-.88,1.9-1.76,2.88-2.65.99-.91,1.99-1.81,3-2.7,1.01-.91,2.02-1.8,3.03-2.69.92-.8,1.85-1.61,2.78-2.41l.28-.24c1.03-.88,2.06-1.76,3.09-2.63.32-.27.65-.55.97-.82.18.14.35.27.53.41l.09.07c.6.46,1.21.92,1.81,1.39l1.81,1.4c1.04.8,2.06,1.62,3.11,2.46l.45.35c.85.67,1.69,1.35,2.53,2.04l.23.18c1.51,1.22,3,2.45,4.5,3.7l.45.37c.65.55,1.31,1.1,2,1.69l.23.2c.74.62,1.48,1.25,2.23,1.89.79.68,1.57,1.36,2.38,2.07l.17.15c.57.49,1.15.99,1.78,1.56.59.52,1.19,1.04,1.81,1.6.81.72,1.62,1.44,2.47,2.23.27.24.54.49.83.75,1.56,1.42,3.1,2.85,4.67,4.32.25.23.5.46.74.7l.14.13c.2.17.39.35.57.53l.81.78c2.93,2.78,5.93,5.73,8.96,8.8.37.36.73.73,1.1,1.11,2.48,2.51,5,5.15,7.51,7.83,8.01,8.57,15.73,17.53,22.94,26.63,11.1,13.99,21.28,28.57,30.5,43.68Z"/><path d="M777.78,642.14c-.85,2.11-1.71,4.21-2.6,6.3-9.94,23.51-22.08,45.8-36.33,66.69-.88,1.29-1.76,2.58-2.67,3.86-.88,1.27-1.78,2.54-2.69,3.8-11.41,15.91-24.07,30.97-37.94,45.13-.96.99-1.93,1.97-2.91,2.95-.2.2-.39.39-.59.58-1.17,1.17-2.35,2.33-3.53,3.47-34.43,33.46-74.21,59.85-118.31,78.5-47.49,20.09-97.93,30.27-149.93,30.27s-102.44-10.18-149.93-30.27c-38.44-16.26-73.6-38.39-104.79-65.97,4.32-.16,8.64-.4,12.95-.7,28.7,24.14,60.65,43.71,95.34,58.39,46.38,19.62,95.64,29.56,146.43,29.56s100.05-9.94,146.43-29.56c40.32-17.06,76.95-40.74,109.06-70.51,1.21-1.11,2.41-2.23,3.61-3.38,1.19-1.12,2.38-2.27,3.55-3.41,1.13-1.1,2.25-2.21,3.36-3.32,12.79-12.8,24.57-26.38,35.29-40.68.93-1.22,1.84-2.46,2.74-3.7.92-1.25,1.82-2.5,2.72-3.77,15.81-22.21,29.15-46.09,39.87-71.43,1.9-4.48,3.7-9,5.42-13.54,1.88,3.55,3.69,7.13,5.45,10.74Z"/><path d="M805.46,498.51c0,22.77-1.96,45.24-5.84,67.3-2.39-3.61-4.84-7.19-7.35-10.73,2.79-18.59,4.2-37.48,4.2-56.57,0-50.78-9.95-100.05-29.56-146.42-18.95-44.8-46.08-85.03-80.62-119.58-34.55-34.55-74.79-61.68-119.58-80.62-8.61-3.64-17.32-6.95-26.11-9.92-1.59-.54-3.19-1.07-4.79-1.58-1.59-.52-3.18-1.02-4.78-1.52-18.98-5.84-38.36-10.15-58.06-12.9-1.54-.21-3.08-.42-4.62-.61-1.56-.2-3.11-.39-4.67-.57-14.32-1.64-28.8-2.46-43.4-2.46-17.8,0-35.41,1.22-52.78,3.65,2.11-3.34,4.28-6.64,6.51-9.9,15.26-1.83,30.69-2.74,46.27-2.74,12.2,0,24.32.56,36.34,1.68,1.57.14,3.15.3,4.72.47,1.56.16,3.13.33,4.68.53,19.91,2.34,39.52,6.22,58.75,11.64,1.61.45,3.22.92,4.83,1.4,1.62.47,3.23.96,4.83,1.46,12.1,3.75,24.03,8.12,35.78,13.09,45.87,19.4,87.06,47.17,122.43,82.54,35.37,35.38,63.14,76.57,82.54,122.44,20.09,47.48,30.28,97.93,30.28,149.92Z"/><path d="M297.88,133.18c-1.93,3.8-3.8,7.63-5.6,11.49-6.19,2.23-12.33,4.64-18.43,7.22-44.79,18.94-85.02,46.07-119.57,80.62-34.55,34.55-61.68,74.78-80.63,119.58-19.61,46.37-29.56,95.64-29.56,146.42,0,28.19,3.07,55.91,9.15,82.93.37,1.64.75,3.28,1.14,4.92.39,1.62.78,3.23,1.2,4.84,4.63,18.28,10.66,36.22,18.07,53.74.35.83.7,1.66,1.07,2.48.61,1.45,1.25,2.88,1.89,4.32.63,1.43,1.28,2.85,1.94,4.27,12.18,26.43,27.29,51.18,45.17,74.01-4.02-.24-8.03-.56-12.04-.94-14.53-19.39-27.16-40.08-37.79-61.94-.71-1.42-1.39-2.85-2.06-4.29-.68-1.42-1.34-2.85-1.99-4.29-1.54-3.35-3.02-6.72-4.46-10.12-6.38-15.06-11.75-30.42-16.11-46.03-.46-1.62-.9-3.24-1.32-4.86-.44-1.63-.87-3.26-1.28-4.9-7.68-30.57-11.56-62.06-11.56-94.14,0-51.99,10.18-102.44,30.27-149.92,19.4-45.87,47.17-87.06,82.54-122.44,35.37-35.37,76.57-63.14,122.43-82.54,9.07-3.84,18.25-7.32,27.53-10.43Z"/></g></svg>
       <span class="wordmark">ephemeral</span>
-      <span class="tag">v3.4.0</span>
+      <span class="tag">v3.5.0</span>
     </div>
     <div class="stage-indicator" id="stageIndicator" role="status" aria-label="Progress">
       <span class="stage-dot" data-stage="forge" title="Forge room"></span>
@@ -2296,21 +2738,82 @@ body.phase-live .toast { bottom: 86px; }
         <div class="forge-panel" id="forgePanel">
           <div class="pixel-wipe" id="forgeWipe" aria-hidden="true"></div>
           <div class="mode-tabs" role="tablist" aria-label="Connection mode">
-            <button class="mode-tab" type="button" role="tab" data-mode="direct" aria-selected="true">Direct code</button>
-            <button class="mode-tab" type="button" role="tab" data-mode="relay" aria-selected="false">Relay room</button>
+            <button class="mode-tab" type="button" role="tab" data-mode="relay" aria-selected="true">Start Private Chat</button>
+            <button class="mode-tab" type="button" role="tab" data-mode="join" aria-selected="false">Join</button>
           </div>
 
-          <div class="mode-pane" data-pane="direct" data-active="true" role="tabpanel">
+          <div class="mode-pane" data-pane="relay" data-active="true" role="tabpanel">
+            <div id="relayHostPane">
+              <button class="btn primary cta-wide" id="relayCreate" type="button">Create Encrypted Link</button>
+              <p class="hint" style="text-align:center">Keys stay in browser RAM. One tap creates a temporary encrypted link.</p>
+              <div class="invite-share-card" id="relayHostOut" hidden>
+                <input class="invite-link-input" id="relayInviteLink" type="text" readonly aria-label="Temporary encrypted invite link">
+                <div class="invite-cta-row">
+                  <button class="btn primary small" id="relayCopyLink" type="button">Copy Link</button>
+                  <button class="btn small share-btn" id="relayShareLink" type="button" hidden>Share</button>
+                  <button class="btn ghost small" id="btnToggleRelayQr" type="button" aria-expanded="false" aria-controls="relayQrWrap">Show QR</button>
+                </div>
+                <div class="invite-code-pill-row">
+                  <div class="invite-code-meta">
+                    <span>Code</span>
+                    <strong id="relayRoomCode" aria-label="Room code"></strong>
+                  </div>
+                  <div class="invite-code-actions">
+                    <button class="btn ghost small" id="relayCopyCode" type="button">Copy</button>
+                    <button class="btn ghost small share-btn" id="relayShareCode" type="button" hidden>Share</button>
+                  </div>
+                </div>
+                <div class="relay-qr-wrap" id="relayQrWrap" hidden>
+                  <canvas id="relayQr" width="0" height="0" aria-label="Invite QR code"></canvas>
+                </div>
+                <p class="state-line" id="relayHostState" aria-live="polite" style="margin:0"></p>
+              </div>
+            </div>
+
+            <details class="relay-advanced">
+              <summary>Custom signal server (optional)</summary>
+              <div class="field" style="margin-bottom:4px">
+                <input id="relayUrl" type="url" placeholder="https://ephemeral-relay.aleksbusiness1.workers.dev" spellcheck="false" autocomplete="off" aria-label="Signal server URL">
+                <p class="hint">Uses our zero-disk RAM relay by default, or point at your own <code>ephemeral-relay-rs</code> server. Only encrypted ciphertext passes through.</p>
+                <p class="v4-spake-status" id="v4SpakeStatus" aria-live="polite"></p>
+              </div>
+            </details>
+
+            <div class="manual-code-footer">
+              <button class="link-switch-btn" id="btnShowManualCode" type="button">Manual Offline Code (No Relay)</button>
+            </div>
+          </div>
+
+          <div class="mode-pane" data-pane="join" role="tabpanel">
+            <div id="relayJoinPane">
+              <div class="field">
+                <div class="field-head"><span>6-character room code</span></div>
+                <input id="relayRoomIn" type="text" placeholder="K7M-2QD" spellcheck="false" autocomplete="off" aria-label="Room code">
+                <button class="btn primary cta-wide field-action" id="relayJoin" type="button">Join Room</button>
+                <p class="state-line" id="relayJoinState" aria-live="polite"></p>
+                <p class="hint">Have an encrypted invite link? Just tap it to connect automatically.</p>
+              </div>
+            </div>
+            <div class="manual-code-footer">
+              <button class="link-switch-btn" id="btnShowManualCodeJoin" type="button">Manual Offline Code (No Relay)</button>
+            </div>
+          </div>
+
+          <div class="mode-pane" data-pane="direct" role="tabpanel">
+            <div class="manual-back-row">
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:0.06em">Offline SDP mode</span>
+              <button class="link-switch-btn" id="btnBackToLink" type="button">Back to Encrypted Link</button>
+            </div>
             <div class="role-row" role="group" aria-label="Role">
               <button class="role-btn" type="button" data-role="host" aria-pressed="true">Create invite</button>
               <button class="role-btn" type="button" data-role="join" aria-pressed="false">Join session</button>
             </div>
 
             <div id="hostPane">
-              <button class="btn primary" id="createInviteBtn" type="button" style="margin-bottom:16px">Create invite</button>
+              <button class="btn primary cta-wide" id="createInviteBtn" type="button" style="margin-bottom:16px">Create offline invite</button>
               <div class="field">
                 <div class="field-head"><span>1. Your invite</span><span class="field-tools"><button class="btn ghost small" id="copyOffer" type="button">Copy</button><button class="btn ghost small share-btn" id="shareOffer" type="button" hidden>Share</button></span></div>
-                <textarea id="offerOut" readonly placeholder="Press Create invite to generate" spellcheck="false" aria-label="Invite code"></textarea>
+                <textarea id="offerOut" readonly placeholder="Press Create offline invite to generate" spellcheck="false" aria-label="Invite code"></textarea>
                 <p class="hint" id="offerState">Send this over any channel, then paste their reply below.</p>
                 <div class="link-row" id="directLinkRow" hidden>
                   <input id="directLink" type="text" readonly aria-label="One click invite link">
@@ -2337,46 +2840,6 @@ body.phase-live .toast { bottom: 86px; }
                 <div class="field-head"><span>2. Your reply</span><span class="field-tools"><button class="btn ghost small" id="copyReply" type="button">Copy</button><button class="btn ghost small share-btn" id="shareReply" type="button" hidden>Share</button></span></div>
                 <textarea id="answerOut" readonly placeholder="Your reply appears here" spellcheck="false" aria-label="Reply code"></textarea>
                 <p class="hint">Send this back. It carries your keys and the answer.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="mode-pane" data-pane="relay" role="tabpanel">
-            <div class="field">
-              <div class="field-head"><span>Signal server (RAM-only WS + ICE)</span></div>
-              <input id="relayUrl" type="url" placeholder="https://ephemeral-relay.aleksbusiness1.workers.dev" spellcheck="false" autocomplete="off" aria-label="Signal server URL">
-              <p class="hint">Uses the built-in zero-disk RAM relay by default, or point at your own <code>ephemeral-relay-rs</code> server. Only encrypted ciphertext passes through.</p>
-              <p class="v4-spake-status" id="v4SpakeStatus" aria-live="polite"></p>
-            </div>
-            <div class="role-row" role="group" aria-label="Role">
-              <button class="role-btn" type="button" data-rrole="host" aria-pressed="true">Host a room</button>
-              <button class="role-btn" type="button" data-rrole="join" aria-pressed="false">Join a room</button>
-            </div>
-
-            <div id="relayHostPane">
-              <button class="btn primary" id="relayCreate" type="button">Create room</button>
-              <div id="relayHostOut" hidden>
-                <div class="room-code-wrap">
-                  <div class="room-code" id="relayRoomCode" aria-label="Room code"></div>
-                  <button class="btn ghost small" id="relayCopyCode" type="button">Copy code</button>
-                  <button class="btn ghost small share-btn" id="relayShareCode" type="button" hidden>Share</button>
-                </div>
-                <div class="link-row">
-                  <input id="relayInviteLink" type="text" readonly aria-label="Invite link">
-                  <button class="btn small" id="relayCopyLink" type="button">Copy link</button>
-                  <button class="btn ghost small share-btn" id="relayShareLink" type="button" hidden>Share</button>
-                </div>
-                <canvas id="relayQr" width="0" height="0" hidden aria-label="Invite QR code" style="margin-top:12px;border-radius:8px"></canvas>
-                <p class="state-line" id="relayHostState" aria-live="polite"></p>
-              </div>
-            </div>
-
-            <div id="relayJoinPane" hidden>
-              <div class="field">
-                <div class="field-head"><span>Room code</span></div>
-                <input id="relayRoomIn" type="text" placeholder="K7M-2QD" spellcheck="false" autocomplete="off" aria-label="Room code">
-                <button class="btn primary field-action" id="relayJoin" type="button">Join room</button>
-                <p class="state-line" id="relayJoinState" aria-live="polite"></p>
               </div>
             </div>
           </div>
@@ -2418,6 +2881,10 @@ body.phase-live .toast { bottom: 86px; }
               <span id="v4PresenceText">Waiting for peer</span>
             </span>
             <span class="v4-transport-tag" id="v4TransportTag">Idle</span>
+            <button class="verify-pill" id="v4VerifyPill" type="button" title="Compare 60-digit safety number" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12.5l1.8 1.8 3.6-4.2"/></svg>
+              <span id="v4VerifyLabel">Unverified</span>
+            </button>
           </div>
           <div class="v4-live-actions">
             <button class="v4-bar-btn" id="v4ToolsToggle" type="button" aria-expanded="false" aria-controls="v4ToolsTray" title="Room tools (Burn timer, Device QR, Lock)">Tools<span class="v4-ttl-pill" id="v4TtlPill" hidden></span></button>
@@ -2466,6 +2933,14 @@ body.phase-live .toast { bottom: 86px; }
         </div>
 
         <footer class="composer">
+          <div class="reply-compose-bar" id="replyComposeBar" hidden>
+            <div class="reply-compose-meta">
+              <strong id="replyComposeWho">Replying to Peer</strong>
+              <span id="replyComposeText"></span>
+            </div>
+            <button class="reply-cancel-btn" id="replyCancelBtn" type="button" aria-label="Cancel reply">&times;</button>
+          </div>
+          <div class="emoji-picker-bar" id="emojiPickerBar" role="group" aria-label="Insert emoji" hidden></div>
           <div class="composer-row">
             <button class="composer-icon-btn" id="v4FileBtn" type="button" aria-label="Attach photo or file" title="Attach photo or file (encrypted P2P)">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
@@ -2474,7 +2949,10 @@ body.phase-live .toast { bottom: 86px; }
             <button class="composer-icon-btn" id="v4VoiceBtn" type="button" aria-label="Record voice note" aria-pressed="false" title="Tap to record voice note">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
             </button>
-            <textarea id="chatInput" rows="1" placeholder="Encrypted message..." aria-label="Message" disabled></textarea>
+            <button class="composer-icon-btn" id="btnEmojiPicker" type="button" aria-label="Insert emoji" aria-expanded="false" aria-controls="emojiPickerBar" title="Insert emoji">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.6 2.2 2.2 3.5 2.2s2.5-.6 3.5-2.2"/><circle cx="9" cy="10" r="0.8" fill="currentColor"/><circle cx="15" cy="10" r="0.8" fill="currentColor"/></svg>
+            </button>
+            <textarea id="chatInput" rows="1" placeholder="Message..." aria-label="Message" disabled></textarea>
             <button class="btn primary composer-send-btn" id="chatSend" type="button" disabled>Send</button>
           </div>
         </footer>
@@ -2493,6 +2971,18 @@ body.phase-live .toast { bottom: 86px; }
           <button class="btn ghost small share-btn" id="v4QrShare" type="button" hidden>Share</button>
         </div>
         <button class="btn ghost small" id="v4QrClose" type="button">Close</button>
+      </div>
+    </div>
+    <div class="v4-qr-modal" id="safetyModal" hidden role="dialog" aria-label="Safety number verification">
+      <div class="v4-qr-box">
+        <h3 id="safetyModalTitle">Safety Number</h3>
+        <p id="safetyModalDesc">Optional check: compare these 60 digits with the other person over voice or in person.</p>
+        <div class="safety-sas-grid" id="safetySasGrid" aria-label="60-digit safety number"></div>
+        <div class="safety-modal-actions">
+          <button class="btn ghost small" id="safetyCopyBtn" type="button">Copy</button>
+          <button class="btn primary small" id="safetyConfirmBtn" type="button">Mark Verified</button>
+          <button class="btn ghost small" id="safetyCloseBtn" type="button">Close</button>
+        </div>
       </div>
     </div>
   </main>
@@ -2562,11 +3052,11 @@ body.phase-live .toast { bottom: 86px; }
       <p class="state-line" id="drawerRelayState" aria-live="polite"></p>
       <div class="build-stamp">
         <div class="build-stamp-row">
-          <span>Version <strong>v3.4.0</strong></span>
-          <span>Commit <strong>850b08e</strong></span>
+          <span>Version <strong>v3.5.0</strong></span>
+          <span>Commit <strong>638788f</strong></span>
         </div>
         <div class="build-stamp-hash">
-          <code id="buildShaStamp" title="Deterministic source bundle SHA-256">add9ac2f69a6558cee110cc99c4cda98d0c701945681c7c115c8852bc8352d27</code>
+          <code id="buildShaStamp" title="Deterministic source bundle SHA-256">23a78ab416a3406e899acb70d10fc087d248524037b49698f9c7f8a85d2f49de</code>
           <button class="btn ghost small" id="btnCopyBuildSha" type="button">Copy</button>
         </div>
       </div>
@@ -2574,7 +3064,7 @@ body.phase-live .toast { bottom: 86px; }
 
     <div class="drawer-sec">
       <h3>Updates</h3>
-      <p>Version 3.4.0, build 850b08e. Nothing is checked until you press the button. Pressing it shows your IP address to GitHub.</p>
+      <p>Version 3.5.0, build 638788f. Nothing is checked until you press the button. Pressing it shows your IP address to GitHub.</p>
       <div class="stack">
         <button class="btn" id="btnUpdate" type="button">Check for Updates</button>
       </div>
@@ -3432,6 +3922,10 @@ let reducedMotion = false;
 let bgRaf = 0;
 let bgLastTime = 0;
 let bgResizePending = true;
+let lastCanvasW = 0;
+let lastCanvasH = 0;
+let lastRenderedTheme = '';
+let matrixNeedsSeed = true;
 
 let matrixDrops = [];
 let matrixFontSize = 15;
@@ -3512,6 +4006,7 @@ function setTheme(name) {
   setCategoryTab('drawer', meta.cat);
 
   bgResizePending = true;
+  matrixNeedsSeed = true;
   if (ramFrameFn) ramFrameFn(0);
   syncCanvasLoop();
 }
@@ -3526,49 +4021,61 @@ function setBgCanvasEnabled(on) {
   syncCanvasLoop();
 }
 
+function getCanvasViewport() {
+  const vv = window.visualViewport;
+  const w = Math.max(1, Math.round(window.innerWidth));
+  const h = Math.max(1, Math.round(Math.max(window.innerHeight, vv ? vv.height : 0)));
+  return { w, h };
+}
+
 function resetThemeParticles(w, h) {
+  const isMobile = w <= 860;
+  matrixFontSize = isMobile ? 14 : 15;
   const cols = Math.max(12, Math.floor(w / matrixFontSize));
   matrixDrops = new Array(cols);
+  const rows = Math.max(12, Math.ceil(h / matrixFontSize));
   for (let i = 0; i < cols; i++) {
     matrixDrops[i] = {
-      y: Math.random() * (h / matrixFontSize),
-      speed: 0.35 + Math.random() * 0.65
+      y: Math.random() * rows,
+      speed: 0.42 + Math.random() * 0.72
     };
   }
+  matrixNeedsSeed = true;
 
-  const emberCount = Math.min(72, Math.max(26, Math.floor((w * h) / 22000)));
+  const emberCount = Math.min(82, Math.max(34, Math.floor((w * h) / (isMobile ? 9500 : 18000))));
   embers = new Array(emberCount);
   for (let i = 0; i < emberCount; i++) {
     embers[i] = {
       x: Math.random() * w,
       y: Math.random() * h,
-      r: 1.0 + Math.random() * 2.5,
-      vy: 0.32 + Math.random() * 0.72,
-      vx: (Math.random() - 0.5) * 0.42,
+      r: (isMobile ? 1.3 : 1.1) + Math.random() * 2.8,
+      vy: 0.36 + Math.random() * 0.78,
+      vx: (Math.random() - 0.5) * 0.44,
       phase: Math.random() * Math.PI * 2,
-      gold: Math.random() > 0.52
+      gold: Math.random() > 0.46
     };
   }
 
-  const rainCount = Math.min(110, Math.max(42, Math.floor(w / 14)));
+  const rainCount = Math.min(120, Math.max(54, Math.floor(w / (isMobile ? 7 : 12))));
   rainDrops = new Array(rainCount);
   for (let i = 0; i < rainCount; i++) {
     rainDrops[i] = {
       x: Math.random() * (w + 180),
       y: Math.random() * h,
-      len: 14 + Math.random() * 24,
-      speed: 240 + Math.random() * 260,
-      teal: Math.random() > 0.45,
-      a: 0.12 + Math.random() * 0.24
+      len: (isMobile ? 16 : 18) + Math.random() * 28,
+      speed: 260 + Math.random() * 280,
+      teal: Math.random() > 0.42,
+      a: 0.30 + Math.random() * 0.28
     };
   }
 
-  bokehOrbs = new Array(14);
+  const minDim = Math.min(w, h);
+  bokehOrbs = new Array(isMobile ? 12 : 16);
   for (let i = 0; i < bokehOrbs.length; i++) {
     bokehOrbs[i] = {
       x: Math.random() * w,
       y: Math.random() * h,
-      r: 36 + Math.random() * 84,
+      r: minDim * (0.09 + Math.random() * 0.14),
       amber: i % 2 === 0,
       phase: Math.random() * Math.PI * 2,
       drift: 0.25 + Math.random() * 0.35
@@ -3577,106 +4084,480 @@ function resetThemeParticles(w, h) {
 
   radarBlips = [
     { ang: 0.65, dist: 0.32 },
-    { ang: 2.15, dist: 0.58 },
-    { ang: 3.70, dist: 0.44 },
-    { ang: 4.95, dist: 0.72 },
+    { ang: 2.15, dist: 0.60 },
+    { ang: 3.70, dist: 0.46 },
+    { ang: 4.95, dist: 0.74 },
     { ang: 5.80, dist: 0.28 }
   ];
 
   sonarPings = [
-    { cx: 0.26, cy: 0.32, r: 0.15, speed: 0.18 },
-    { cx: 0.76, cy: 0.68, r: 0.58, speed: 0.15 },
-    { cx: 0.50, cy: 0.48, r: 0.85, speed: 0.16 }
+    { cx: 0.28, cy: 0.30, r: 0.18, speed: 0.18 },
+    { cx: 0.74, cy: 0.68, r: 0.56, speed: 0.15 },
+    { cx: 0.50, cy: 0.48, r: 0.84, speed: 0.16 }
   ];
 
-  crtScanY = 0;
+  crtScanY = h * 0.28;
+}
+
+function clampThemeParticles(w, h) {
+  for (let i = 0; i < embers.length; i++) {
+    if (embers[i].x > w + 12) embers[i].x = embers[i].x % Math.max(1, w);
+    if (embers[i].y > h + 12) embers[i].y = embers[i].y % Math.max(1, h);
+  }
+  for (let i = 0; i < rainDrops.length; i++) {
+    if (rainDrops[i].y > h + 30) rainDrops[i].y = rainDrops[i].y % Math.max(1, h);
+  }
+  for (let i = 0; i < bokehOrbs.length; i++) {
+    if (bokehOrbs[i].x > w) bokehOrbs[i].x = bokehOrbs[i].x % Math.max(1, w);
+    if (bokehOrbs[i].y > h) bokehOrbs[i].y = bokehOrbs[i].y % Math.max(1, h);
+  }
+}
+
+function seedMatrixCanvas(ctx, w, h) {
+  ctx.fillStyle = '#060d09';
+  ctx.fillRect(0, 0, w, h);
+  ctx.font = matrixFontSize + 'px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+  const rows = Math.ceil(h / matrixFontSize);
+  for (let i = 0; i < matrixDrops.length; i++) {
+    const x = i * matrixFontSize;
+    const headRow = Math.floor(matrixDrops[i].y) % rows;
+    const tailLen = 8 + (i % 9);
+    for (let t = tailLen; t >= 0; t--) {
+      const ry = headRow - t;
+      if (ry < 0) continue;
+      const y = ry * matrixFontSize;
+      const ch = MATRIX_GLYPHS[(i * 13 + ry * 7 + t) % MATRIX_GLYPHS.length];
+      if (t === 0) {
+        ctx.fillStyle = 'rgba(204, 255, 226, 0.94)';
+      } else {
+        const fade = Math.max(0.10, (1 - t / tailLen) * 0.66);
+        ctx.fillStyle = 'rgba(62, 232, 133, ' + fade.toFixed(3) + ')';
+      }
+      ctx.fillText(ch, x, y);
+    }
+  }
+  matrixNeedsSeed = false;
 }
 
 function drawStaticBackdrop(ctx, w, h) {
+  const isMobile = w <= 860;
   ctx.clearRect(0, 0, w, h);
-  if (currentTheme === 'mineral-dusk') {
-    const g1 = ctx.createRadialGradient(w * 0.16, h * 0.14, 10, w * 0.16, h * 0.14, Math.max(w, h) * 0.55);
-    g1.addColorStop(0, 'rgba(106, 216, 180, 0.09)');
+  if (currentTheme === 'matrix-rain') {
+    seedMatrixCanvas(ctx, w, h);
+  } else if (currentTheme === 'mineral-dusk') {
+    const g1 = ctx.createRadialGradient(w * 0.16, h * 0.14, 10, w * 0.16, h * 0.14, Math.max(w, h) * 0.62);
+    g1.addColorStop(0, 'rgba(106, 216, 180, 0.15)');
     g1.addColorStop(1, 'rgba(106, 216, 180, 0)');
     ctx.fillStyle = g1;
     ctx.fillRect(0, 0, w, h);
-    const g2 = ctx.createRadialGradient(w * 0.84, h * 0.82, 10, w * 0.84, h * 0.82, Math.max(w, h) * 0.48);
-    g2.addColorStop(0, 'rgba(216, 200, 176, 0.08)');
+    const g2 = ctx.createRadialGradient(w * 0.84, h * 0.82, 10, w * 0.84, h * 0.82, Math.max(w, h) * 0.56);
+    g2.addColorStop(0, 'rgba(216, 200, 176, 0.13)');
     g2.addColorStop(1, 'rgba(216, 200, 176, 0)');
     ctx.fillStyle = g2;
     ctx.fillRect(0, 0, w, h);
   } else if (currentTheme === 'monaco-espresso') {
-    const g = ctx.createRadialGradient(w * 0.78, h * 0.16, 10, w * 0.78, h * 0.16, Math.max(w, h) * 0.55);
-    g.addColorStop(0, 'rgba(212, 175, 114, 0.10)');
-    g.addColorStop(1, 'rgba(212, 175, 114, 0)');
-    ctx.fillStyle = g;
+    const g1 = ctx.createRadialGradient(w * 0.78, h * 0.16, 10, w * 0.78, h * 0.16, Math.max(w, h) * 0.62);
+    g1.addColorStop(0, 'rgba(212, 175, 114, 0.18)');
+    g1.addColorStop(1, 'rgba(212, 175, 114, 0)');
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, w, h);
+    const g2 = ctx.createRadialGradient(w * 0.18, h * 0.84, 10, w * 0.18, h * 0.84, Math.max(w, h) * 0.52);
+    g2.addColorStop(0, 'rgba(176, 134, 88, 0.12)');
+    g2.addColorStop(1, 'rgba(176, 134, 88, 0)');
+    ctx.fillStyle = g2;
     ctx.fillRect(0, 0, w, h);
   } else if (currentTheme === 'limestone-paper') {
-    const g = ctx.createRadialGradient(w * 0.82, h * 0.12, 10, w * 0.82, h * 0.12, Math.max(w, h) * 0.52);
-    g.addColorStop(0, 'rgba(23, 104, 79, 0.07)');
+    const g = ctx.createRadialGradient(w * 0.82, h * 0.14, 10, w * 0.82, h * 0.14, Math.max(w, h) * 0.58);
+    g.addColorStop(0, 'rgba(23, 104, 79, 0.12)');
     g.addColorStop(1, 'rgba(23, 104, 79, 0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
-  } else if (currentTheme === 'solarized-sand') {
-    const g = ctx.createRadialGradient(w * 0.18, h * 0.12, 10, w * 0.18, h * 0.12, Math.max(w, h) * 0.54);
-    g.addColorStop(0, 'rgba(184, 102, 31, 0.08)');
-    g.addColorStop(1, 'rgba(184, 102, 31, 0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-  } else if (currentTheme === 'swiss-ivory') {
-    ctx.strokeStyle = 'rgba(23, 24, 25, 0.035)';
+    ctx.strokeStyle = 'rgba(24, 35, 31, 0.045)';
     ctx.lineWidth = 1;
     for (let x = 0; x < w; x += 48) {
       ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, h); ctx.stroke();
     }
-  } else if (currentTheme === 'stealth-mono') {
-    ctx.strokeStyle = 'rgba(197, 206, 212, 0.025)';
-    ctx.lineWidth = 1;
-    for (let y = 0; y < h; y += 28) {
-      ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(w, y + 0.5); ctx.stroke();
-    }
-  } else if (currentTheme === 'demon-ember') {
-    const warm = ctx.createRadialGradient(w * 0.5, h * 1.02, 10, w * 0.5, h * 1.02, Math.max(w, h) * 0.72);
-    warm.addColorStop(0, 'rgba(232, 86, 52, 0.16)');
-    warm.addColorStop(0.55, 'rgba(240, 179, 76, 0.06)');
-    warm.addColorStop(1, 'rgba(18, 12, 11, 0)');
-    ctx.fillStyle = warm;
-    ctx.fillRect(0, 0, w, h);
-  } else if (currentTheme === 'water-breathing') {
-    const sea = ctx.createRadialGradient(w * 0.72, h * 0.24, 10, w * 0.72, h * 0.24, Math.max(w, h) * 0.65);
-    sea.addColorStop(0, 'rgba(46, 196, 214, 0.14)');
-    sea.addColorStop(1, 'rgba(7, 20, 31, 0)');
-    ctx.fillStyle = sea;
-    ctx.fillRect(0, 0, w, h);
-  } else if (currentTheme === 'tactical-cs') {
-    const cx = w * 0.5;
-    const cy = h * 0.5;
-    const maxR = Math.min(w, h) * 0.44;
-    ctx.strokeStyle = 'rgba(143, 181, 136, 0.12)';
-    ctx.lineWidth = 1;
-    for (let k = 1; k <= 4; k++) {
-      ctx.beginPath(); ctx.arc(cx, cy, (maxR / 4) * k, 0, Math.PI * 2); ctx.stroke();
-    }
-  } else if (currentTheme === 'blade-rain') {
-    const g1 = ctx.createRadialGradient(w * 0.2, h * 0.2, 10, w * 0.2, h * 0.2, Math.max(w, h) * 0.5);
-    g1.addColorStop(0, 'rgba(230, 162, 60, 0.11)');
-    g1.addColorStop(1, 'rgba(8, 17, 22, 0)');
-    ctx.fillStyle = g1;
-    ctx.fillRect(0, 0, w, h);
-  } else if (currentTheme === 'nordic-aurora') {
-    const g = ctx.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, 'rgba(79, 212, 224, 0.12)');
-    g.addColorStop(1, 'rgba(123, 232, 196, 0.04)');
+  } else if (currentTheme === 'solarized-sand') {
+    const g = ctx.createRadialGradient(w * 0.18, h * 0.14, 10, w * 0.18, h * 0.14, Math.max(w, h) * 0.60);
+    g.addColorStop(0, 'rgba(184, 102, 31, 0.14)');
+    g.addColorStop(1, 'rgba(184, 102, 31, 0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
+    const g2 = ctx.createRadialGradient(w * 0.85, h * 0.84, 10, w * 0.85, h * 0.84, Math.max(w, h) * 0.50);
+    g2.addColorStop(0, 'rgba(31, 122, 110, 0.10)');
+    g2.addColorStop(1, 'rgba(31, 122, 110, 0)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, w, h);
+  } else if (currentTheme === 'swiss-ivory') {
+    ctx.strokeStyle = 'rgba(23, 24, 25, 0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, h); ctx.stroke();
+    }
+    const g = ctx.createRadialGradient(w * 0.86, h * 0.10, 8, w * 0.86, h * 0.10, Math.min(w, h) * 0.45);
+    g.addColorStop(0, 'rgba(217, 59, 38, 0.09)');
+    g.addColorStop(1, 'rgba(217, 59, 38, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  } else if (currentTheme === 'stealth-mono') {
+    ctx.strokeStyle = 'rgba(197, 206, 212, 0.055)';
+    ctx.lineWidth = 1;
+    for (let y = 0; y < h; y += 26) {
+      ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(w, y + 0.5); ctx.stroke();
+    }
+    const g = ctx.createRadialGradient(w * 0.5, h * 0.35, 10, w * 0.5, h * 0.35, Math.max(w, h) * 0.55);
+    g.addColorStop(0, 'rgba(197, 206, 212, 0.07)');
+    g.addColorStop(1, 'rgba(197, 206, 212, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  } else if (currentTheme === 'demon-ember') {
+    renderDemonEmber(ctx, w, h, 0, 0);
+  } else if (currentTheme === 'water-breathing') {
+    renderWaterBreathing(ctx, w, h, 0);
+  } else if (currentTheme === 'tactical-cs') {
+    renderTacticalRadar(ctx, w, h, 0.9, isMobile);
+  } else if (currentTheme === 'blade-rain') {
+    renderBladeRain(ctx, w, h, 0, 0, true);
+  } else if (currentTheme === 'nordic-aurora') {
+    renderNordicAurora(ctx, w, h, 0);
   } else if (currentTheme === 'ocean-sonar') {
-    ctx.strokeStyle = 'rgba(52, 209, 191, 0.14)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, Math.min(w, h) * 0.28, 0, Math.PI * 2); ctx.stroke();
+    renderOceanSonar(ctx, w, h, 0, isMobile);
   } else if (currentTheme === 'amber-crt') {
-    ctx.fillStyle = 'rgba(240, 168, 48, 0.045)';
-    for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 1);
+    renderAmberCrt(ctx, w, h, 0, true);
   }
+}
+
+function renderDemonEmber(ctx, w, h, dt, t) {
+  ctx.clearRect(0, 0, w, h);
+  const warm = ctx.createRadialGradient(w * 0.5, h * 1.02, 10, w * 0.5, h * 1.02, Math.max(w, h) * 0.78);
+  warm.addColorStop(0, 'rgba(232, 86, 52, 0.30)');
+  warm.addColorStop(0.45, 'rgba(240, 179, 76, 0.12)');
+  warm.addColorStop(1, 'rgba(18, 12, 11, 0)');
+  ctx.fillStyle = warm;
+  ctx.fillRect(0, 0, w, h);
+
+  const upperGlow = ctx.createRadialGradient(w * 0.5, h * 0.24, 8, w * 0.5, h * 0.24, Math.min(w, h) * 0.65);
+  upperGlow.addColorStop(0, 'rgba(240, 179, 76, 0.10)');
+  upperGlow.addColorStop(1, 'rgba(240, 179, 76, 0)');
+  ctx.fillStyle = upperGlow;
+  ctx.fillRect(0, 0, w, h);
+
+  // 2 glowing Hinokami golden-vermilion breath arcs
+  const freq = w <= 860 ? 0.011 : 0.0045;
+  for (let a = 0; a < 2; a++) {
+    const baseY = h * (0.28 + a * 0.30);
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 16) {
+      const y = baseY + Math.sin(x * freq - t * (0.9 + a * 0.25) + a * 2.1) * 34
+        + Math.cos(x * freq * 0.5 + t * 0.5) * 16;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = a === 0 ? 'rgba(240, 179, 76, 0.16)' : 'rgba(232, 86, 52, 0.16)';
+    ctx.lineWidth = a === 0 ? 11 : 9;
+    ctx.stroke();
+
+    ctx.strokeStyle = a === 0 ? 'rgba(240, 179, 76, 0.40)' : 'rgba(232, 86, 52, 0.34)';
+    ctx.lineWidth = a === 0 ? 2.6 : 2.1;
+    ctx.stroke();
+  }
+
+  for (let i = 0; i < embers.length; i++) {
+    const p = embers[i];
+    if (dt > 0) {
+      p.phase += dt * 2.0;
+      p.y -= p.vy * (dt * 48);
+      p.x += (p.vx + Math.sin(p.phase) * 0.34) * (dt * 44);
+      if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+      if (p.x < -12) p.x = w + 12;
+      if (p.x > w + 12) p.x = -12;
+    }
+    const alpha = 0.45 + 0.43 * (0.5 + 0.5 * Math.sin(p.phase * 1.4));
+    if (p.r > 2.0) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = p.gold
+        ? 'rgba(240, 179, 76, ' + (alpha * 0.22).toFixed(3) + ')'
+        : 'rgba(232, 86, 52, ' + (alpha * 0.22).toFixed(3) + ')';
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.gold
+      ? 'rgba(255, 206, 108, ' + alpha.toFixed(3) + ')'
+      : 'rgba(240, 104, 68, ' + alpha.toFixed(3) + ')';
+    ctx.fill();
+  }
+}
+
+function renderWaterBreathing(ctx, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+  const fScale = w <= 860 ? 2.1 : 1.0;
+  const layers = [
+    { y: h * 0.24, amp: 24, freq: 0.0052 * fScale, speed: 0.72, fill: 'rgba(46, 196, 214, 0.16)', stroke: 'rgba(140, 236, 227, 0.52)', foam: 'rgba(214, 250, 248, 0.28)' },
+    { y: h * 0.52, amp: 30, freq: 0.0042 * fScale, speed: 0.54, fill: 'rgba(28, 152, 180, 0.22)', stroke: 'rgba(46, 196, 214, 0.62)', foam: 'rgba(184, 242, 244, 0.30)' },
+    { y: h * 0.78, amp: 22, freq: 0.0060 * fScale, speed: 0.88, fill: 'rgba(140, 236, 227, 0.16)', stroke: 'rgba(184, 227, 230, 0.48)', foam: 'rgba(220, 252, 250, 0.24)' }
+  ];
+  for (let l = 0; l < layers.length; l++) {
+    const L = layers[l];
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 14) {
+      const y = L.y + Math.sin(x * L.freq + t * L.speed + l * 1.7) * L.amp
+        + Math.sin(x * L.freq * 2.1 - t * L.speed * 0.7) * (L.amp * 0.26);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fillStyle = L.fill;
+    ctx.fill();
+
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 14) {
+      const y = L.y + Math.sin(x * L.freq + t * L.speed + l * 1.7) * L.amp
+        + Math.sin(x * L.freq * 2.1 - t * L.speed * 0.7) * (L.amp * 0.26);
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = L.stroke;
+    ctx.lineWidth = 2.0;
+    ctx.stroke();
+
+    ctx.strokeStyle = L.foam;
+    ctx.lineWidth = 5.5;
+    ctx.stroke();
+  }
+}
+
+function renderTacticalRadar(ctx, w, h, t, isMobile) {
+  ctx.clearRect(0, 0, w, h);
+  const cx = w * 0.5;
+  const cy = h * 0.5;
+  const maxR = isMobile ? Math.min(w, h) * 0.46 : Math.hypot(w, h) * 0.44;
+
+  // Olive-gunmetal tactical grid
+  ctx.strokeStyle = 'rgba(143, 181, 136, 0.085)';
+  ctx.lineWidth = 1;
+  const step = isMobile ? 48 : 64;
+  for (let x = 0; x < w; x += step) {
+    ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, h); ctx.stroke();
+  }
+  for (let y = 0; y < h; y += step) {
+    ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(w, y + 0.5); ctx.stroke();
+  }
+
+  // Soft center ambient tint
+  const core = ctx.createRadialGradient(cx, cy, 4, cx, cy, maxR * 1.1);
+  core.addColorStop(0, 'rgba(143, 181, 136, 0.10)');
+  core.addColorStop(1, 'rgba(15, 19, 16, 0)');
+  ctx.fillStyle = core;
+  ctx.fillRect(0, 0, w, h);
+
+  // Concentric range rings
+  ctx.strokeStyle = 'rgba(143, 181, 136, 0.22)';
+  ctx.lineWidth = 1.1;
+  const ringCount = isMobile ? 4 : 5;
+  for (let k = 1; k <= ringCount; k++) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, (maxR / ringCount) * k, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Crosshairs
+  ctx.strokeStyle = 'rgba(223, 160, 53, 0.16)';
+  ctx.beginPath(); ctx.moveTo(cx - maxR, cy); ctx.lineTo(cx + maxR, cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy - maxR); ctx.lineTo(cx, cy + maxR); ctx.stroke();
+
+  // Rotating amber sweep cone
+  const sweepAng = (t * 0.62) % (Math.PI * 2);
+  const trail = 0.68;
+  const steps = 16;
+  for (let s = 0; s < steps; s++) {
+    const a0 = sweepAng - (trail * (s + 1)) / steps;
+    const a1 = sweepAng - (trail * s) / steps;
+    const alpha = (1 - s / steps) * 0.22;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, maxR, a0, a1);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(223, 160, 53, ' + alpha.toFixed(4) + ')';
+    ctx.fill();
+  }
+
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(sweepAng) * maxR, cy + Math.sin(sweepAng) * maxR);
+  ctx.strokeStyle = 'rgba(244, 186, 76, 0.62)';
+  ctx.lineWidth = 2.0;
+  ctx.stroke();
+
+  // Glowing contact blips
+  for (let b = 0; b < radarBlips.length; b++) {
+    const bl = radarBlips[b];
+    let delta = (sweepAng - bl.ang) % (Math.PI * 2);
+    if (delta < 0) delta += Math.PI * 2;
+    const fade = Math.max(0.22, 1 - delta / 3.2);
+    const bx = cx + Math.cos(bl.ang) * (maxR * bl.dist);
+    const by = cy + Math.sin(bl.ang) * (maxR * bl.dist);
+    ctx.beginPath();
+    ctx.arc(bx, by, 8.5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(223, 160, 53, ' + (fade * 0.26).toFixed(3) + ')';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(bx, by, 3.6, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 204, 98, ' + (fade * 0.82).toFixed(3) + ')';
+    ctx.fill();
+  }
+}
+
+function renderBladeRain(ctx, w, h, dt, t, staticMode) {
+  ctx.clearRect(0, 0, w, h);
+  for (let i = 0; i < bokehOrbs.length; i++) {
+    const o = bokehOrbs[i];
+    const ox = staticMode ? o.x : o.x + Math.sin(t * o.drift + o.phase) * 14;
+    const oy = staticMode ? o.y : o.y + Math.cos(t * o.drift * 0.8 + o.phase) * 10;
+    const g = ctx.createRadialGradient(ox, oy, 2, ox, oy, o.r);
+    if (o.amber) {
+      g.addColorStop(0, 'rgba(230, 162, 60, 0.24)');
+      g.addColorStop(1, 'rgba(230, 162, 60, 0)');
+    } else {
+      g.addColorStop(0, 'rgba(71, 199, 191, 0.22)');
+      g.addColorStop(1, 'rgba(71, 199, 191, 0)');
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(ox - o.r, oy - o.r, o.r * 2, o.r * 2);
+  }
+
+  ctx.lineWidth = 1.3;
+  for (let i = 0; i < rainDrops.length; i++) {
+    const d = rainDrops[i];
+    if (!staticMode && dt > 0) {
+      d.y += d.speed * dt;
+      d.x -= d.speed * 0.24 * dt;
+      if (d.y > h + 30 || d.x < -30) {
+        d.y = -20 - Math.random() * 80;
+        d.x = Math.random() * (w + 180);
+      }
+    }
+    const alpha = Math.max(0.28, Math.min(0.58, d.a));
+    ctx.beginPath();
+    ctx.moveTo(d.x, d.y);
+    ctx.lineTo(d.x - d.len * 0.24, d.y + d.len);
+    ctx.strokeStyle = d.teal
+      ? 'rgba(71, 199, 191, ' + alpha.toFixed(3) + ')'
+      : 'rgba(230, 162, 60, ' + (alpha * 0.90).toFixed(3) + ')';
+    ctx.stroke();
+  }
+}
+
+function renderNordicAurora(ctx, w, h, t) {
+  const s = t * 0.45;
+  const fScale = w <= 860 ? 2.2 : 1.0;
+  ctx.clearRect(0, 0, w, h);
+
+  // Subtle polar sky shimmer bars
+  const barStep = w <= 860 ? 26 : 38;
+  for (let x = 0; x < w; x += barStep) {
+    const intensity = 0.04 + 0.06 * (0.5 + 0.5 * Math.sin(x * 0.03 + s * 1.3));
+    const bh = h * (0.36 + 0.14 * Math.sin(x * 0.018 - s));
+    const bg = ctx.createLinearGradient(0, 0, 0, bh);
+    bg.addColorStop(0, 'rgba(79, 212, 224, 0)');
+    bg.addColorStop(0.5, 'rgba(123, 232, 196, ' + intensity.toFixed(3) + ')');
+    bg.addColorStop(1, 'rgba(79, 212, 224, 0)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(x, 0, Math.max(6, barStep * 0.45), bh);
+  }
+
+  const bands = [
+    { yBase: h * 0.18, drop: 210, amp: 36, freq: 0.0024 * fScale, c1: 'rgba(79, 212, 224, 0.36)', c2: 'rgba(79, 212, 224, 0)' },
+    { yBase: h * 0.40, drop: 230, amp: 46, freq: 0.0020 * fScale, c1: 'rgba(123, 232, 196, 0.30)', c2: 'rgba(123, 232, 196, 0)' },
+    { yBase: h * 0.64, drop: 210, amp: 32, freq: 0.0028 * fScale, c1: 'rgba(150, 238, 246, 0.24)', c2: 'rgba(150, 238, 246, 0)' }
+  ];
+  for (let b = 0; b < bands.length; b++) {
+    const band = bands[b];
+    ctx.beginPath();
+    ctx.moveTo(0, band.yBase + band.drop);
+    for (let x = 0; x <= w; x += 18) {
+      const y = band.yBase
+        + Math.sin(x * band.freq + s + b * 1.4) * band.amp
+        + Math.cos(x * band.freq * 0.6 - s * 0.8) * (band.amp * 0.42);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w, band.yBase + band.drop);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, band.yBase - band.amp * 1.2, 0, band.yBase + band.drop);
+    grad.addColorStop(0, band.c1);
+    grad.addColorStop(0.55, band.c1.replace(/0\.\d+\)$/, '0.14)'));
+    grad.addColorStop(1, band.c2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+}
+
+function renderOceanSonar(ctx, w, h, dt, isMobile) {
+  ctx.clearRect(0, 0, w, h);
+  const maxR = isMobile ? Math.min(w, h) * 0.54 : Math.max(w, h) * 0.52;
+  ctx.strokeStyle = 'rgba(52, 209, 191, 0.08)';
+  ctx.lineWidth = 1;
+  for (let y = 32; y < h; y += 56) {
+    ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(w, y + 0.5); ctx.stroke();
+  }
+  for (let i = 0; i < sonarPings.length; i++) {
+    const p = sonarPings[i];
+    if (dt > 0) {
+      p.r += p.speed * dt;
+      if (p.r > 1) p.r = 0;
+    }
+    const px = w * p.cx;
+    const py = h * p.cy;
+    const radius = p.r * maxR;
+    const alpha = Math.max(0.08, (1 - p.r) * 0.55);
+    ctx.beginPath();
+    ctx.arc(px, py, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(52, 209, 191, ' + alpha.toFixed(3) + ')';
+    ctx.lineWidth = 2.0;
+    ctx.stroke();
+
+    if (p.r > 0.16) {
+      const r2 = (p.r - 0.16) * maxR;
+      const a2 = (1 - p.r) * 0.30;
+      ctx.beginPath();
+      ctx.arc(px, py, r2, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(118, 232, 220, ' + a2.toFixed(3) + ')';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(px, py, 7, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(52, 209, 191, 0.22)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(px, py, 3.0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(118, 232, 220, 0.72)';
+    ctx.fill();
+  }
+}
+
+function renderAmberCrt(ctx, w, h, dt, staticMode) {
+  ctx.clearRect(0, 0, w, h);
+  const glow = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.45, Math.max(w, h) * 0.68);
+  glow.addColorStop(0, 'rgba(240, 168, 48, 0.18)');
+  glow.addColorStop(0.55, 'rgba(214, 140, 42, 0.06)');
+  glow.addColorStop(1, 'rgba(18, 14, 7, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = 'rgba(240, 168, 48, 0.085)';
+  for (let y = 0; y < h; y += 4) {
+    ctx.fillRect(0, y, w, 1);
+  }
+
+  if (!staticMode && dt > 0) crtScanY = (crtScanY + dt * 58) % (h + 120);
+  const sy = (crtScanY || h * 0.35) - 60;
+  const beam = ctx.createLinearGradient(0, sy - 38, 0, sy + 38);
+  beam.addColorStop(0, 'rgba(240, 168, 48, 0)');
+  beam.addColorStop(0.5, 'rgba(247, 207, 116, 0.24)');
+  beam.addColorStop(1, 'rgba(240, 168, 48, 0)');
+  ctx.fillStyle = beam;
+  ctx.fillRect(0, sy - 38, w, 76);
 }
 
 function stepBgCanvas(now) {
@@ -3686,18 +4567,43 @@ function stepBgCanvas(now) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  if (bgResizePending || canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
-    canvas.width = Math.floor(w * dpr);
-    canvas.height = Math.floor(h * dpr);
+  const vp = getCanvasViewport();
+  const w = vp.w;
+  const h = vp.h;
+  const isMobile = w <= 860;
+  const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75);
+  const minFrameMs = isMobile ? 28 : 16;
+
+  // Throttle frame rate gently on mobile to stay cool and smooth during typing/scrolling.
+  if (!bgResizePending && bgLastTime && (now - bgLastTime) < minFrameMs && !reducedMotion) {
+    bgRaf = window.requestAnimationFrame(stepBgCanvas);
+    return;
+  }
+
+  const targetW = Math.floor(w * dpr);
+  const targetH = Math.floor(h * dpr);
+  const themeChanged = currentTheme !== lastRenderedTheme;
+  const needSize = canvas.width !== targetW || canvas.height !== targetH;
+  if (bgResizePending || themeChanged || needSize) {
+    if (needSize) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    resetThemeParticles(w, h);
-    ctx.clearRect(0, 0, w, h);
-    if (currentTheme === 'matrix-rain') {
-      ctx.fillStyle = '#060d09';
-      ctx.fillRect(0, 0, w, h);
+    const majorResize = lastCanvasW === 0 || Math.abs(w - lastCanvasW) > 24 || Math.abs(h - lastCanvasH) > 180;
+    if (themeChanged || majorResize) {
+      resetThemeParticles(w, h);
+    } else {
+      clampThemeParticles(w, h);
+      matrixNeedsSeed = currentTheme === 'matrix-rain';
+    }
+    lastCanvasW = w;
+    lastCanvasH = h;
+    lastRenderedTheme = currentTheme;
+    if (currentTheme === 'matrix-rain' && (matrixNeedsSeed || needSize)) {
+      seedMatrixCanvas(ctx, w, h);
+    } else if (needSize || themeChanged) {
+      ctx.clearRect(0, 0, w, h);
     }
     bgResizePending = false;
   }
@@ -3706,13 +4612,15 @@ function stepBgCanvas(now) {
   bgLastTime = now;
   animT += dt;
 
+  // OS reduced-motion still paints ONE rich static frame of the chosen theme instead of hiding blank.
   if (reducedMotion) {
     drawStaticBackdrop(ctx, w, h);
     return;
   }
 
   if (currentTheme === 'matrix-rain') {
-    ctx.fillStyle = 'rgba(6, 13, 9, 0.09)';
+    if (matrixNeedsSeed) seedMatrixCanvas(ctx, w, h);
+    ctx.fillStyle = 'rgba(6, 13, 9, 0.08)';
     ctx.fillRect(0, 0, w, h);
     ctx.font = matrixFontSize + 'px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
     for (let i = 0; i < matrixDrops.length; i++) {
@@ -3720,290 +4628,43 @@ function stepBgCanvas(now) {
       const ch = MATRIX_GLYPHS[Math.floor(Math.random() * MATRIX_GLYPHS.length)];
       const x = i * matrixFontSize;
       const y = drop.y * matrixFontSize;
-      ctx.fillStyle = Math.random() > 0.90 ? 'rgba(186, 255, 214, 0.85)' : 'rgba(62, 232, 133, 0.46)';
+      ctx.fillStyle = Math.random() > 0.82 ? 'rgba(204, 255, 226, 0.94)' : 'rgba(62, 232, 133, 0.62)';
       ctx.fillText(ch, x, y);
-      drop.y += drop.speed * (dt * 28);
-      if (y > h && Math.random() > 0.972) {
+      drop.y += drop.speed * (dt * 26);
+      if (y > h && Math.random() > 0.968) {
         drop.y = 0;
-        drop.speed = 0.35 + Math.random() * 0.65;
+        drop.speed = 0.42 + Math.random() * 0.72;
       }
     }
   } else if (currentTheme === 'demon-ember') {
-    ctx.clearRect(0, 0, w, h);
-    const warm = ctx.createRadialGradient(w * 0.5, h * 1.06, 10, w * 0.5, h * 1.06, Math.max(w, h) * 0.74);
-    warm.addColorStop(0, 'rgba(232, 86, 52, 0.18)');
-    warm.addColorStop(0.5, 'rgba(240, 179, 76, 0.06)');
-    warm.addColorStop(1, 'rgba(18, 12, 11, 0)');
-    ctx.fillStyle = warm;
-    ctx.fillRect(0, 0, w, h);
-
-    // Hinokami golden-vermilion breath arcs
-    for (let a = 0; a < 2; a++) {
-      ctx.beginPath();
-      const baseY = h * (0.34 + a * 0.30);
-      for (let x = 0; x <= w; x += 26) {
-        const y = baseY + Math.sin(x * 0.0045 - animT * (0.9 + a * 0.25) + a * 2.1) * 38
-          + Math.cos(x * 0.002 + animT * 0.5) * 18;
-        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = a === 0 ? 'rgba(240, 179, 76, 0.14)' : 'rgba(232, 86, 52, 0.14)';
-      ctx.lineWidth = a === 0 ? 2.2 : 1.6;
-      ctx.stroke();
-    }
-
-    for (let i = 0; i < embers.length; i++) {
-      const p = embers[i];
-      p.phase += dt * 2.0;
-      p.y -= p.vy * (dt * 48);
-      p.x += (p.vx + Math.sin(p.phase) * 0.34) * (dt * 44);
-      if (p.y < -12) {
-        p.y = h + 12;
-        p.x = Math.random() * w;
-      }
-      if (p.x < -12) p.x = w + 12;
-      if (p.x > w + 12) p.x = -12;
-      const alpha = 0.26 + 0.38 * (0.5 + 0.5 * Math.sin(p.phase * 1.4));
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = p.gold
-        ? 'rgba(240, 179, 76, ' + alpha.toFixed(3) + ')'
-        : 'rgba(232, 86, 52, ' + alpha.toFixed(3) + ')';
-      ctx.fill();
-    }
+    renderDemonEmber(ctx, w, h, dt, animT);
   } else if (currentTheme === 'water-breathing') {
-    ctx.clearRect(0, 0, w, h);
-    const layers = [
-      { y: h * 0.28, amp: 28, freq: 0.0055, speed: 0.72, fill: 'rgba(46, 196, 214, 0.08)', stroke: 'rgba(140, 236, 227, 0.24)' },
-      { y: h * 0.52, amp: 36, freq: 0.0042, speed: 0.54, fill: 'rgba(28, 152, 180, 0.09)', stroke: 'rgba(46, 196, 214, 0.28)' },
-      { y: h * 0.74, amp: 24, freq: 0.0064, speed: 0.88, fill: 'rgba(140, 236, 227, 0.06)', stroke: 'rgba(184, 227, 230, 0.22)' }
-    ];
-    for (let l = 0; l < layers.length; l++) {
-      const L = layers[l];
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      for (let x = 0; x <= w; x += 20) {
-        const y = L.y + Math.sin(x * L.freq + animT * L.speed + l * 1.7) * L.amp
-          + Math.sin(x * L.freq * 2.1 - animT * L.speed * 0.7) * (L.amp * 0.28);
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      ctx.fillStyle = L.fill;
-      ctx.fill();
-
-      ctx.beginPath();
-      for (let x = 0; x <= w; x += 20) {
-        const y = L.y + Math.sin(x * L.freq + animT * L.speed + l * 1.7) * L.amp
-          + Math.sin(x * L.freq * 2.1 - animT * L.speed * 0.7) * (L.amp * 0.28);
-        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = L.stroke;
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-    }
+    renderWaterBreathing(ctx, w, h, animT);
   } else if (currentTheme === 'tactical-cs') {
-    ctx.clearRect(0, 0, w, h);
-    const cx = w * 0.5;
-    const cy = h * 0.5;
-    const maxR = Math.hypot(w, h) * 0.44;
-
-    // Subtle olive-gunmetal grid
-    ctx.strokeStyle = 'rgba(143, 181, 136, 0.045)';
-    ctx.lineWidth = 1;
-    const step = 64;
-    for (let x = 0; x < w; x += step) {
-      ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, h); ctx.stroke();
-    }
-    for (let y = 0; y < h; y += step) {
-      ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(w, y + 0.5); ctx.stroke();
-    }
-
-    // Concentric topographic range rings
-    ctx.strokeStyle = 'rgba(143, 181, 136, 0.11)';
-    for (let k = 1; k <= 5; k++) {
-      ctx.beginPath();
-      ctx.arc(cx, cy, (maxR / 5) * k, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    // Crosshairs
-    ctx.strokeStyle = 'rgba(223, 160, 53, 0.08)';
-    ctx.beginPath(); ctx.moveTo(cx - maxR, cy); ctx.lineTo(cx + maxR, cy); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx, cy - maxR); ctx.lineTo(cx, cy + maxR); ctx.stroke();
-
-    // Rotating radar sweep cone
-    const sweepAng = (animT * 0.55) % (Math.PI * 2);
-    const trail = 0.55;
-    const steps = 14;
-    for (let s = 0; s < steps; s++) {
-      const a0 = sweepAng - (trail * (s + 1)) / steps;
-      const a1 = sweepAng - (trail * s) / steps;
-      const alpha = (1 - s / steps) * 0.095;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, maxR, a0, a1);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(223, 160, 53, ' + alpha.toFixed(4) + ')';
-      ctx.fill();
-    }
-
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + Math.cos(sweepAng) * maxR, cy + Math.sin(sweepAng) * maxR);
-    ctx.strokeStyle = 'rgba(223, 160, 53, 0.34)';
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-
-    // Decaying radar contact blips
-    for (let b = 0; b < radarBlips.length; b++) {
-      const bl = radarBlips[b];
-      let delta = (sweepAng - bl.ang) % (Math.PI * 2);
-      if (delta < 0) delta += Math.PI * 2;
-      const fade = Math.max(0, 1 - delta / 2.6);
-      if (fade > 0.02) {
-        const bx = cx + Math.cos(bl.ang) * (maxR * bl.dist);
-        const by = cy + Math.sin(bl.ang) * (maxR * bl.dist);
-        ctx.beginPath();
-        ctx.arc(bx, by, 3.2, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(223, 160, 53, ' + (fade * 0.55).toFixed(3) + ')';
-        ctx.fill();
-      }
-    }
+    renderTacticalRadar(ctx, w, h, animT, isMobile);
   } else if (currentTheme === 'blade-rain') {
-    ctx.clearRect(0, 0, w, h);
-    // Soft warm amber & teal bokeh orbs
-    for (let i = 0; i < bokehOrbs.length; i++) {
-      const o = bokehOrbs[i];
-      const ox = o.x + Math.sin(animT * o.drift + o.phase) * 14;
-      const oy = o.y + Math.cos(animT * o.drift * 0.8 + o.phase) * 10;
-      const g = ctx.createRadialGradient(ox, oy, 2, ox, oy, o.r);
-      if (o.amber) {
-        g.addColorStop(0, 'rgba(230, 162, 60, 0.09)');
-        g.addColorStop(1, 'rgba(230, 162, 60, 0)');
-      } else {
-        g.addColorStop(0, 'rgba(71, 199, 191, 0.09)');
-        g.addColorStop(1, 'rgba(71, 199, 191, 0)');
-      }
-      ctx.fillStyle = g;
-      ctx.fillRect(ox - o.r, oy - o.r, o.r * 2, o.r * 2);
-    }
-
-    // Diagonal midnight rain streaks
-    ctx.lineWidth = 1.1;
-    for (let i = 0; i < rainDrops.length; i++) {
-      const d = rainDrops[i];
-      d.y += d.speed * dt;
-      d.x -= d.speed * 0.24 * dt;
-      if (d.y > h + 30 || d.x < -30) {
-        d.y = -20 - Math.random() * 80;
-        d.x = Math.random() * (w + 180);
-      }
-      ctx.beginPath();
-      ctx.moveTo(d.x, d.y);
-      ctx.lineTo(d.x - d.len * 0.24, d.y + d.len);
-      ctx.strokeStyle = d.teal
-        ? 'rgba(71, 199, 191, ' + d.a.toFixed(3) + ')'
-        : 'rgba(230, 162, 60, ' + (d.a * 0.85).toFixed(3) + ')';
-      ctx.stroke();
-    }
+    renderBladeRain(ctx, w, h, dt, animT, false);
   } else if (currentTheme === 'nordic-aurora') {
-    const t = animT * 0.42;
-    ctx.clearRect(0, 0, w, h);
-    const bands = [
-      { yBase: h * 0.24, amp: 44, freq: 0.0024, c1: 'rgba(79, 212, 224, 0.14)', c2: 'rgba(79, 212, 224, 0)' },
-      { yBase: h * 0.46, amp: 58, freq: 0.0019, c1: 'rgba(123, 232, 196, 0.11)', c2: 'rgba(123, 232, 196, 0)' },
-      { yBase: h * 0.68, amp: 38, freq: 0.0028, c1: 'rgba(164, 234, 242, 0.09)', c2: 'rgba(164, 234, 242, 0)' }
-    ];
-    for (let b = 0; b < bands.length; b++) {
-      const band = bands[b];
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      for (let x = 0; x <= w; x += 24) {
-        const y = band.yBase +
-          Math.sin(x * band.freq + t + b * 1.4) * band.amp +
-          Math.cos(x * band.freq * 0.6 - t * 0.8) * (band.amp * 0.45);
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      const grad = ctx.createLinearGradient(0, band.yBase - band.amp * 1.4, 0, band.yBase + 190);
-      grad.addColorStop(0, band.c1);
-      grad.addColorStop(1, band.c2);
-      ctx.fillStyle = grad;
-      ctx.fill();
-    }
+    renderNordicAurora(ctx, w, h, animT);
   } else if (currentTheme === 'ocean-sonar') {
-    ctx.clearRect(0, 0, w, h);
-    const maxR = Math.max(w, h) * 0.52;
-    ctx.strokeStyle = 'rgba(52, 209, 191, 0.04)';
-    ctx.lineWidth = 1;
-    for (let y = 32; y < h; y += 64) {
-      ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(w, y + 0.5); ctx.stroke();
-    }
-    for (let i = 0; i < sonarPings.length; i++) {
-      const p = sonarPings[i];
-      p.r += p.speed * dt;
-      if (p.r > 1) p.r = 0;
-      const px = w * p.cx;
-      const py = h * p.cy;
-      const radius = p.r * maxR;
-      const alpha = (1 - p.r) * 0.34;
-      ctx.beginPath();
-      ctx.arc(px, py, radius, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(52, 209, 191, ' + alpha.toFixed(3) + ')';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-
-      if (p.r > 0.16) {
-        const r2 = (p.r - 0.16) * maxR;
-        const a2 = (1 - p.r) * 0.16;
-        ctx.beginPath();
-        ctx.arc(px, py, r2, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(118, 232, 220, ' + a2.toFixed(3) + ')';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-      ctx.beginPath();
-      ctx.arc(px, py, 2.5, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(52, 209, 191, 0.35)';
-      ctx.fill();
-    }
+    renderOceanSonar(ctx, w, h, dt, isMobile);
   } else if (currentTheme === 'amber-crt') {
-    ctx.clearRect(0, 0, w, h);
-    const glow = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.45, Math.max(w, h) * 0.65);
-    glow.addColorStop(0, 'rgba(240, 168, 48, 0.08)');
-    glow.addColorStop(1, 'rgba(18, 14, 7, 0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, w, h);
-
-    ctx.fillStyle = 'rgba(240, 168, 48, 0.038)';
-    for (let y = 0; y < h; y += 4) {
-      ctx.fillRect(0, y, w, 1);
-    }
-
-    crtScanY = (crtScanY + dt * 48) % (h + 100);
-    const sy = crtScanY - 50;
-    const beam = ctx.createLinearGradient(0, sy - 28, 0, sy + 28);
-    beam.addColorStop(0, 'rgba(240, 168, 48, 0)');
-    beam.addColorStop(0.5, 'rgba(240, 168, 48, 0.085)');
-    beam.addColorStop(1, 'rgba(240, 168, 48, 0)');
-    ctx.fillStyle = beam;
-    ctx.fillRect(0, sy - 28, w, 56);
+    renderAmberCrt(ctx, w, h, dt, false);
   } else if (currentTheme === 'mineral-dusk') {
     const t = animT * 0.22;
     ctx.clearRect(0, 0, w, h);
     const x1 = w * (0.18 + Math.sin(t) * 0.04);
     const y1 = h * (0.16 + Math.cos(t * 0.8) * 0.03);
-    const g1 = ctx.createRadialGradient(x1, y1, 10, x1, y1, Math.max(w, h) * 0.52);
-    g1.addColorStop(0, 'rgba(106, 216, 180, 0.085)');
+    const g1 = ctx.createRadialGradient(x1, y1, 10, x1, y1, Math.max(w, h) * 0.58);
+    g1.addColorStop(0, 'rgba(106, 216, 180, 0.14)');
     g1.addColorStop(1, 'rgba(106, 216, 180, 0)');
     ctx.fillStyle = g1;
     ctx.fillRect(0, 0, w, h);
 
     const x2 = w * (0.84 + Math.cos(t * 0.7) * 0.04);
     const y2 = h * (0.82 + Math.sin(t * 0.9) * 0.03);
-    const g2 = ctx.createRadialGradient(x2, y2, 10, x2, y2, Math.max(w, h) * 0.46);
-    g2.addColorStop(0, 'rgba(216, 200, 176, 0.075)');
+    const g2 = ctx.createRadialGradient(x2, y2, 10, x2, y2, Math.max(w, h) * 0.52);
+    g2.addColorStop(0, 'rgba(216, 200, 176, 0.12)');
     g2.addColorStop(1, 'rgba(216, 200, 176, 0)');
     ctx.fillStyle = g2;
     ctx.fillRect(0, 0, w, h);
@@ -4035,7 +4696,7 @@ function syncCanvasLoop() {
 function initPremiumShell() {
   if (typeof document === 'undefined' || typeof window === 'undefined') return;
   reducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  bgCanvasEnabled = !reducedMotion;
+  bgCanvasEnabled = true;
 
   const btnTheme = $('btnTheme');
   const pop = $('themePopover');
@@ -4088,10 +4749,14 @@ function initPremiumShell() {
   if (b1) b1.addEventListener('click', onToggleCanvas);
   if (b2) b2.addEventListener('click', onToggleCanvas);
 
-  window.addEventListener('resize', () => {
+  const onViewportResize = () => {
     bgResizePending = true;
     if (bgCanvasEnabled && !camoActive && !bgRaf) syncCanvasLoop();
-  });
+  };
+  window.addEventListener('resize', onViewportResize, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', onViewportResize, { passive: true });
+  }
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
@@ -4172,7 +4837,7 @@ function initPremiumShell() {
   ramFrameFn = renderRamFrame;
 
   setTheme('mineral-dusk');
-  setBgCanvasEnabled(!reducedMotion);
+  setBgCanvasEnabled(true);
 
   if (canvas) {
     renderRamFrame(0);
@@ -4304,9 +4969,9 @@ async function downloadVerified(update, fetchFn = fetch) {
 
 
 // Filled in by build-v3.mjs.
-const APP_VERSION = '3.4.0';
-const APP_COMMIT = '850b08e';
-const APP_BUILD_SHA256 = 'add9ac2f69a6558cee110cc99c4cda98d0c701945681c7c115c8852bc8352d27';
+const APP_VERSION = '3.5.0';
+const APP_COMMIT = '638788f';
+const APP_BUILD_SHA256 = '23a78ab416a3406e899acb70d10fc087d248524037b49698f9c7f8a85d2f49de';
 const LAUNCHER_RAW = 'https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/';
 const DEFAULT_RELAY_URL = 'https://ephemeral-relay.aleksbusiness1.workers.dev';
 
@@ -4366,6 +5031,20 @@ const pendingTransfers = new Map();
 let sessionObjectUrls = [];
 const activeBurnTimers = new Set();
 
+// ---- replies, reactions & emoji picker state ----
+const QUICK_EMOJIS = ['👍', '❤️', '😂', '🔥', '👀'];
+const MORE_EMOJIS = ['🎉', '🙌', '🤝', '💯', '✨', '😎', '🤔', '😢', '👏', '🙏', '⚡', '🔒'];
+const COMPOSER_EMOJIS = [
+  '👍', '❤️', '😂', '🔥', '👀', '✨', '😊', '😎',
+  '🙌', '🤝', '💯', '🎉', '🤔', '😢', '👏', '🙏',
+  '😉', '😍', '🥳', '😅', '🤯', '😴', '🫡', '🫶',
+  '⚡', '🔒', '🛡️', '✅', '🚀', '💬', '📎', '👋'
+];
+const msgIndex = new Map();
+let pendingReply = null;
+let openQuickBarEl = null;
+let safetyVerified = false;
+
 // ---- voice recorder state ----
 let voiceRecording = false;
 let voiceStream = null;
@@ -4390,17 +5069,21 @@ function cacheEls() {
     'connectBtn', 'offerIn', 'joinState', 'replyBtn', 'answerOut', 'copyReply', 'copyOffer',
     'shareOffer', 'shareReply', 'createInviteBtn', 'directLink', 'copyDirectLink', 'shareDirectLink', 'directLinkRow',
     'relayUrl', 'relayCreate', 'relayRoomCode', 'relayCopyCode', 'relayShareCode', 'relayInviteLink', 'relayCopyLink', 'relayShareLink',
-    'relayHostOut', 'relayHostState', 'relayRoomIn', 'relayJoin', 'relayJoinState', 'relayQr',
+    'relayHostOut', 'relayHostState', 'relayRoomIn', 'relayJoin', 'relayJoinState', 'relayQr', 'relayQrWrap', 'btnToggleRelayQr',
+    'btnShowManualCode', 'btnShowManualCodeJoin', 'btnBackToLink',
     'btnDrawer', 'btnCloseDrawer', 'drawer', 'scrim', 'btnLock', 'btnBurn', 'btnPanic', 'drawerSuite', 'toast',
     'btnCamo', 'btnDrawerCamo', 'btnCamoResume', 'btnCamoWipe', 'themePopover', 'btnTheme',
     'drawerRelayUrl', 'btnApplyRelay', 'btnClearRelay', 'drawerRelayState', 'buildShaStamp', 'btnCopyBuildSha',
     'btnUpdate', 'updateState', 'updateResult', 'btnUpdateGet', 'updateCmd', 'updateCmdCopy',
     'v4LiveBar', 'v4PresenceDot', 'v4PresenceText', 'v4TransportTag',
+    'v4VerifyPill', 'v4VerifyLabel', 'safetyModal', 'safetyModalTitle', 'safetyModalDesc', 'safetySasGrid', 'safetyCopyBtn', 'safetyConfirmBtn', 'safetyCloseBtn',
     'v4ToolsToggle', 'v4TtlPill', 'v4ToolsTray', 'v4TtlSelect',
     'v4QrBtn', 'v4QrBtnInline', 'v4LockBtn', 'v4LockBtnInline', 'v4NukeBtn',
     'v4NukeBanner', 'v4NukeText', 'v4NewRoomBtn',
     'v4FileBtn', 'v4FileInput', 'v4VoiceBtn', 'v4FileProgress',
     'liveTransferBar', 'liveTransferFill', 'liveVoiceBar', 'voiceRecTimer', 'voiceCancelBtn', 'voiceSendBtn',
+    'replyComposeBar', 'replyComposeWho', 'replyComposeText', 'replyCancelBtn',
+    'emojiPickerBar', 'btnEmojiPicker',
     'v4DropOverlay', 'v4QrModal', 'v4QrTitle', 'v4QrDesc', 'v4TransferQr', 'v4TransferLink', 'v4QrCopy', 'v4QrShare', 'v4QrClose'
   ];
   for (const id of ids) el[id] = $(id);
@@ -4457,7 +5140,19 @@ function setPhase(p) {
 function isLiveReady() {
   if (liveLocked || liveNuked) return false;
   if (v4Transport) return true;
-  return unlocked && Boolean(dc && dc.readyState === 'open');
+  return Boolean(dc && dc.readyState === 'open' && ckS);
+}
+
+function updateSafetyPill() {
+  if (!el.v4VerifyPill || !el.v4VerifyLabel) return;
+  if (!sasText || liveNuked) {
+    el.v4VerifyPill.hidden = true;
+    return;
+  }
+  const shortCode = sasText.slice(0, 5);
+  el.v4VerifyPill.hidden = false;
+  el.v4VerifyPill.classList.toggle('verified', safetyVerified);
+  el.v4VerifyLabel.textContent = safetyVerified ? 'Verified' : ('Unverified · ' + shortCode);
 }
 
 function updateLiveChrome() {
@@ -4467,6 +5162,7 @@ function updateLiveChrome() {
   if (el.chatSend) el.chatSend.disabled = disabled;
   if (el.v4FileBtn) el.v4FileBtn.disabled = disabled;
   if (el.v4VoiceBtn) el.v4VoiceBtn.disabled = disabled;
+  if (el.btnEmojiPicker) el.btnEmojiPicker.disabled = disabled;
   if (el.v4PresenceDot) {
     el.v4PresenceDot.classList.toggle('offline', !peerOnline || liveNuked);
     el.v4PresenceDot.classList.toggle('typing', peerTyping && !liveLocked && !liveNuked);
@@ -4491,6 +5187,7 @@ function updateLiveChrome() {
     }
   }
   if (el.v4NukeBanner) el.v4NukeBanner.hidden = !liveNuked;
+  updateSafetyPill();
 }
 
 // ---- crypto helpers ----
@@ -4624,12 +5321,21 @@ function bindChannel(ch) {
   ch.onopen = () => {
     peerOnline = true;
     transportLabel = 'P2P Direct';
-    addSys('P2P channel open. Verifying the safety number.');
+    if (ckS && !liveLocked && !liveNuked) {
+      unlocked = true;
+      setPhase('live');
+      addSys('Encrypted P2P channel active. Tap the shield badge to compare safety digits.');
+      for (const t of pendingFrames) addBubble({ mine: false, kind: 'text', text: t, ttlSec: 0 });
+      pendingFrames = [];
+    } else {
+      addSys('P2P channel open.');
+    }
     if (localConfirmed && !sasOkSent) {
       sasOkSent = true;
       sendMsg({ t: 'sas-ok' }).catch(() => { sasOkSent = false; });
     }
     updateLiveChrome();
+    if (el.chatInput && !el.chatInput.disabled) el.chatInput.focus();
   };
   ch.onmessage = (ev) => onFrame(ev.data);
   ch.onclose = () => {
@@ -4679,11 +5385,8 @@ function handleObj(obj) {
   if (!obj || typeof obj !== 'object') return;
   if (obj.t === 'sas-ok') {
     peerConfirmed = true;
+    if (safetyVerified) toast('Both sides verified the safety number.');
     maybeUnlock();
-    return;
-  }
-  if (!unlocked && obj.t !== 'lock' && obj.t !== 'nuke') {
-    addSys('Blocked an encrypted frame received before both sides verified safety numbers.');
     return;
   }
   handleLiveObj(obj, null);
@@ -4770,7 +5473,93 @@ function showTransferProgress(label, pct) {
   if (el.liveTransferFill) el.liveTransferFill.style.width = Math.max(0, Math.min(100, pct)) + '%';
 }
 
-// ---- rendering ----
+// ---- rendering, replies, reactions & emoji picker ----
+function closeQuickBar() {
+  if (openQuickBarEl) {
+    openQuickBarEl.hidden = true;
+    const more = openQuickBarEl.parentElement && openQuickBarEl.parentElement.querySelector('.quick-more-strip');
+    if (more) more.hidden = true;
+    openQuickBarEl = null;
+  }
+}
+
+function setPendingReply(target) {
+  if (!target || !target.id) {
+    pendingReply = null;
+    if (el.replyComposeBar) el.replyComposeBar.hidden = true;
+    return;
+  }
+  pendingReply = {
+    id: target.id,
+    who: target.who || 'Peer',
+    text: String(target.text || '').slice(0, 80)
+  };
+  if (el.replyComposeWho) el.replyComposeWho.textContent = 'Replying to ' + pendingReply.who;
+  if (el.replyComposeText) el.replyComposeText.textContent = pendingReply.text;
+  if (el.replyComposeBar) el.replyComposeBar.hidden = false;
+  closeQuickBar();
+  if (el.chatInput && !el.chatInput.disabled) el.chatInput.focus();
+}
+
+function applyReaction(targetId, emoji, actor) {
+  const entry = msgIndex.get(targetId);
+  if (!entry || !emoji) return;
+  let set = entry.reactions.get(emoji);
+  if (!set) {
+    set = new Set();
+    entry.reactions.set(emoji, set);
+  }
+  if (actor.on === false) set.delete(actor.who);
+  else if (actor.on === true) set.add(actor.who);
+  else {
+    if (set.has(actor.who)) set.delete(actor.who);
+    else set.add(actor.who);
+  }
+  if (set.size === 0) entry.reactions.delete(emoji);
+  renderReactions(targetId);
+}
+
+function toggleMyReaction(targetId, emoji) {
+  const entry = msgIndex.get(targetId);
+  if (!entry || !isLiveReady()) return;
+  const set = entry.reactions.get(emoji);
+  const nextOn = !(set && set.has('me'));
+  applyReaction(targetId, emoji, { who: 'me', on: nextOn });
+  sendLiveObj({ t: 'react', targetId, emoji, on: nextOn }, 1, 0).catch(() => {
+    toast('Could not send reaction');
+  });
+  closeQuickBar();
+}
+
+function renderReactions(targetId) {
+  const entry = msgIndex.get(targetId);
+  if (!entry || !entry.reactRow) return;
+  entry.reactRow.textContent = '';
+  for (const [emoji, actors] of entry.reactions.entries()) {
+    if (actors.size === 0) continue;
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'react-pill' + (actors.has('me') ? ' is-mine' : '');
+    pill.textContent = emoji + ' ' + actors.size;
+    pill.setAttribute('aria-label', emoji + ' ' + actors.size + ' reaction' + (actors.size === 1 ? '' : 's'));
+    pill.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMyReaction(targetId, emoji);
+    });
+    entry.reactRow.appendChild(pill);
+  }
+}
+
+function jumpToMessage(targetId) {
+  const entry = msgIndex.get(targetId);
+  if (!entry || !entry.bubble) return;
+  entry.bubble.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  entry.bubble.classList.remove('msg-highlight');
+  void entry.bubble.offsetWidth;
+  entry.bubble.classList.add('msg-highlight');
+  setTimeout(() => entry.bubble.classList.remove('msg-highlight'), 1400);
+}
+
 function addSys(text) {
   if (!el.chatLog) return;
   const div = document.createElement('div');
@@ -4782,9 +5571,20 @@ function addSys(text) {
 
 function addBubble(opts) {
   if (!el.chatLog) return;
+  const msgId = opts.id || ('m' + randHex(4));
+  const snippet = opts.kind === 'voice'
+    ? ('Voice note (' + fmtDur(opts.durationMs || 1000) + ')')
+    : (opts.kind === 'file' ? (opts.fileName || 'Encrypted file') : String(opts.text || '').slice(0, 80));
+  const whoLabel = opts.mine ? 'You' : 'Peer';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-wrap' + (opts.mine ? ' me' : '');
+  wrap.dataset.msgId = msgId;
+
   const div = document.createElement('div');
   div.className = 'msg' + (opts.mine ? ' me' : '');
   div.dataset.kind = opts.kind || 'text';
+  div.dataset.msgId = msgId;
   if (opts.seq != null) div.dataset.seq = String(opts.seq);
 
   const meta = document.createElement('div');
@@ -4792,6 +5592,13 @@ function addBubble(opts) {
   const who = document.createElement('span');
   who.textContent = (opts.mine ? 'YOU' : 'PEER') + (opts.crcHex ? '  CRC:' + opts.crcHex : '');
   meta.appendChild(who);
+
+  const actHint = document.createElement('button');
+  actHint.type = 'button';
+  actHint.className = 'msg-act-hint';
+  actHint.textContent = '⋯';
+  actHint.setAttribute('aria-label', 'Reply or react');
+  meta.appendChild(actHint);
 
   let ttlSpan = null;
   if (opts.ttlSec > 0) {
@@ -4802,10 +5609,31 @@ function addBubble(opts) {
   }
   div.appendChild(meta);
 
+  if (opts.replyTo && opts.replyTo.id) {
+    const origEntry = msgIndex.get(opts.replyTo.id);
+    const resolvedWho = origEntry ? origEntry.who : (opts.replyTo.who || 'Peer');
+    const quote = document.createElement('button');
+    quote.type = 'button';
+    quote.className = 'msg-reply-quote';
+    const qWho = document.createElement('span');
+    qWho.className = 'msg-reply-who';
+    qWho.textContent = resolvedWho;
+    const qText = document.createElement('span');
+    qText.className = 'msg-reply-snippet';
+    qText.textContent = String(opts.replyTo.text || '').slice(0, 80);
+    quote.appendChild(qWho);
+    quote.appendChild(qText);
+    quote.addEventListener('click', (e) => {
+      e.stopPropagation();
+      jumpToMessage(opts.replyTo.id);
+    });
+    div.appendChild(quote);
+  }
+
   let objUrl = '';
   if (opts.kind === 'voice') {
-    const wrap = document.createElement('div');
-    wrap.className = 'v4-voice-card';
+    const wrapCard = document.createElement('div');
+    wrapCard.className = 'v4-voice-card';
     const head = document.createElement('div');
     head.className = 'v4-voice-head';
     const lbl = document.createElement('span');
@@ -4818,17 +5646,19 @@ function addBubble(opts) {
     saveLink.href = objUrl;
     saveLink.download = opts.fileName || ('voice-note.' + extForAudioMime(mime));
     saveLink.textContent = 'Save';
+    saveLink.addEventListener('click', (e) => e.stopPropagation());
     head.appendChild(lbl);
     head.appendChild(saveLink);
-    wrap.appendChild(head);
+    wrapCard.appendChild(head);
 
     const audio = document.createElement('audio');
     audio.controls = true;
     audio.setAttribute('playsinline', '');
     audio.preload = 'metadata';
     audio.src = objUrl;
-    wrap.appendChild(audio);
-    div.appendChild(wrap);
+    audio.addEventListener('click', (e) => e.stopPropagation());
+    wrapCard.appendChild(audio);
+    div.appendChild(wrapCard);
     scheduleBurn(div, opts.ttlSec || 0, ttlSpan, opts.bytes, objUrl);
   } else if (opts.kind === 'file') {
     const card = document.createElement('div');
@@ -4855,6 +5685,7 @@ function addBubble(opts) {
     a.href = objUrl;
     a.download = opts.fileName || 'file.bin';
     a.textContent = 'Save';
+    a.addEventListener('click', (e) => e.stopPropagation());
     row.appendChild(info);
     row.appendChild(a);
     card.appendChild(row);
@@ -4868,7 +5699,86 @@ function addBubble(opts) {
     scheduleBurn(div, opts.ttlSec || 0, ttlSpan, null, '');
   }
 
-  el.chatLog.appendChild(div);
+  const reactRow = document.createElement('div');
+  reactRow.className = 'msg-reactions';
+
+  const quickBar = document.createElement('div');
+  quickBar.className = 'msg-quick-bar';
+  quickBar.hidden = true;
+
+  const replyBtn = document.createElement('button');
+  replyBtn.type = 'button';
+  replyBtn.className = 'quick-reply-btn';
+  replyBtn.textContent = 'Reply';
+  replyBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setPendingReply({ id: msgId, who: whoLabel, text: snippet });
+  });
+  quickBar.appendChild(replyBtn);
+
+  for (const em of QUICK_EMOJIS) {
+    const eb = document.createElement('button');
+    eb.type = 'button';
+    eb.className = 'quick-emoji-btn';
+    eb.textContent = em;
+    eb.setAttribute('aria-label', 'React with ' + em);
+    eb.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMyReaction(msgId, em);
+    });
+    quickBar.appendChild(eb);
+  }
+
+  const moreStrip = document.createElement('div');
+  moreStrip.className = 'quick-more-strip';
+  moreStrip.hidden = true;
+  for (const em of MORE_EMOJIS) {
+    const mb = document.createElement('button');
+    mb.type = 'button';
+    mb.className = 'quick-emoji-btn';
+    mb.textContent = em;
+    mb.setAttribute('aria-label', 'React with ' + em);
+    mb.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMyReaction(msgId, em);
+    });
+    moreStrip.appendChild(mb);
+  }
+
+  const moreBtn = document.createElement('button');
+  moreBtn.type = 'button';
+  moreBtn.className = 'quick-emoji-btn';
+  moreBtn.textContent = '+';
+  moreBtn.setAttribute('aria-label', 'More emojis');
+  moreBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    moreStrip.hidden = !moreStrip.hidden;
+  });
+  quickBar.appendChild(moreBtn);
+
+  const toggleQuick = (e) => {
+    if (div.dataset.burned === 'true') return;
+    e.stopPropagation();
+    const opening = quickBar.hidden;
+    closeQuickBar();
+    if (opening) {
+      quickBar.hidden = false;
+      openQuickBarEl = quickBar;
+    }
+  };
+  actHint.addEventListener('click', toggleQuick);
+  div.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('a, audio, .msg-reply-quote, .msg-act-hint')) return;
+    toggleQuick(e);
+  });
+
+  wrap.appendChild(div);
+  wrap.appendChild(reactRow);
+  wrap.appendChild(quickBar);
+  wrap.appendChild(moreStrip);
+
+  msgIndex.set(msgId, { wrap, bubble: div, reactRow, who: whoLabel, text: snippet, reactions: new Map() });
+  el.chatLog.appendChild(wrap);
   el.chatLog.scrollTop = el.chatLog.scrollHeight;
 }
 
@@ -4880,13 +5790,22 @@ function handleLiveObj(obj, meta) {
     peerTyping = false;
     updateLiveChrome();
     addBubble({
+      id: obj.id || ('m' + randHex(4)),
       mine: false,
       kind: 'text',
       text: String(obj.text || ''),
+      replyTo: obj.replyTo && obj.replyTo.id ? obj.replyTo : null,
       ttlSec: Number(obj.ttl || (meta && meta.ttlSec) || 0),
       seq,
       crcHex
     });
+  } else if (obj.t === 'react') {
+    if (obj.targetId && obj.emoji) {
+      applyReaction(String(obj.targetId), String(obj.emoji), { who: 'peer', on: obj.on });
+    }
+  } else if (obj.t === 'sas-ok') {
+    peerConfirmed = true;
+    if (safetyVerified) toast('Both sides verified the safety number.');
   } else if (obj.t === 'typing') {
     peerTyping = Boolean(obj.on);
     clearTimeout(peerTypingClearTimer);
@@ -4924,6 +5843,7 @@ function handleLiveObj(obj, meta) {
       let entry = pendingTransfers.get(id);
       if (!entry) {
         entry = {
+          msgId: obj.msgId ? String(obj.msgId) : ('m' + randHex(4)),
           kind: obj.kind === 'voice' ? 'voice' : 'file',
           name: String(obj.name || (obj.kind === 'voice' ? 'voice-note.webm' : 'file.bin')),
           mime: String(obj.mime || 'application/octet-stream'),
@@ -4953,6 +5873,7 @@ function handleLiveObj(obj, meta) {
       pendingTransfers.delete(id);
       if (entry.kind === 'voice') {
         addBubble({
+          id: entry.msgId,
           mine: false,
           kind: 'voice',
           bytes: merged,
@@ -4965,6 +5886,7 @@ function handleLiveObj(obj, meta) {
         });
       } else {
         addBubble({
+          id: entry.msgId,
           mine: false,
           kind: 'file',
           fileName: entry.name,
@@ -5053,6 +5975,7 @@ async function sendBinaryChunks(bytes, meta) {
     return;
   }
   const id = randHex(6);
+  const msgId = 'm' + randHex(4);
   const total = Math.max(1, Math.ceil(bytes.length / CHUNK_SIZE));
   const frameType = meta.kind === 'voice' ? 2 : 3;
   const ttl = activeTtl;
@@ -5066,6 +5989,7 @@ async function sendBinaryChunks(bytes, meta) {
         t: 'file-chunk',
         kind: meta.kind,
         id,
+        msgId,
         name: meta.name,
         mime: meta.mime,
         size: bytes.length,
@@ -5079,6 +6003,7 @@ async function sendBinaryChunks(bytes, meta) {
     showTransferProgress('', 0);
     if (meta.kind === 'voice') {
       addBubble({
+        id: msgId,
         mine: true,
         kind: 'voice',
         bytes,
@@ -5091,6 +6016,7 @@ async function sendBinaryChunks(bytes, meta) {
       });
     } else {
       addBubble({
+        id: msgId,
         mine: true,
         kind: 'file',
         fileName: meta.name,
@@ -5501,9 +6427,9 @@ async function relayCreate() {
     const link = base + '?signal=' + encodeURIComponent(relayUrl) + '#' + buildSlotFragment(relaySlot, relayWrapBytes);
     el.relayInviteLink.value = link;
     el.relayHostOut.hidden = false;
-    el.relayHostState.textContent = 'Room live. Waiting for the other person to join.';
+    el.relayHostState.textContent = 'Link ready. Waiting for peer to open...';
     el.relayHostState.classList.remove('err');
-    drawRelayQr(link);
+    if (el.relayQrWrap && !el.relayQrWrap.hidden) drawRelayQr(link);
     startPoll();
   } catch (e) {
     el.relayHostState.textContent = e && e.message ? e.message : 'Could not create the room';
@@ -5690,6 +6616,13 @@ function applyLiveBurn(reason, notifyPeer) {
 
   // Clear visible screen immediately (0ms), then zero key material and close sockets once nuke frame flushes.
   if (el.chatLog) el.chatLog.textContent = '';
+  msgIndex.clear();
+  setPendingReply(null);
+  closeQuickBar();
+  safetyVerified = false;
+  if (el.emojiPickerBar) el.emojiPickerBar.hidden = true;
+  if (el.btnEmojiPicker) el.btnEmojiPicker.setAttribute('aria-expanded', 'false');
+  if (el.safetyModal) el.safetyModal.hidden = true;
   if (el.chatInput) {
     el.chatInput.value = '';
     el.chatInput.style.height = '';
@@ -5763,6 +6696,18 @@ function resetSession(note) {
   v3SendChain = Promise.resolve();
   if (el.sasState) el.sasState.textContent = '';
   if (el.chatLog) el.chatLog.textContent = '';
+  msgIndex.clear();
+  setPendingReply(null);
+  closeQuickBar();
+  safetyVerified = false;
+  if (el.emojiPickerBar) el.emojiPickerBar.hidden = true;
+  if (el.btnEmojiPicker) el.btnEmojiPicker.setAttribute('aria-expanded', 'false');
+  if (el.safetyModal) el.safetyModal.hidden = true;
+  if (el.relayQrWrap) el.relayQrWrap.hidden = true;
+  if (el.btnToggleRelayQr) {
+    el.btnToggleRelayQr.setAttribute('aria-expanded', 'false');
+    el.btnToggleRelayQr.textContent = 'Show QR';
+  }
   if (el.chatInput) {
     el.chatInput.value = '';
     el.chatInput.style.height = '';
@@ -5832,14 +6777,60 @@ function openQrModal() {
   el.v4QrModal.hidden = false;
 }
 
+function openSafetyModal() {
+  if (!el.safetyModal || !sasText) return;
+  if (el.safetySasGrid) {
+    el.safetySasGrid.textContent = '';
+    for (const g of groupSas(sasText)) {
+      const cell = document.createElement('div');
+      cell.className = 'sas-cell';
+      cell.textContent = g;
+      el.safetySasGrid.appendChild(cell);
+    }
+  }
+  if (el.safetyModalTitle) {
+    el.safetyModalTitle.textContent = safetyVerified ? 'Safety Number Verified' : 'Safety Number';
+  }
+  if (el.safetyConfirmBtn) {
+    el.safetyConfirmBtn.textContent = safetyVerified ? 'Verified' : 'Mark Verified';
+    el.safetyConfirmBtn.disabled = safetyVerified;
+  }
+  el.safetyModal.hidden = false;
+}
+
+function buildComposerEmojiPicker() {
+  if (!el.emojiPickerBar) return;
+  el.emojiPickerBar.textContent = '';
+  for (const em of COMPOSER_EMOJIS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'emoji-pick-item';
+    b.textContent = em;
+    b.setAttribute('aria-label', 'Insert ' + em);
+    b.addEventListener('click', () => {
+      if (!el.chatInput || el.chatInput.disabled) return;
+      const start = el.chatInput.selectionStart ?? el.chatInput.value.length;
+      const end = el.chatInput.selectionEnd ?? start;
+      const val = el.chatInput.value;
+      el.chatInput.value = val.slice(0, start) + em + val.slice(end);
+      const nextPos = start + em.length;
+      try { el.chatInput.setSelectionRange(nextPos, nextPos); } catch (_) {}
+      autoResizeChatInput();
+      el.chatInput.focus();
+    });
+    el.emojiPickerBar.appendChild(b);
+  }
+}
+
 // ---- ui wiring ----
 function setMode(mode) {
+  const m = mode === 'direct' ? 'direct' : (mode === 'join' ? 'join' : 'relay');
   document.querySelectorAll('.mode-tab').forEach((b) => {
-    const on = b.dataset.mode === mode;
+    const on = b.dataset.mode === m;
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
   document.querySelectorAll('.mode-pane').forEach((p) => {
-    p.dataset.active = p.dataset.pane === mode ? 'true' : 'false';
+    p.dataset.active = p.dataset.pane === m ? 'true' : 'false';
   });
 }
 
@@ -5848,17 +6839,15 @@ function setRole(r) {
   document.querySelectorAll('[data-role]').forEach((b) => {
     b.setAttribute('aria-pressed', b.dataset.role === r ? 'true' : 'false');
   });
-  document.getElementById('hostPane').hidden = r !== 'host';
-  document.getElementById('joinPane').hidden = r !== 'join';
+  const hp = document.getElementById('hostPane');
+  const jp = document.getElementById('joinPane');
+  if (hp) hp.hidden = r !== 'host';
+  if (jp) jp.hidden = r !== 'join';
 }
 
 function setRRole(r) {
   rrole = r;
-  document.querySelectorAll('[data-rrole]').forEach((b) => {
-    b.setAttribute('aria-pressed', b.dataset.rrole === r ? 'true' : 'false');
-  });
-  document.getElementById('relayHostPane').hidden = r !== 'host';
-  document.getElementById('relayJoinPane').hidden = r !== 'join';
+  setMode(r === 'join' ? 'join' : 'relay');
 }
 
 let role_ui = 'host';
@@ -5991,6 +6980,69 @@ function wireEvents() {
   }
   el.relayCreate.addEventListener('click', relayCreate);
   el.relayJoin.addEventListener('click', relayJoin);
+  if (el.relayRoomIn) {
+    el.relayRoomIn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); el.relayJoin.click(); }
+    });
+  }
+  if (el.btnToggleRelayQr && el.relayQrWrap) {
+    el.btnToggleRelayQr.addEventListener('click', () => {
+      const opening = el.relayQrWrap.hidden;
+      el.relayQrWrap.hidden = !opening;
+      el.btnToggleRelayQr.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      el.btnToggleRelayQr.textContent = opening ? 'Hide QR' : 'Show QR';
+      if (opening && el.relayInviteLink && el.relayInviteLink.value) {
+        drawRelayQr(el.relayInviteLink.value);
+      }
+    });
+  }
+  if (el.btnShowManualCode) el.btnShowManualCode.addEventListener('click', () => setMode('direct'));
+  if (el.btnShowManualCodeJoin) el.btnShowManualCodeJoin.addEventListener('click', () => setMode('direct'));
+  if (el.btnBackToLink) el.btnBackToLink.addEventListener('click', () => setMode('relay'));
+
+  // Compact Safety Number Modal & Pill
+  if (el.v4VerifyPill) el.v4VerifyPill.addEventListener('click', openSafetyModal);
+  const closeSafety = () => { if (el.safetyModal) el.safetyModal.hidden = true; };
+  if (el.safetyCloseBtn) el.safetyCloseBtn.addEventListener('click', closeSafety);
+  if (el.safetyModal) {
+    el.safetyModal.addEventListener('click', (e) => { if (e.target === el.safetyModal) closeSafety(); });
+  }
+  if (el.safetyCopyBtn) {
+    el.safetyCopyBtn.addEventListener('click', () => copyText(sasText ? groupSas(sasText).join(' ') : '', 'Safety number copied', el.safetyCopyBtn, el.safetySasGrid, 'No safety number yet'));
+  }
+  if (el.safetyConfirmBtn) {
+    el.safetyConfirmBtn.addEventListener('click', () => {
+      safetyVerified = true;
+      localConfirmed = true;
+      updateSafetyPill();
+      if (isLiveReady()) {
+        sendLiveObj({ t: 'sas-ok' }, 1, 0).catch(() => {});
+      }
+      closeSafety();
+      toast('Safety number marked verified');
+    });
+  }
+
+  // Threaded Reply Cancel & Composer Emoji Picker
+  if (el.replyCancelBtn) el.replyCancelBtn.addEventListener('click', () => setPendingReply(null));
+  buildComposerEmojiPicker();
+  if (el.btnEmojiPicker && el.emojiPickerBar) {
+    el.btnEmojiPicker.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const opening = el.emojiPickerBar.hidden;
+      el.emojiPickerBar.hidden = !opening;
+      el.btnEmojiPicker.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (openQuickBarEl && (!e.target || !e.target.closest || !e.target.closest('.msg-wrap'))) {
+      closeQuickBar();
+    }
+    if (el.emojiPickerBar && !el.emojiPickerBar.hidden && e.target && !el.emojiPickerBar.contains(e.target) && e.target !== el.btnEmojiPicker && !el.btnEmojiPicker.contains(e.target)) {
+      el.emojiPickerBar.hidden = true;
+      if (el.btnEmojiPicker) el.btnEmojiPicker.setAttribute('aria-expanded', 'false');
+    }
+  });
 
   // Live chat controls (unified for v3 Direct Code and v4 Relay)
   el.chatSend.addEventListener('click', sendChat);
@@ -6120,6 +7172,10 @@ function wireEvents() {
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    if (el.safetyModal && !el.safetyModal.hidden) {
+      el.safetyModal.hidden = true;
+      return;
+    }
     if (el.v4QrModal && !el.v4QrModal.hidden) {
       el.v4QrModal.hidden = true;
       return;
@@ -6153,17 +7209,26 @@ async function sendChat() {
   if (!t || !isLiveReady()) return;
   try {
     const ttl = activeTtl;
-    const sentMeta = await sendLiveObj({ t: 'msg', text: t, ttl }, 1, ttl);
+    const msgId = 'm' + randHex(4);
+    const replyTo = pendingReply ? { id: pendingReply.id, who: pendingReply.who, text: pendingReply.text } : null;
+    const payload = { t: 'msg', id: msgId, text: t, ttl };
+    if (replyTo) payload.replyTo = replyTo;
+    const sentMeta = await sendLiveObj(payload, 1, ttl);
     addBubble({
+      id: msgId,
       mine: true,
       kind: 'text',
       text: t,
+      replyTo,
       ttlSec: ttl,
       seq: sentMeta && sentMeta.seq != null ? sentMeta.seq : null,
       crcHex: (sentMeta && sentMeta.crcHex) || ''
     });
+    setPendingReply(null);
     el.chatInput.value = '';
     autoResizeChatInput();
+    if (el.emojiPickerBar) el.emojiPickerBar.hidden = true;
+    if (el.btnEmojiPicker) el.btnEmojiPicker.setAttribute('aria-expanded', 'false');
     if (v4Transport && v4Transport.onTyping) v4Transport.onTyping(false);
     else sendMsg({ t: 'typing', on: false }).catch(() => {});
   } catch (e) {
@@ -6345,13 +7410,20 @@ window.__ephDrawQr = function (canvas, text) {
 // Unified bridge for v4 WASM + SPAKE2+ WS Relay controller
 window.__ephBridge = {
   DEFAULT_RELAY_URL,
-  attachV4Transport(adapter) {
+  async attachV4Transport(adapter) {
     v4Transport = adapter;
     ended = false;
     liveLocked = false;
     liveNuked = false;
+    safetyVerified = false;
     peerOnline = Boolean(adapter.peerOnline);
     transportLabel = adapter.transportLabel || 'E2EE Relay';
+    if (adapter.sasHex) {
+      try {
+        const th = await sha256(TE.encode('eph-v4-sas|' + adapter.sasHex));
+        sasText = await sasFrom(th);
+      } catch (_) {}
+    }
     setPhase('live');
     updateLiveChrome();
     if (el.chatInput && !el.chatInput.disabled) el.chatInput.focus();
