@@ -939,12 +939,30 @@
 
     const qrBtn = $("v4QrBtn");
     if (qrBtn) qrBtn.addEventListener("click", openDeviceQr);
+    const qrModal = $("v4QrModal");
+    const closeQrModal = () => { if (qrModal) qrModal.hidden = true; };
     const qrClose = $("v4QrClose");
-    if (qrClose) qrClose.addEventListener("click", () => { const m = $("v4QrModal"); if (m) m.hidden = true; });
+    if (qrClose) qrClose.addEventListener("click", closeQrModal);
+    if (qrModal) {
+      qrModal.addEventListener("click", (e) => {
+        if (e.target === qrModal) closeQrModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !qrModal.hidden) closeQrModal();
+      });
+    }
     const qrCopy = $("v4QrCopy");
     if (qrCopy) qrCopy.addEventListener("click", () => {
       const inp = $("v4TransferLink");
-      if (inp && navigator.clipboard) navigator.clipboard.writeText(inp.value).then(() => toast("Transfer link copied")).catch(() => {});
+      const val = inp ? inp.value : "";
+      if (typeof window.__ephCopyText === "function") {
+        window.__ephCopyText(val, "Transfer link copied", qrCopy, inp, "No transfer link yet");
+        return;
+      }
+      if (!val) { toast("No transfer link yet"); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(() => toast("Transfer link copied")).catch(() => toast("Copy blocked by browser"));
+      }
     });
 
     // Drag-and-drop chunked E2EE file upload.

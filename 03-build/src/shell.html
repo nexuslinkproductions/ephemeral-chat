@@ -237,7 +237,10 @@
             <div id="relayHostPane">
               <button class="btn primary" id="relayCreate" type="button">Create room</button>
               <div id="relayHostOut" hidden>
-                <div class="room-code" id="relayRoomCode" aria-label="Room code"></div>
+                <div class="room-code-wrap">
+                  <div class="room-code" id="relayRoomCode" aria-label="Room code"></div>
+                  <button class="btn ghost small" id="relayCopyCode" type="button">Copy code</button>
+                </div>
                 <div class="link-row">
                   <input id="relayInviteLink" type="text" readonly aria-label="Invite link">
                   <button class="btn small" id="relayCopyLink" type="button">Copy link</button>
@@ -251,7 +254,7 @@
               <div class="field">
                 <div class="field-head"><span>Room code</span></div>
                 <input id="relayRoomIn" type="text" placeholder="K7M-2QD" spellcheck="false" autocomplete="off" aria-label="Room code">
-                <button class="btn primary" id="relayJoin" type="button">Join room</button>
+                <button class="btn primary field-action" id="relayJoin" type="button">Join room</button>
                 <p class="state-line" id="relayJoinState" aria-live="polite"></p>
               </div>
             </div>
@@ -263,9 +266,19 @@
     <!-- Stage 2: Handshake / SAS Verify -->
     <section class="stage" id="stageVerify" data-stage="verify" hidden>
       <div class="verify-wrap">
+        <div class="verify-reply-box" id="verifyReplyBox" hidden>
+          <div class="field-head">
+            <span>Send this reply back to the host</span>
+            <span class="field-tools"><button class="btn small" id="copyVerifyReply" type="button">Copy reply</button></span>
+          </div>
+          <textarea id="verifyReplyOut" readonly spellcheck="false" aria-label="Your reply code"></textarea>
+        </div>
         <h2>Read these digits aloud.</h2>
         <p class="sub">Compare with the other person over a call or in person. Messages stay locked until both sides confirm.</p>
         <div class="sas-grid" id="sasGrid" aria-label="Safety number"></div>
+        <div class="verify-tools">
+          <button class="btn ghost small" id="copySas" type="button">Copy safety number</button>
+        </div>
         <div class="verify-actions">
           <button class="btn primary" id="sasMatch" type="button">It matches</button>
           <button class="btn danger" id="sasMismatch" type="button">It does not match</button>
@@ -291,7 +304,10 @@
   <div class="scrim" id="scrim"></div>
   <aside class="drawer" id="drawer" aria-label="Session controls" aria-hidden="true">
     <div class="drawer-sec">
-      <h3>Session</h3>
+      <div class="drawer-head">
+        <h3>Session</h3>
+        <button class="theme-pop-close drawer-close" id="btnCloseDrawer" type="button" aria-label="Close session controls">&times;</button>
+      </div>
       <p id="drawerSuite">No session yet.</p>
       <div class="stack">
         <button class="btn" id="btnLock" type="button" disabled>Lock room</button>

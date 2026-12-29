@@ -1206,23 +1206,103 @@
     });
   });
 
+  function execCopyFallback(text) {
+    let ok = false;
+    const prevActive = document.activeElement;
+    const sx = window.scrollX;
+    const sy = window.scrollY;
+    const ta = document.createElement("textarea");
+    ta.className = "sr-copy-buffer";
+    ta.setAttribute("aria-hidden", "true");
+    ta.setAttribute("tabindex", "-1");
+    ta.value = text;
+    ta.readOnly = false;
+    document.body.appendChild(ta);
+    try {
+      try { ta.focus({ preventScroll: true }); } catch (_) { ta.focus(); }
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (_) {}
+      ok = document.execCommand("copy") === true;
+      if (!ok) {
+        ta.contentEditable = "true";
+        ta.textContent = text;
+        const range = document.createRange();
+        range.selectNodeContents(ta);
+        const sel = window.getSelection();
+        if (sel) {
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+        try { ta.setSelectionRange(0, text.length); } catch (_) {}
+        ok = document.execCommand("copy") === true;
+        if (sel) sel.removeAllRanges();
+      }
+    } catch (_) {
+      ok = false;
+    }
+    ta.remove();
+    try {
+      if (prevActive && prevActive !== document.body && typeof prevActive.focus === "function") {
+        prevActive.focus({ preventScroll: true });
+      }
+    } catch (_) {}
+    if (window.scrollX !== sx || window.scrollY !== sy) {
+      window.scrollTo(sx, sy);
+    }
+    return ok;
+  }
+
+  function selectCodeEl(codeEl) {
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(codeEl);
+      const sel = window.getSelection();
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(range);
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
   document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
+    const origLabel = btn.textContent || "Copy Command";
+    let resetTimer = 0;
+    function flash(label, copied, ms) {
+      btn.textContent = label;
+      btn.classList.toggle("is-copied", !!copied);
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(function () {
+        btn.textContent = origLabel;
+        btn.classList.remove("is-copied");
+      }, ms || 1800);
+    }
     btn.addEventListener("click", function () {
       const id = btn.getAttribute("data-copy-target");
       const codeEl = id ? document.getElementById(id) : null;
       if (!codeEl) return;
       const text = codeEl.textContent || "";
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () {
-          btn.textContent = "Copied";
-          btn.classList.add("is-copied");
-          setTimeout(function () {
-            btn.textContent = "Copy Command";
-            btn.classList.remove("is-copied");
-          }, 1800);
-        }).catch(function () {
-          btn.textContent = "Copy Unavailable";
-        });
+      if (!text) return;
+      function onOk() {
+        flash("Copied", true, 1800);
+      }
+      function onFallback() {
+        if (execCopyFallback(text)) {
+          onOk();
+          return;
+        }
+        const selected = selectCodeEl(codeEl);
+        flash(selected ? "Selected - Tap Copy" : "Copy Blocked", false, 2400);
+      }
+      if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          navigator.clipboard.writeText(text).then(onOk).catch(onFallback);
+        } catch (_) {
+          onFallback();
+        }
+      } else {
+        onFallback();
       }
     });
   });

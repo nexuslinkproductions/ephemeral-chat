@@ -270,6 +270,8 @@
   margin: 0 auto 12px;
   display: block;
   border-radius: 8px;
+  max-width: 100%;
+  height: auto;
 }
 
 .v4-nuke-banner {
@@ -302,4 +304,28 @@
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--accent);
+}
+
+@media (max-width: 680px) {
+  .v4-pill {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .v4-live-bar {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .v4-bar-btn,
+  .v4-tool-btn {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .v4-ttl-select {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 16px;
+  }
 }

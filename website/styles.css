@@ -2155,7 +2155,10 @@ html[data-site-theme="light"] .sim-frame {
 }
 
 .platform-tab {
-  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 45px;
   padding: 8px 20px;
   border-radius: var(--rb-r-sm);
   border: 1px solid transparent;
@@ -2249,7 +2252,7 @@ html[data-site-theme="light"] .sim-frame {
 }
 
 .copy-btn {
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 16px;
   border-radius: var(--rb-r-sm);
   border: 1px solid var(--line-strong);
@@ -2260,7 +2263,25 @@ html[data-site-theme="light"] .sim-frame {
   font-weight: 700;
   cursor: pointer;
   box-shadow: var(--edge);
+  scroll-margin-bottom: 96px;
   transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+
+.sr-copy-buffer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 2em;
+  height: 2em;
+  padding: 0;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  color: transparent;
+  opacity: 0.01;
+  font-size: 16px;
+  z-index: -1;
 }
 
 .copy-btn:hover {
@@ -3194,13 +3215,13 @@ html[data-site-theme="light"] .sim-frame {
   }
 
   .theme-mode-toggle {
-    min-height: 38px;
-    padding: 3px;
+    min-height: 44px;
+    padding: 4px;
     font-size: 11px;
   }
 
   .theme-mode-toggle .mode-seg {
-    min-height: 30px;
+    min-height: 34px;
     padding: 0 7px;
   }
 
@@ -3209,8 +3230,30 @@ html[data-site-theme="light"] .sim-frame {
   }
 
   .nav-toggle {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .sim-theme-btn {
+    min-height: 44px;
+  }
+
+  .theme-chip {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  .theme-strip-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
   }
 
   .hero {
@@ -3236,7 +3279,7 @@ html[data-site-theme="light"] .sim-frame {
   }
 
   .panic-mini-btn {
-    min-height: 40px;
+    min-height: 44px;
     width: 100%;
   }
 

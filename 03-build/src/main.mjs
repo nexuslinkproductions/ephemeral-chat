@@ -61,13 +61,14 @@ let ended = false;
 const el = {};
 function cacheEls() {
   const ids = [
-    'stageForge', 'stageVerify', 'stageLive', 'sasGrid', 'sasState', 'sasMatch', 'sasMismatch',
+    'stageForge', 'stageVerify', 'stageLive', 'sasGrid', 'sasState', 'sasMatch', 'sasMismatch', 'copySas',
+    'verifyReplyBox', 'verifyReplyOut', 'copyVerifyReply',
     'chatLog', 'chatInput', 'chatSend', 'offerOut', 'offerState', 'answerIn', 'hostState',
     'connectBtn', 'offerIn', 'joinState', 'replyBtn', 'answerOut', 'copyReply', 'copyOffer',
     'createInviteBtn', 'directLink', 'copyDirectLink', 'directLinkRow',
-    'relayUrl', 'relayCreate', 'relayRoomCode', 'relayInviteLink', 'relayCopyLink',
+    'relayUrl', 'relayCreate', 'relayRoomCode', 'relayCopyCode', 'relayInviteLink', 'relayCopyLink',
     'relayHostOut', 'relayHostState', 'relayRoomIn', 'relayJoin', 'relayJoinState', 'relayQr',
-    'btnDrawer', 'drawer', 'scrim', 'btnLock', 'btnBurn', 'btnPanic', 'drawerSuite', 'toast',
+    'btnDrawer', 'btnCloseDrawer', 'drawer', 'scrim', 'btnLock', 'btnBurn', 'btnPanic', 'drawerSuite', 'toast',
     'btnCamo', 'btnDrawerCamo', 'btnCamoResume', 'btnCamoWipe', 'themePopover', 'btnTheme',
     'drawerRelayUrl', 'btnApplyRelay', 'btnClearRelay', 'drawerRelayState', 'buildShaStamp', 'btnCopyBuildSha',
     'btnUpdate', 'updateState', 'updateResult', 'btnUpdateGet', 'updateCmd', 'updateCmdCopy'
@@ -93,6 +94,9 @@ function setPhase(p) {
     d.classList.toggle('on', i === idx);
     d.classList.toggle('done', i < idx);
   });
+  if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+    try { window.scrollTo(0, 0); } catch (_) {}
+  }
 }
 
 // ---- crypto helpers ----
@@ -364,6 +368,8 @@ async function acceptReply() {
     env.fpSelf = fpOf(pc.localDescription.sdp);
     env.fpPeer = fpOf(env.sdp);
     await deriveKeys('offer', env);
+    if (el.verifyReplyOut) el.verifyReplyOut.value = '';
+    if (el.verifyReplyBox) el.verifyReplyBox.hidden = true;
     renderSas();
     setPhase('verify');
   } catch (e) {
@@ -388,6 +394,8 @@ async function createReply() {
     await deriveKeys('join', env);
     lastAnswerCode = packCode({ v: 3, sid: env.sid, ts: Date.now(), sdp: pc.localDescription.sdp, eph: b64u(myEph.pub), stat: b64u(myStat.pub), suite });
     el.answerOut.value = lastAnswerCode;
+    if (el.verifyReplyOut) el.verifyReplyOut.value = lastAnswerCode;
+    if (el.verifyReplyBox) el.verifyReplyBox.hidden = false;
     renderSas();
     setPhase('verify');
     el.joinState.textContent = 'Reply ready. Send it back.';
@@ -471,6 +479,8 @@ function startPoll() {
       env.fpSelf = fpOf(pc.localDescription.sdp);
       env.fpPeer = fpOf(env.sdp);
       await deriveKeys('offer', env);
+      if (el.verifyReplyOut) el.verifyReplyOut.value = '';
+      if (el.verifyReplyBox) el.verifyReplyBox.hidden = true;
       renderSas();
       setPhase('verify');
     } catch (_) { /* keep polling */ }
@@ -517,6 +527,8 @@ async function relayJoinBySlot() {
     eph: b64u(myEph.pub), stat: b64u(myStat.pub), suite
   };
   relayToken = await putAnswer(relayUrl, relaySlot, relayWrapBytes, JSON.stringify(replyEnv));
+  if (el.verifyReplyOut) el.verifyReplyOut.value = '';
+  if (el.verifyReplyBox) el.verifyReplyBox.hidden = true;
   renderSas();
   setPhase('verify');
 }
@@ -539,9 +551,11 @@ async function autoJoinFromEnv(env) {
     await deriveKeys('join', env);
     lastAnswerCode = packCode({ v: 3, sid: env.sid, ts: Date.now(), sdp: pc.localDescription.sdp, eph: b64u(myEph.pub), stat: b64u(myStat.pub), suite });
     el.answerOut.value = lastAnswerCode;
+    if (el.verifyReplyOut) el.verifyReplyOut.value = lastAnswerCode;
+    if (el.verifyReplyBox) el.verifyReplyBox.hidden = false;
     renderSas();
     setPhase('verify');
-    toast('Invite imported. Send your reply back to the host.');
+    toast('Invite imported. Copy and send your reply back to the host.');
   } catch (e) {
     toast(e && e.message ? e.message : 'Could not open that invite');
   }
@@ -622,6 +636,8 @@ function resetSession(note) {
   el.answerIn.value = '';
   el.offerIn.value = '';
   el.answerOut.value = '';
+  if (el.verifyReplyOut) el.verifyReplyOut.value = '';
+  if (el.verifyReplyBox) el.verifyReplyBox.hidden = true;
   el.relayRoomIn.value = '';
   el.relayHostOut.hidden = true;
   el.directLinkRow.hidden = true;
@@ -739,10 +755,19 @@ function wireEvents() {
   el.createInviteBtn.addEventListener('click', createInvite);
   el.connectBtn.addEventListener('click', acceptReply);
   el.replyBtn.addEventListener('click', createReply);
-  el.copyOffer.addEventListener('click', () => copyText(el.offerOut.value, 'Invite copied'));
-  el.copyReply.addEventListener('click', () => copyText(el.answerOut.value, 'Reply copied'));
-  el.copyDirectLink.addEventListener('click', () => copyText(el.directLink.value, 'Invite link copied'));
-  el.relayCopyLink.addEventListener('click', () => copyText(el.relayInviteLink.value, 'Invite link copied'));
+  el.copyOffer.addEventListener('click', () => copyText(el.offerOut.value, 'Invite copied', el.copyOffer, el.offerOut, 'Press Create invite first'));
+  el.copyReply.addEventListener('click', () => copyText(el.answerOut.value, 'Reply copied', el.copyReply, el.answerOut, 'Create a reply first'));
+  if (el.copyVerifyReply) {
+    el.copyVerifyReply.addEventListener('click', () => copyText(el.verifyReplyOut ? el.verifyReplyOut.value : lastAnswerCode, 'Reply copied', el.copyVerifyReply, el.verifyReplyOut, 'No reply code ready'));
+  }
+  el.copyDirectLink.addEventListener('click', () => copyText(el.directLink.value, 'Invite link copied', el.copyDirectLink, el.directLink, 'Press Create invite first'));
+  if (el.relayCopyCode) {
+    el.relayCopyCode.addEventListener('click', () => copyText((el.relayRoomCode.textContent || '').trim(), 'Room code copied', el.relayCopyCode, el.relayRoomCode, 'Create a room first'));
+  }
+  el.relayCopyLink.addEventListener('click', () => copyText(el.relayInviteLink.value, 'Invite link copied', el.relayCopyLink, el.relayInviteLink, 'Create a room first'));
+  if (el.copySas) {
+    el.copySas.addEventListener('click', () => copyText(sasText ? groupSas(sasText).join(' ') : '', 'Safety number copied', el.copySas, el.sasGrid, 'No safety number yet'));
+  }
   el.relayCreate.addEventListener('click', relayCreate);
   el.relayJoin.addEventListener('click', relayJoin);
   el.chatSend.addEventListener('click', sendChat);
@@ -767,6 +792,7 @@ function wireEvents() {
     setPhase('forge');
   });
   el.btnDrawer.addEventListener('click', () => openDrawer(!el.drawer.classList.contains('open')));
+  if (el.btnCloseDrawer) el.btnCloseDrawer.addEventListener('click', () => openDrawer(false));
   el.scrim.addEventListener('click', () => openDrawer(false));
   el.btnLock.addEventListener('click', () => lockRoom(true));
   el.btnBurn.addEventListener('click', burnRoomNow);
@@ -781,11 +807,11 @@ function wireEvents() {
     el.relayUrl.addEventListener('input', () => { el.drawerRelayUrl.value = el.relayUrl.value; });
   }
   if (el.btnCopyBuildSha) {
-    el.btnCopyBuildSha.addEventListener('click', () => copyText(APP_BUILD_SHA256, 'Build SHA-256 stamp copied'));
+    el.btnCopyBuildSha.addEventListener('click', () => copyText(APP_BUILD_SHA256, 'Build SHA-256 stamp copied', el.btnCopyBuildSha, el.buildShaStamp));
   }
   el.btnUpdate.addEventListener('click', onCheckUpdate);
   el.btnUpdateGet.addEventListener('click', onDownloadUpdate);
-  el.updateCmdCopy.addEventListener('click', () => copyText(el.updateCmd.value, 'Command copied'));
+  el.updateCmdCopy.addEventListener('click', () => copyText(el.updateCmd.value, 'Command copied', el.updateCmdCopy, el.updateCmd, 'No command ready'));
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     const now = Date.now();
@@ -819,24 +845,116 @@ async function sendChat() {
   }
 }
 
-function copyText(text, okMsg) {
-  if (!text) return;
-  const done = () => toast(okMsg);
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+function flashCopyBtn(btn, label, copied) {
+  if (!btn) return;
+  if (!btn.dataset.copyOrig) btn.dataset.copyOrig = btn.textContent;
+  btn.textContent = label;
+  btn.classList.toggle('is-copied', Boolean(copied));
+  clearTimeout(btn._copyTimer);
+  btn._copyTimer = setTimeout(() => {
+    btn.textContent = btn.dataset.copyOrig || 'Copy';
+    btn.classList.remove('is-copied');
+  }, 1900);
+}
+
+function selectSourceEl(sourceEl) {
+  if (!sourceEl) return false;
+  try {
+    if (sourceEl.tagName === 'TEXTAREA' || sourceEl.tagName === 'INPUT') {
+      try { sourceEl.focus({ preventScroll: true }); } catch (_) { sourceEl.focus(); }
+      sourceEl.select();
+      sourceEl.setSelectionRange(0, String(sourceEl.value || '').length);
+      return true;
+    }
+    const range = document.createRange();
+    range.selectNodeContents(sourceEl);
+    const sel = window.getSelection();
+    if (sel) {
+      sel.removeAllRanges();
+      sel.addRange(range);
+      return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
+function execCommandCopy(text) {
+  let ok = false;
+  const prevActive = document.activeElement;
+  const sx = window.scrollX;
+  const sy = window.scrollY;
+  const ta = document.createElement('textarea');
+  ta.className = 'sr-copy-buffer';
+  ta.setAttribute('aria-hidden', 'true');
+  ta.setAttribute('tabindex', '-1');
+  ta.value = text;
+  ta.readOnly = false;
+  document.body.appendChild(ta);
+  try {
+    try { ta.focus({ preventScroll: true }); } catch (_) { ta.focus(); }
+    ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (_) {}
+    ok = document.execCommand('copy') === true;
+    if (!ok) {
+      ta.contentEditable = 'true';
+      ta.textContent = text;
+      const range = document.createRange();
+      range.selectNodeContents(ta);
+      const sel = window.getSelection();
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      try { ta.setSelectionRange(0, text.length); } catch (_) {}
+      ok = document.execCommand('copy') === true;
+      if (sel) sel.removeAllRanges();
+    }
+  } catch (_) {
+    ok = false;
+  }
+  ta.remove();
+  try {
+    if (prevActive && prevActive !== document.body && typeof prevActive.focus === 'function') {
+      prevActive.focus({ preventScroll: true });
+    }
+  } catch (_) {}
+  if (window.scrollX !== sx || window.scrollY !== sy) {
+    window.scrollTo(sx, sy);
+  }
+  return ok;
+}
+
+function copyText(text, okMsg, triggerBtn, sourceEl, emptyMsg) {
+  const val = String(text || '');
+  if (!val) {
+    toast(emptyMsg || 'Nothing to copy yet');
+    return;
+  }
+  const onSuccess = () => {
+    flashCopyBtn(triggerBtn, 'Copied', true);
+    toast(okMsg || 'Copied');
+  };
+  const runFallback = () => {
+    if (execCommandCopy(val)) {
+      onSuccess();
+      return;
+    }
+    const selected = selectSourceEl(sourceEl);
+    flashCopyBtn(triggerBtn, selected ? 'Selected' : 'Copy failed', false);
+    toast(selected ? 'Selected. Tap Copy on your device.' : 'Copy blocked by browser');
+  };
+  if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      navigator.clipboard.writeText(val).then(onSuccess).catch(runFallback);
+    } catch (_) {
+      runFallback();
+    }
   } else {
-    fallbackCopy(text, done);
+    runFallback();
   }
 }
 
-function fallbackCopy(text, done) {
-  const ta = document.createElement('textarea');
-  text = ta.value = text;
-  document.body.appendChild(ta);
-  ta.select();
-  try { document.execCommand('copy'); done(); } catch (_) {}
-  ta.remove();
-}
+window.__ephCopyText = copyText;
 
 // ---- updates (only ever started by a click) ----
 let update = null;
