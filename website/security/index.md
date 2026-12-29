@@ -41,7 +41,7 @@ Ephemeral Chat is a zero-trace browser chat engineered for private browser messa
 
 ## Publisher & Ecosystem
 
-- [Nexus Link](https://nexuslink.gg/)
+- [Nexus Link Engineering](https://nexuslink.gg/)
 - [Ephemeral Chat Case Study](https://nexuslink.gg/projects/ephemeral-chat/)
-- [Malta Kings](https://www.maltakings.com/)
-- [ToolTicker AI Index](https://toolticker.tools/)
+- [ToolTicker AI Power Index](https://toolticker.tools/)
+- [Malta Kings Malta & Gozo Guide](https://www.maltakings.com/)

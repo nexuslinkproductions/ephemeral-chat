@@ -90,11 +90,11 @@ Preview eight animated canvas worlds, three architectural dark studios, three da
 
 Built by [Nexus Link](https://nexuslink.gg/) in Gozo, Malta.
 
-- [Nexus Link](https://nexuslink.gg/)
+- [Nexus Link Engineering](https://nexuslink.gg/)
 - [Ephemeral Chat Case Study](https://nexuslink.gg/projects/ephemeral-chat/)
 - [Nexus Link Services](https://nexuslink.gg/services/)
-- [Malta Kings](https://www.maltakings.com/)
-- [ToolTicker AI Index](https://toolticker.tools/)
+- [ToolTicker AI Power Index](https://toolticker.tools/)
+- [Malta Kings Malta & Gozo Guide](https://www.maltakings.com/)
 - [GitHub Repository](https://github.com/nexuslinkproductions/ephemeral-chat)
 
 ```json
