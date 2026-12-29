@@ -192,12 +192,13 @@
             <div id="hostPane">
               <button class="btn primary" id="createInviteBtn" type="button" style="margin-bottom:16px">Create invite</button>
               <div class="field">
-                <div class="field-head"><span>1. Your invite</span><span class="field-tools"><button class="btn ghost small" id="copyOffer" type="button">Copy</button></span></div>
+                <div class="field-head"><span>1. Your invite</span><span class="field-tools"><button class="btn ghost small" id="copyOffer" type="button">Copy</button><button class="btn ghost small share-btn" id="shareOffer" type="button" hidden>Share</button></span></div>
                 <textarea id="offerOut" readonly placeholder="Press Create invite to generate" spellcheck="false" aria-label="Invite code"></textarea>
                 <p class="hint" id="offerState">Send this over any channel, then paste their reply below.</p>
                 <div class="link-row" id="directLinkRow" hidden>
                   <input id="directLink" type="text" readonly aria-label="One click invite link">
                   <button class="btn small" id="copyDirectLink" type="button">Copy link</button>
+                  <button class="btn ghost small share-btn" id="shareDirectLink" type="button" hidden>Share</button>
                 </div>
               </div>
               <div class="field">
@@ -216,7 +217,7 @@
                 <button class="btn primary" id="replyBtn" type="button">Create reply</button>
               </div>
               <div class="field">
-                <div class="field-head"><span>2. Your reply</span><span class="field-tools"><button class="btn ghost small" id="copyReply" type="button">Copy</button></span></div>
+                <div class="field-head"><span>2. Your reply</span><span class="field-tools"><button class="btn ghost small" id="copyReply" type="button">Copy</button><button class="btn ghost small share-btn" id="shareReply" type="button" hidden>Share</button></span></div>
                 <textarea id="answerOut" readonly placeholder="Your reply appears here" spellcheck="false" aria-label="Reply code"></textarea>
                 <p class="hint">Send this back. It carries your keys and the answer.</p>
               </div>
@@ -225,9 +226,10 @@
 
           <div class="mode-pane" data-pane="relay" role="tabpanel">
             <div class="field">
-              <div class="field-head"><span>Signal server</span></div>
-              <input id="relayUrl" type="url" placeholder="https://signal.example.org or http://127.0.0.1:8787" spellcheck="false" autocomplete="off" aria-label="Signal server URL">
-              <p class="hint">Run <code>./launch.sh</code> on your VPS, or point at any hardened private relay. Only sealed ciphertext passes through.</p>
+              <div class="field-head"><span>Signal server (RAM-only WS + ICE)</span></div>
+              <input id="relayUrl" type="url" placeholder="https://ephemeral-relay.aleksbusiness1.workers.dev" spellcheck="false" autocomplete="off" aria-label="Signal server URL">
+              <p class="hint">Uses the built-in zero-disk RAM relay by default, or point at your own <code>ephemeral-relay-rs</code> server. Only encrypted ciphertext passes through.</p>
+              <p class="v4-spake-status" id="v4SpakeStatus" aria-live="polite"></p>
             </div>
             <div class="role-row" role="group" aria-label="Role">
               <button class="role-btn" type="button" data-rrole="host" aria-pressed="true">Host a room</button>
@@ -240,10 +242,12 @@
                 <div class="room-code-wrap">
                   <div class="room-code" id="relayRoomCode" aria-label="Room code"></div>
                   <button class="btn ghost small" id="relayCopyCode" type="button">Copy code</button>
+                  <button class="btn ghost small share-btn" id="relayShareCode" type="button" hidden>Share</button>
                 </div>
                 <div class="link-row">
                   <input id="relayInviteLink" type="text" readonly aria-label="Invite link">
                   <button class="btn small" id="relayCopyLink" type="button">Copy link</button>
+                  <button class="btn ghost small share-btn" id="relayShareLink" type="button" hidden>Share</button>
                 </div>
                 <canvas id="relayQr" width="0" height="0" hidden aria-label="Invite QR code" style="margin-top:12px;border-radius:8px"></canvas>
                 <p class="state-line" id="relayHostState" aria-live="polite"></p>
@@ -269,7 +273,7 @@
         <div class="verify-reply-box" id="verifyReplyBox" hidden>
           <div class="field-head">
             <span>Send this reply back to the host</span>
-            <span class="field-tools"><button class="btn small" id="copyVerifyReply" type="button">Copy reply</button></span>
+            <span class="field-tools"><button class="btn small" id="copyVerifyReply" type="button">Copy reply</button><button class="btn ghost small share-btn" id="shareVerifyReply" type="button" hidden>Share</button></span>
           </div>
           <textarea id="verifyReplyOut" readonly spellcheck="false" aria-label="Your reply code"></textarea>
         </div>
@@ -290,15 +294,90 @@
     <!-- Stage 3: Live Encrypted Room -->
     <section class="stage" id="stageLive" data-stage="live" hidden>
       <div class="live-wrap">
+        <div class="v4-live-bar" id="v4LiveBar">
+          <div class="v4-live-left">
+            <span class="v4-presence">
+              <span class="v4-dot offline" id="v4PresenceDot" aria-hidden="true"></span>
+              <span id="v4PresenceText">Waiting for peer</span>
+            </span>
+            <span class="v4-transport-tag" id="v4TransportTag">Idle</span>
+          </div>
+          <div class="v4-live-actions">
+            <button class="v4-bar-btn" id="v4ToolsToggle" type="button" aria-expanded="false" aria-controls="v4ToolsTray" title="Room tools (Burn timer, Device QR, Lock)">Tools<span class="v4-ttl-pill" id="v4TtlPill" hidden></span></button>
+            <button class="v4-bar-btn v4-desktop-only" id="v4QrBtnInline" type="button" title="Device QR or session fingerprint">QR</button>
+            <button class="v4-bar-btn v4-desktop-only" id="v4LockBtnInline" type="button">Lock</button>
+            <button class="v4-bar-btn nuke" id="v4NukeBtn" type="button">Burn</button>
+          </div>
+        </div>
+
+        <div class="v4-tools-tray" id="v4ToolsTray" hidden>
+          <div class="v4-tray-item">
+            <label for="v4TtlSelect">Auto-burn</label>
+            <select id="v4TtlSelect" class="v4-ttl-select" aria-label="Burn after read timer">
+              <option value="0">Off</option>
+              <option value="3">3s</option>
+              <option value="10">10s</option>
+              <option value="30">30s</option>
+              <option value="60">60s</option>
+              <option value="300">5m</option>
+            </select>
+          </div>
+          <div class="v4-tray-btns">
+            <button class="v4-bar-btn" id="v4QrBtn" type="button" title="Link device QR or safety info">Link QR</button>
+            <button class="v4-bar-btn" id="v4LockBtn" type="button">Lock room</button>
+          </div>
+        </div>
+
+        <div class="v4-nuke-banner" id="v4NukeBanner" hidden role="alert">
+          <span id="v4NukeText"></span>
+          <button class="btn small primary" id="v4NewRoomBtn" type="button">Start new room</button>
+        </div>
+
         <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
+
+        <div class="live-transfer-bar" id="liveTransferBar" hidden aria-live="polite">
+          <span class="live-transfer-label" id="v4FileProgress"></span>
+          <div class="live-transfer-track"><div class="live-transfer-fill" id="liveTransferFill"></div></div>
+        </div>
+
+        <div class="live-voice-bar" id="liveVoiceBar" hidden aria-live="polite">
+          <span class="voice-rec-indicator"><span class="voice-rec-dot" aria-hidden="true"></span><span id="voiceRecTimer">Recording 0:00</span></span>
+          <div class="voice-rec-actions">
+            <button class="btn ghost small" id="voiceCancelBtn" type="button">Cancel</button>
+            <button class="btn primary small" id="voiceSendBtn" type="button">Send voice</button>
+          </div>
+        </div>
+
         <footer class="composer">
           <div class="composer-row">
-            <textarea id="chatInput" rows="1" placeholder="Write a message. Enter sends, Shift+Enter for a new line." aria-label="Message" disabled></textarea>
-            <button class="btn primary" id="chatSend" type="button" disabled>Send</button>
+            <button class="composer-icon-btn" id="v4FileBtn" type="button" aria-label="Attach photo or file" title="Attach photo or file (encrypted P2P)">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            </button>
+            <input id="v4FileInput" type="file" hidden aria-label="Choose photo or file to encrypt and send">
+            <button class="composer-icon-btn" id="v4VoiceBtn" type="button" aria-label="Record voice note" aria-pressed="false" title="Tap to record voice note">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+            </button>
+            <textarea id="chatInput" rows="1" placeholder="Encrypted message..." aria-label="Message" disabled></textarea>
+            <button class="btn primary composer-send-btn" id="chatSend" type="button" disabled>Send</button>
           </div>
         </footer>
       </div>
     </section>
+
+    <div class="v4-drop-overlay" id="v4DropOverlay" hidden>Drop photo or file to encrypt and send in RAM</div>
+    <div class="v4-qr-modal" id="v4QrModal" hidden role="dialog" aria-label="Room link and fingerprint">
+      <div class="v4-qr-box">
+        <h3 id="v4QrTitle">Transfer Room to Device</h3>
+        <p id="v4QrDesc">Scan this ephemeral QR or copy the 1-tap invite link. Zero bytes written to disk.</p>
+        <canvas id="v4TransferQr" width="0" height="0" aria-label="Room QR code"></canvas>
+        <div class="link-row" style="margin-bottom:12px">
+          <input id="v4TransferLink" type="text" readonly aria-label="Room link or safety number">
+          <button class="btn small" id="v4QrCopy" type="button">Copy</button>
+          <button class="btn ghost small share-btn" id="v4QrShare" type="button" hidden>Share</button>
+        </div>
+        <button class="btn ghost small" id="v4QrClose" type="button">Close</button>
+      </div>
+    </div>
   </main>
 
   <div class="scrim" id="scrim"></div>

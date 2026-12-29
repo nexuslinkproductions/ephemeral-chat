@@ -1284,25 +1284,39 @@
       if (!codeEl) return;
       const text = codeEl.textContent || "";
       if (!text) return;
-      function onOk() {
+      let settled = false;
+      function finishOk() {
+        if (settled) return;
+        settled = true;
         flash("Copied", true, 1800);
       }
-      function onFallback() {
-        if (execCopyFallback(text)) {
-          onOk();
-          return;
-        }
+      function finishFail() {
+        if (settled) return;
+        settled = true;
         const selected = selectCodeEl(codeEl);
         flash(selected ? "Selected - Tap Copy" : "Copy Blocked", false, 2400);
       }
+      // Step 1: synchronous copy inside the click gesture before any async boundary (Comet / WKWebView).
+      const syncOk = execCopyFallback(text);
+      // Step 2: same tick, race navigator.clipboard.writeText against a 600ms timeout.
       if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        let timer = 0;
+        const timeoutP = new Promise(function (_, reject) {
+          timer = setTimeout(function () { reject(new Error("clipboard_timeout")); }, 600);
+        });
         try {
-          navigator.clipboard.writeText(text).then(onOk).catch(onFallback);
+          Promise.race([Promise.resolve(navigator.clipboard.writeText(text)), timeoutP])
+            .then(function () { clearTimeout(timer); finishOk(); })
+            .catch(function () { clearTimeout(timer); if (syncOk) finishOk(); else finishFail(); });
         } catch (_) {
-          onFallback();
+          clearTimeout(timer);
+          if (syncOk) finishOk();
+          else finishFail();
         }
+      } else if (syncOk) {
+        finishOk();
       } else {
-        onFallback();
+        finishFail();
       }
     });
   });

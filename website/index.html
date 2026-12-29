@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://nexus-pulse-murex.vercel.app; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://nexus-pulse-murex.vercel.app; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark light">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Ephemeral Chat: disposable encrypted browser chat in volatile RAM with X25519, AES-256-GCM, zero accounts, 60-digit verification, and burn after reading.">
@@ -191,6 +191,12 @@
 }
 </script>
 <link rel="icon" type="image/svg+xml" href="./img/triquetra-icon.svg">
+<link rel="apple-touch-icon" href="./img/icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0c1219">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="./fonts/redhatdisplay.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./styles.css">
@@ -486,7 +492,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
               </div>
               <div class="panel-actions">
                 <a class="btn btn-primary" href="./app.html" data-pulse-goal="platform_web_launch">Launch Private Room</a>
-                <a class="btn btn-secondary" href="./app.html" download="ephemeral-chat-v3.html" data-pulse-goal="platform_web_download">Download HTML File</a>
+                <a class="btn btn-secondary" href="./ephemeral-chat-v3.html" download="ephemeral-chat-v3.html" data-pulse-goal="platform_web_download">Download HTML File</a>
               </div>
             </div>
             <div class="cmd-box">
@@ -505,7 +511,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
                 <p>Syncs the single-file app with main, verifies its SHA-256 against latest.json, and opens an isolated Chromium app window with extensions disabled.</p>
               </div>
               <div class="panel-actions">
-                <a class="btn btn-primary" href="./app.html" download="ephemeral-chat-v3.html" data-pulse-goal="platform_macos_download">Download Single-File HTML</a>
+                <a class="btn btn-primary" href="./ephemeral-chat-v3.html" download="ephemeral-chat-v3.html" data-pulse-goal="platform_macos_download">Download Single-File HTML</a>
                 <a class="btn btn-secondary" href="./app.html" data-pulse-goal="platform_macos_launch">Open in Browser Now</a>
               </div>
             </div>
@@ -525,7 +531,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
                 <p>Installs the launcher with a desktop and Start menu shortcut, checks latest.json SHA-256 at launch, and opens Chrome or Edge with extensions off.</p>
               </div>
               <div class="panel-actions">
-                <a class="btn btn-primary" href="./app.html" download="ephemeral-chat-v3.html" data-pulse-goal="platform_win_download">Download Single-File HTML</a>
+                <a class="btn btn-primary" href="./ephemeral-chat-v3.html" download="ephemeral-chat-v3.html" data-pulse-goal="platform_win_download">Download Single-File HTML</a>
                 <a class="btn btn-secondary" href="./app.html" data-pulse-goal="platform_win_launch">Open in Browser Now</a>
               </div>
             </div>
@@ -545,7 +551,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
                 <p>Stores the verified HTML in XDG_DATA_HOME, swaps updates atomically after SHA-256 verification, and launches Chromium with --disable-extensions.</p>
               </div>
               <div class="panel-actions">
-                <a class="btn btn-primary" href="./app.html" download="ephemeral-chat-v3.html" data-pulse-goal="platform_linux_download">Download Single-File HTML</a>
+                <a class="btn btn-primary" href="./ephemeral-chat-v3.html" download="ephemeral-chat-v3.html" data-pulse-goal="platform_linux_download">Download Single-File HTML</a>
                 <a class="btn btn-secondary" href="./app.html" data-pulse-goal="platform_linux_launch">Open in Browser Now</a>
               </div>
             </div>
@@ -566,7 +572,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
               </div>
               <div class="panel-actions">
                 <a class="btn btn-primary" href="./app.html" data-pulse-goal="platform_mobile_launch">Launch Mobile Room</a>
-                <a class="btn btn-secondary" href="./app.html" download="ephemeral-chat-v3.html" data-pulse-goal="platform_mobile_download">Save Offline HTML</a>
+                <a class="btn btn-secondary" href="./ephemeral-chat-v3.html" download="ephemeral-chat-v3.html" data-pulse-goal="platform_mobile_download">Save Offline HTML</a>
               </div>
             </div>
             <div class="cmd-box">

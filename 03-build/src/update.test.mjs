@@ -47,6 +47,48 @@ test('check compares against the manifest at head, download is hash gated', asyn
   await assert.rejects(checkForUpdate('ccccccc', async () => new Response('no', { status: 403 })), /403/);
 });
 
+test('same-origin manifest is preferred over GitHub and HTML SPA fallback is rejected', async () => {
+  const prevLoc = globalThis.location;
+  globalThis.location = { protocol: 'https:', href: 'https://ephemeral.nexuslink.gg/app' };
+  try {
+    const manifest = { version: '3.4.0', commit: '1234567', sha256: sha('origin app') };
+    const seen = [];
+    const originFetch = async (url) => {
+      seen.push(url);
+      if (url === 'https://ephemeral.nexuslink.gg/latest.json') {
+        return new Response(JSON.stringify(manifest), { headers: { 'content-type': 'application/json; charset=utf-8' } });
+      }
+      if (url === 'https://ephemeral.nexuslink.gg/ephemeral-chat-v3.html') {
+        return new Response('origin app');
+      }
+      return new Response('unexpected', { status: 500 });
+    };
+    const u = await checkForUpdate('7654321', originFetch);
+    assert.equal(u.source, 'origin');
+    assert.equal(u.upToDate, false);
+    assert.equal(u.url, 'https://ephemeral.nexuslink.gg/ephemeral-chat-v3.html');
+    assert.equal(new TextDecoder().decode(await downloadVerified(u, originFetch)), 'origin app');
+    assert.ok(!seen.some((x) => x.includes('api.github.com')), 'should not hit GitHub when origin latest.json is valid');
+
+    // When origin returns HTML SPA fallback, must reject it and fall back to GitHub cleanly.
+    const fallbackManifest = { commit: 'ddddddd', sha256: sha('gh app') };
+    const spaFetch = async (url) => {
+      if (url.startsWith('https://ephemeral.nexuslink.gg/')) {
+        return new Response('<!doctype html><html></html>', { headers: { 'content-type': 'text/html' } });
+      }
+      if (url.endsWith('/commits/main')) return new Response(HEAD);
+      if (url.endsWith('/latest.json')) return new Response(JSON.stringify(fallbackManifest));
+      return new Response('gh app');
+    };
+    const u2 = await checkForUpdate('ddddddd', spaFetch);
+    assert.equal(u2.source, 'github');
+    assert.equal(u2.upToDate, true);
+  } finally {
+    if (prevLoc === undefined) delete globalThis.location;
+    else globalThis.location = prevLoc;
+  }
+});
+
 // A tiny stand-in for api.github.com and raw.githubusercontent.com.
 function fakeGitHub(state) {
   return createServer((req, res) => {

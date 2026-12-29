@@ -1,0 +1,32 @@
+{
+  "name": "Ephemeral Chat",
+  "short_name": "Ephemeral",
+  "description": "Zero-trace disposable encrypted browser chat in volatile RAM with X25519, AES-256-GCM, 60-digit verification, and burn after reading.",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0c1219",
+  "theme_color": "#0c1219",
+  "categories": ["communication", "security", "utilities"],
+  "icons": [
+    {
+      "src": "/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/img/triquetra-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
