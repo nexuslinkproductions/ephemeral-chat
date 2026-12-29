@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src https: http:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src https: http: blob:; base-uri 'none'; form-action 'none'">
 <meta http-equiv="Cache-Control" content="no-store">
 <meta name="color-scheme" content="dark light">
 <meta name="referrer" content="no-referrer">
@@ -929,9 +929,10 @@ a:hover { text-decoration: underline; }
   position: fixed;
   top: 0;
   left: 0;
-  width: 2em;
-  height: 2em;
+  width: 2px;
+  height: 2px;
   padding: 0;
+  margin: 0;
   border: 0;
   outline: none;
   box-shadow: none;
@@ -1265,25 +1266,232 @@ textarea[readonly] { color: var(--ink-dim); }
 .verify-state { margin-top: 16px; font-size: 14px; color: var(--ink-dim); min-height: 20px; }
 
 /* ---------- live (stage 3) ---------- */
-.live-wrap {
-  display: grid;
-  grid-template-rows: 1fr auto;
-  height: calc(100vh - 140px);
-  height: calc(100dvh - 140px);
-  min-height: 420px;
-  gap: 14px;
+html[data-phase="live"],
+body.phase-live {
+  height: var(--app-vh, 100dvh);
+  max-height: var(--app-vh, 100dvh);
+  overflow: hidden;
+  overscroll-behavior: none;
 }
+body.phase-live {
+  display: flex;
+  flex-direction: column;
+}
+body.phase-live .topbar {
+  flex: 0 0 auto;
+  position: relative;
+}
+body.phase-live main {
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 10px 16px 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+body.phase-live #stageLive {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  animation: none;
+}
+
+.live-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
+  height: 100%;
+  gap: 8px;
+}
+
+.v4-live-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-height: 42px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.v4-live-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.v4-live-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.v4-presence {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--ink-dim);
+  font-family: var(--font-mono);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v4-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+.v4-dot.offline {
+  background: var(--ink-faint);
+  box-shadow: none;
+}
+.v4-dot.typing {
+  animation: v4pulse 1s ease-in-out infinite;
+}
+@keyframes v4pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.45); opacity: 0.45; }
+}
+.v4-transport-tag {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--tab-well);
+  border: 1px solid var(--line-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--sand);
+  white-space: nowrap;
+}
+.v4-bar-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.16s, background 0.16s;
+}
+.v4-bar-btn:hover { border-color: var(--accent); }
+.v4-bar-btn[aria-expanded="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.v4-bar-btn.nuke {
+  border-color: rgba(217, 91, 102, 0.55);
+  color: var(--danger);
+  background: rgba(217, 91, 102, 0.12);
+}
+.v4-bar-btn.nuke:hover { background: rgba(217, 91, 102, 0.24); }
+.v4-ttl-pill {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(224, 182, 108, 0.2);
+  color: var(--warn);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.v4-tools-tray {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.v4-tray-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.v4-tray-item label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.v4-tray-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.v4-ttl-select {
+  background: var(--input-bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 10px;
+  min-height: 36px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.v4-nuke-banner {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 91, 102, 0.6);
+  background: rgba(217, 91, 102, 0.14);
+  color: var(--danger);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
 .chat-log {
+  flex: 1 1 0%;
+  min-height: 0;
   overflow-y: auto;
-  padding: 10px 6px 10px 2px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 8px 4px 10px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 .msg {
-  max-width: 72%;
-  padding: 11px 15px;
-  border-radius: 14px;
+  max-width: 78%;
+  padding: 10px 14px;
+  border-radius: 15px;
   background: var(--surface);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -1291,6 +1499,7 @@ textarea[readonly] { color: var(--ink-dim); }
   white-space: pre-wrap;
   word-break: break-word;
   font-size: 15px;
+  line-height: 1.45;
   box-shadow: var(--shadow-1);
 }
 .msg.me {
@@ -1300,49 +1509,291 @@ textarea[readonly] { color: var(--ink-dim); }
 }
 .msg.sys {
   align-self: center;
-  max-width: 90%;
+  max-width: 92%;
   background: var(--surface);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--line-soft);
   border-radius: 999px;
-  padding: 5px 14px;
+  padding: 5px 13px;
   box-shadow: none;
   color: var(--ink-dim);
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  text-align: center;
+}
+.v4-msg-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-faint);
+}
+.v4-ttl-badge {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(224, 182, 108, 0.14);
+  color: var(--warn);
+  border: 1px solid rgba(224, 182, 108, 0.28);
+}
+.v4-msg-burned {
+  opacity: 0.45;
+  font-style: italic;
+  text-decoration: line-through;
+}
+.v4-file-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+.v4-file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--tab-well);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+}
+.v4-file-info {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v4-file-link {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.chat-img-preview {
+  display: block;
+  align-self: flex-start;
+  max-width: min(100%, 280px);
+  max-height: 280px;
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--line-soft);
+  object-fit: contain;
+  background: var(--tab-well);
+}
+.v4-voice-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: min(240px, 72vw);
+}
+.v4-voice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   font-size: 12px;
   font-family: var(--font-mono);
+  color: var(--ink-dim);
 }
-.msg .who { display: block; font-size: 11px; color: var(--ink-faint); margin-bottom: 3px; font-family: var(--font-mono); }
+.v4-voice-card audio {
+  width: 100%;
+  max-width: 280px;
+  height: 36px;
+}
+
+.live-transfer-bar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.live-transfer-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+}
+.live-transfer-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--tab-well);
+  overflow: hidden;
+}
+.live-transfer-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.12s linear;
+}
+
+.live-voice-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(217, 91, 102, 0.14);
+  border: 1px solid rgba(217, 91, 102, 0.55);
+}
+.voice-rec-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--danger);
+  font-weight: 600;
+}
+.voice-rec-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--danger);
+  animation: v4pulse 0.9s ease-in-out infinite;
+}
+.voice-rec-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 
 .composer {
-  position: sticky;
-  bottom: 0;
-  padding: 10px;
-  background: var(--composer-bg);
+  flex: 0 0 auto;
+  position: static;
+  padding: 4px 0 max(10px, env(safe-area-inset-bottom));
+  background: transparent;
 }
 .composer-row {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: flex-end;
   background: var(--surface);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 8px;
+  padding: 6px;
   box-shadow: var(--shadow-1);
 }
+.composer-icon-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface-2);
+  color: var(--ink-dim);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.composer-icon-btn:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.composer-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.composer-icon-btn.recording {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: rgba(217, 91, 102, 0.16);
+}
 .composer textarea {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   min-height: 44px;
-  max-height: 140px;
+  max-height: 120px;
   border: 0;
   background: transparent;
   resize: none;
-  padding: 10px 8px;
+  padding: 10px 6px;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.35;
 }
 .composer textarea:focus { outline: none; }
-.composer .btn { align-self: flex-end; }
+.composer-send-btn {
+  flex: 0 0 auto;
+  align-self: flex-end;
+  min-height: 44px;
+  min-width: 62px;
+  padding: 0 14px;
+}
+
+.v4-drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(12, 18, 25, 0.86);
+  border: 2px dashed var(--accent);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 19px;
+  text-align: center;
+  padding: 20px;
+  pointer-events: none;
+}
+.v4-qr-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 12, 18, 0.78);
+  padding: 18px;
+}
+.v4-qr-box {
+  width: min(370px, 100%);
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--surface-solid);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+  text-align: center;
+}
+.v4-qr-box h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+.v4-qr-box p {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  color: var(--ink-dim);
+}
+.v4-qr-box canvas {
+  margin: 0 auto 12px;
+  display: block;
+  border-radius: 8px;
+  max-width: 100%;
+  height: auto;
+}
+.v4-spake-status {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+}
 
 /* ---------- drawer ---------- */
 .drawer {
@@ -1587,6 +2038,7 @@ textarea[readonly] { color: var(--ink-dim); }
   max-width: 90vw;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+body.phase-live .toast { bottom: 86px; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 860px) {
@@ -1609,14 +2061,38 @@ textarea[readonly] { color: var(--ink-dim); }
   .verify-actions { flex-wrap: wrap; }
   .verify-actions .btn { flex: 1 1 140px; }
   .sas-grid { grid-template-columns: repeat(3, 1fr); }
-  .msg { max-width: 88%; }
-  .live-wrap { height: calc(100vh - 110px); height: calc(100dvh - 110px); }
-  .composer { padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
-  .composer textarea { min-height: 48px; }
+  .msg { max-width: 86%; }
+  .v4-desktop-only { display: none !important; }
+  body.phase-live .topbar { padding: 5px 10px; min-height: 46px; }
+  body.phase-live .topbar .icon-btn { min-width: 40px; height: 38px; padding: 0 7px; }
+  body.phase-live .stage-indicator { display: none; }
+  body.phase-live main { padding: 6px 8px 0; }
+  body.phase-live .live-wrap { gap: 6px; }
+  .v4-live-bar { min-height: 40px; padding: 4px 8px; gap: 6px; }
+  .v4-bar-btn { min-height: 36px; padding: 5px 10px; font-size: 12.5px; }
+  .v4-tools-tray .v4-bar-btn,
+  .v4-tools-tray .v4-ttl-select { min-height: 44px; font-size: 14px; }
+  .composer { padding: 4px 0 max(8px, env(safe-area-inset-bottom)); }
+  .composer-row { padding: 5px; gap: 5px; }
+  .composer textarea { min-height: 42px; padding: 9px 6px; font-size: 16px; }
   .btn, .btn.small, .mode-tab, .role-btn, .theme-tab, .drawer-swatch-btn, .camo-btn { min-height: 44px; }
   .btn.small { padding: 8px 14px; font-size: 14px; }
   .theme-pop-close, .drawer-close { width: 44px; height: 44px; }
   .icon-btn { min-width: 44px; height: 44px; padding: 0 8px; }
+}
+
+@media (max-height: 540px) {
+  body.phase-live .topbar { padding: 4px 10px; min-height: 40px; }
+  body.phase-live .topbar .icon-btn { min-width: 36px; height: 34px; }
+  body.phase-live main { padding: 4px 8px 0; }
+  body.phase-live .live-wrap { gap: 4px; }
+  .v4-live-bar { min-height: 34px; padding: 3px 8px; }
+  .v4-bar-btn { min-height: 30px; padding: 3px 8px; font-size: 12px; }
+  .composer { padding: 3px 0 max(4px, env(safe-area-inset-bottom)); }
+  .composer-row { padding: 4px; gap: 4px; }
+  .composer-icon-btn { width: 38px; height: 38px; }
+  .composer textarea { min-height: 38px; max-height: 84px; padding: 7px 6px; }
+  .composer-send-btn { min-height: 38px; }
 }
 
 @media (max-width: 400px) {
@@ -1637,7 +2113,7 @@ textarea[readonly] { color: var(--ink-dim); }
     <div class="brand">
       <svg class="mark-svg" width="24" height="24" viewBox="140 130 744 764" fill="none" aria-hidden="true"><defs><linearGradient id="appBrandKnot" x1="210" y1="180" x2="820" y2="830" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff5e57"/><stop offset="55%" stop-color="#d91e27"/><stop offset="100%" stop-color="#8b0a12"/></linearGradient></defs><g transform="translate(190.97 182.00) scale(0.74687)" fill="url(#appBrandKnot)"><path d="M412.62,691.4c-2.19,1.68-4.42,3.35-6.67,4.99-40.74,29.92-86.18,52.36-135.05,66.7-29.6,8.69-59.7,14.18-90.05,16.47-1.65.13-3.31.24-4.96.34-1.66.11-3.32.21-4.98.3-4.28.22-8.55.38-12.84.47-1.67.04-3.34.07-5.01.08-1.67.03-3.35.03-5.03.03-14.35-.01-28.72-.73-43.11-2.18-11.6-1.16-23.31-2.82-34.8-4.92-3.54-.64-7.03-1.32-10.38-2.02l-.24-.06c-.28-.06-.56-.11-.84-.17l-.78-.17c-4.21-.89-8.31-1.83-12.22-2.79-.64-.15-1.28-.3-1.97-.48-.71-.17-1.42-.34-2.18-.55-.64-.16-1.29-.32-1.95-.49-2.02-.52-4.06-1.06-6.09-1.63l-.19-.05c-.95-.26-1.9-.52-2.85-.79-1.01-.29-2.01-.57-3.04-.88-2.08-.6-4.16-1.22-6.2-1.85l-.98-.3c-.62-.19-1.24-.38-1.92-.6-.78-.24-1.56-.49-2.34-.74l-.4-.13c-.28-.09-.55-.18-.76-.25l-3.43-1.12c-.67-.23-1.35-.45-2.08-.71-.76-.25-1.53-.51-2.29-.77-2.29-.79-4.63-1.62-6.99-2.48.4-3.19.86-6.46,1.36-9.77.36-2.45.77-4.98,1.19-7.49.23-1.33.46-2.66.69-3.99.73-4.03,1.5-8.04,2.31-11.91.96-4.64,2.01-9.27,3.11-13.8.95-3.93,2-8.01,3.11-12.08l.44-1.6c.94-3.42,1.96-6.92,3.02-10.41,3.36-11.06,7.26-22.23,11.59-33.19,5.26-13.29,11.2-26.39,17.75-39.11,4.04,13.49,8.83,26.79,14.36,39.87,2.32,5.48,4.75,10.89,7.31,16.24-3.83,9.8-7.27,19.74-10.28,29.81-1.13,3.76-2.25,7.74-3.36,11.91-.03.09-.06.19-.08.28-1.08,4.1-2.09,8.21-3.01,12.21l-.76,3.32,3.3.85c3.93,1.01,7.95,1.97,12.34,2.94l.25.06c3.86.85,7.91,1.68,12.05,2.46,10.34,1.93,20.78,3.43,31.26,4.51,1.59.16,3.17.31,4.76.45,1.58.15,3.17.28,4.75.39,4.04.33,8.09.58,12.15.76,1.57.08,3.14.14,4.71.19,1.57.06,3.13.1,4.7.13,40.29.89,80.86-4.43,119.77-15.85,40.45-11.87,78.28-29.84,112.44-53.41,2.6-1.77,5.25-3.65,8.07-5.7,10.53,10,21.71,19.63,33.32,28.68Z"/><path d="M859.67,734.34c-.67.28-1.34.56-2.04.84-.66.28-1.33.56-2.08.85-1.51.63-3.04,1.24-4.48,1.81l-.55.21c-1.48.59-2.97,1.16-4.46,1.73l-.22.08c-.68.26-1.36.52-2.09.78-2.13.8-4.21,1.56-6.21,2.26-1.2.44-2.4.86-3.62,1.27-1.98.69-3.97,1.37-5.99,2.03-.73.25-1.46.49-2.22.73-1.52.49-3.05.97-4.59,1.45-2.04.65-4.2,1.3-6.43,1.95-3.74,1.1-7.69,2.2-12.06,3.35l-1.57.41c-3.4.89-6.94,1.76-10.54,2.59-11.33,2.63-22.95,4.84-34.52,6.56-16.75,2.48-33.66,3.98-50.56,4.49,13.69-14.46,26.17-29.83,37.4-46.03,13.17-1.7,26.23-4.07,39.12-7.11,3.89-.91,7.9-1.92,11.92-3.01l.32-.09c3.89-1.05,7.85-2.19,12.11-3.49l3.27-1-.92-3.29c-1.13-4.03-2.34-8.08-3.59-12.05-.04-.14-.08-.27-.12-.4-1.18-3.72-2.45-7.53-3.89-11.62-4.53-12.84-9.76-25.46-15.64-37.77-.69-1.44-1.38-2.87-2.08-4.29-.7-1.43-1.42-2.85-2.14-4.26-1.83-3.61-3.72-7.19-5.67-10.74-.75-1.38-1.51-2.75-2.28-4.12-.77-1.36-1.54-2.71-2.32-4.06-18.66-32.23-41.96-61.91-69.07-87.77-30.5-29.08-64.98-52.86-102.47-70.67-2.95-1.41-5.96-2.79-8.97-4.13,3.41-14.19,6.15-28.69,8.16-43.2,2.47,1.03,5,2.12,7.66,3.28,46.31,20.34,88.47,48.47,125.3,83.61,19.8,18.9,37.63,39.38,53.36,61.31.99,1.34,1.95,2.7,2.89,4.06.97,1.36,1.91,2.73,2.84,4.11,2.43,3.54,4.8,7.11,7.1,10.72.92,1.41,1.82,2.83,2.7,4.26.89,1.42,1.77,2.85,2.64,4.28,9.23,15.16,17.53,30.92,24.89,47.24,4.84,10.75,9.26,21.72,13.14,32.63,1.15,3.18,2.3,6.54,3.53,10.27.17.5.33,1,.49,1.53,1.34,4.06,2.58,8.08,3.7,11.95.56,1.88,1.09,3.77,1.63,5.67l.09.36c.05.19.11.38.16.57.41,1.47.8,2.95,1.19,4.39.16.64.33,1.28.51,1.96.39,1.5.78,3.03,1.15,4.56l.07.3c.3,1.21.59,2.42.88,3.66.32,1.3.62,2.6.93,3.99.05.19.09.38.13.58l.03.14c.33,1.39.63,2.76.93,4.18.34,1.53.65,3.05.97,4.62.1.48.2.97.29,1.46l.16.79c.01.07.03.15.05.23.33,1.7.66,3.4.96,5.1l.03.12c.04.21.08.42.12.63l.57,3.15Z"/><path d="M519.05,384.13c-1.46,14.22-3.78,28.47-6.92,42.46-3.14-.65-6.1-1.23-8.99-1.76-26.52-4.89-53.78-7.05-81-6.4-27.21.64-54.33,4.08-80.61,10.22-3.94.91-7.93,1.91-11.89,2.96l-.36.1c-4.1,1.1-8.19,2.26-12.12,3.46-16.11,4.88-32.04,10.87-47.35,17.8-4.24,1.91-8.01,3.7-11.48,5.43-.64.3-1.28.61-1.89.92-3.46,1.73-6.6,3.36-9.58,4.96-36.64,19.58-69.95,44.96-99.02,75.43-22.57,23.65-42.09,49.92-58.02,78.08-3.91,6.93-7.62,13.98-11.09,21.14-7.56-18.34-13.57-37.12-18.03-56.28,15.98-25.98,34.77-50.35,56.02-72.62,35.14-36.84,75.92-66.92,121.22-89.42,3.65-1.82,7.55-3.69,11.61-5.56.89-.42,1.78-.83,2.69-1.23.2-.09.39-.17.54-.23,3.03-1.37,5.79-2.58,8.43-3.71,15.39-6.54,31.35-12.27,47.42-17,4.07-1.19,8.12-2.31,12.13-3.36.48-.14.96-.27,1.48-.4,3.48-.9,7.02-1.76,10.55-2.58,28.66-6.65,58.38-10.39,88.34-11.1,29.91-.71,59.76,1.62,88.75,6.92,3.26.6,6.28,1.18,9.17,1.77Z"/><path d="M712.34,724.42c-9.53,12.29-19.87,24.02-31,35.15-2.7,2.7-5.43,5.35-8.2,7.95-.22-.01-.45-.02-.67-.03-13.87-.63-27.78-1.95-41.65-3.95-13.86-1.99-27.67-4.65-41.34-7.97-49.5-12.01-95.95-32.28-138.07-60.25-3.34-2.22-6.81-4.59-10.6-7.26l-.22-.16c-.72-.51-1.45-1.02-2.12-1.51l-.49-.37c-2.5-1.79-5.02-3.64-7.49-5.5-13.46-10.13-26.39-21.09-38.43-32.58-3.04-2.9-6.03-5.85-8.95-8.81-.38-.36-.74-.73-1.1-1.1-2.57-2.61-5.1-5.25-7.51-7.84-20.13-21.53-38.23-45.4-53.79-70.94-15.57-25.55-28.48-52.57-38.38-80.34-1.02-2.84-2.05-5.79-3.05-8.82,13.09-5.86,26.6-10.98,40.23-15.23.98,2.98,1.98,5.89,2.97,8.67,9.03,25.41,20.79,50.09,34.96,73.35,14.17,23.26,30.71,45.03,49.14,64.71,2.89,3.08,5.74,6.02,8.46,8.75.07.07.15.15.22.22l.11.1c3.1,3.1,6.06,5.97,9.04,8.76,12.28,11.5,25.43,22.31,39.11,32.13,3.4,2.43,6.93,4.88,10.45,7.23.4.27.79.53,1.19.79l.54.36c2.99,1.98,6.05,3.94,9.08,5.83,35.29,21.94,73.92,38.1,114.84,48.03,36.91,8.96,75.02,12.5,112.72,10.63Z"/><path d="M582.58,373.07c-.28,4.53-.61,8.72-1.01,12.84-.09,1.1-.19,2.19-.3,3.3l-.09.86c-.26,2.63-.57,5.42-.95,8.52-2.03,16.72-5.06,33.4-8.99,49.59-.94,3.9-1.96,7.86-3.15,12.15-.13.51-.26,1-.4,1.49-1,3.61-2.02,7.12-3.04,10.43-8.58,28.19-20.21,55.8-34.56,82.06-14.3,26.2-31.25,50.9-50.36,73.42-2,2.36-4.05,4.72-6.11,7.05-11.61-8.39-22.79-17.53-33.33-27.23,2.07-2.32,4.08-4.63,6.01-6.9,17.49-20.5,32.99-43.03,46.06-66.95,13.06-23.91,23.65-49.12,31.46-74.94,1.14-3.73,2.24-7.57,3.34-11.64.03-.11.06-.22.09-.34l.04-.14c1.09-4.07,2.12-8.19,3.06-12.24,3.83-16.37,6.61-33.16,8.27-49.91.45-4.58.79-8.75,1.03-12.65.04-.51.07-1.01.1-1.51l.04-.57c.22-3.55.39-7.18.5-10.8,1.37-41.47-3.94-83.01-15.81-123.46-10.56-35.98-26.26-70.32-46.35-101.68,19.54,3.06,38.75,7.7,57.54,13.89,12.3,24.08,22.35,49.36,30.07,75.68,14.34,48.88,20.01,99.24,16.84,149.68Z"/><path d="M519.62,119.02c-19.41-5.08-39.19-8.64-59.26-10.67-8.24-10.86-17.04-21.27-26.36-31.16-2.6-2.77-5.4-5.65-8.52-8.76-.11-.11-.22-.23-.34-.34-2.99-2.98-6.03-5.91-9.04-8.69l-2.5-2.32-2.38,2.44c-2.88,2.94-5.8,6.02-8.67,9.16l-.09.09c-.05.06-.1.12-.15.17-2.94,3.21-5.6,6.22-8.12,9.19-8.59,10.02-16.66,20.51-24.18,31.39-.89,1.28-1.77,2.57-2.64,3.87-.87,1.29-1.74,2.59-2.59,3.9-2.19,3.33-4.32,6.69-6.39,10.08-.82,1.32-1.62,2.64-2.39,3.96-.81,1.32-1.59,2.65-2.35,3.98-19.03,32.7-33.39,68.25-42.37,105.22-9.94,40.93-13.29,82.68-9.97,124.08.28,3.43.58,6.66.92,9.84-13.97,4.12-27.9,8.99-41.5,14.51-.36-2.72-.69-5.48-.99-8.27-5.54-50.25-2.25-100.82,9.76-150.3,6.71-27.68,16.06-54.51,27.89-80.12.68-1.48,1.37-2.95,2.07-4.42.7-1.48,1.41-2.95,2.13-4.42,1.86-3.79,3.76-7.55,5.73-11.28.76-1.45,1.53-2.9,2.31-4.34.79-1.45,1.59-2.91,2.39-4.35.49-.88.98-1.76,1.48-2.64,7.73-13.67,16.33-27.1,25.55-39.93,6.88-9.56,14.17-18.88,21.66-27.69,2.39-2.82,4.79-5.57,7.11-8.16l.38-.41c.22-.25.45-.5.73-.81,2.75-3.07,5.61-6.15,8.5-9.16,1.37-1.43,2.74-2.86,4.13-4.28l.07-.07.19-.19c.86-.89,1.73-1.76,2.62-2.65.5-.5,1.01-.99,1.51-1.49l.33-.32c.72-.72,1.45-1.44,2.18-2.15,2.57-2.5,5.19-4.98,7.78-7.37.94-.88,1.9-1.76,2.88-2.65.99-.91,1.99-1.81,3-2.7,1.01-.91,2.02-1.8,3.03-2.69.92-.8,1.85-1.61,2.78-2.41l.28-.24c1.03-.88,2.06-1.76,3.09-2.63.32-.27.65-.55.97-.82.18.14.35.27.53.41l.09.07c.6.46,1.21.92,1.81,1.39l1.81,1.4c1.04.8,2.06,1.62,3.11,2.46l.45.35c.85.67,1.69,1.35,2.53,2.04l.23.18c1.51,1.22,3,2.45,4.5,3.7l.45.37c.65.55,1.31,1.1,2,1.69l.23.2c.74.62,1.48,1.25,2.23,1.89.79.68,1.57,1.36,2.38,2.07l.17.15c.57.49,1.15.99,1.78,1.56.59.52,1.19,1.04,1.81,1.6.81.72,1.62,1.44,2.47,2.23.27.24.54.49.83.75,1.56,1.42,3.1,2.85,4.67,4.32.25.23.5.46.74.7l.14.13c.2.17.39.35.57.53l.81.78c2.93,2.78,5.93,5.73,8.96,8.8.37.36.73.73,1.1,1.11,2.48,2.51,5,5.15,7.51,7.83,8.01,8.57,15.73,17.53,22.94,26.63,11.1,13.99,21.28,28.57,30.5,43.68Z"/><path d="M777.78,642.14c-.85,2.11-1.71,4.21-2.6,6.3-9.94,23.51-22.08,45.8-36.33,66.69-.88,1.29-1.76,2.58-2.67,3.86-.88,1.27-1.78,2.54-2.69,3.8-11.41,15.91-24.07,30.97-37.94,45.13-.96.99-1.93,1.97-2.91,2.95-.2.2-.39.39-.59.58-1.17,1.17-2.35,2.33-3.53,3.47-34.43,33.46-74.21,59.85-118.31,78.5-47.49,20.09-97.93,30.27-149.93,30.27s-102.44-10.18-149.93-30.27c-38.44-16.26-73.6-38.39-104.79-65.97,4.32-.16,8.64-.4,12.95-.7,28.7,24.14,60.65,43.71,95.34,58.39,46.38,19.62,95.64,29.56,146.43,29.56s100.05-9.94,146.43-29.56c40.32-17.06,76.95-40.74,109.06-70.51,1.21-1.11,2.41-2.23,3.61-3.38,1.19-1.12,2.38-2.27,3.55-3.41,1.13-1.1,2.25-2.21,3.36-3.32,12.79-12.8,24.57-26.38,35.29-40.68.93-1.22,1.84-2.46,2.74-3.7.92-1.25,1.82-2.5,2.72-3.77,15.81-22.21,29.15-46.09,39.87-71.43,1.9-4.48,3.7-9,5.42-13.54,1.88,3.55,3.69,7.13,5.45,10.74Z"/><path d="M805.46,498.51c0,22.77-1.96,45.24-5.84,67.3-2.39-3.61-4.84-7.19-7.35-10.73,2.79-18.59,4.2-37.48,4.2-56.57,0-50.78-9.95-100.05-29.56-146.42-18.95-44.8-46.08-85.03-80.62-119.58-34.55-34.55-74.79-61.68-119.58-80.62-8.61-3.64-17.32-6.95-26.11-9.92-1.59-.54-3.19-1.07-4.79-1.58-1.59-.52-3.18-1.02-4.78-1.52-18.98-5.84-38.36-10.15-58.06-12.9-1.54-.21-3.08-.42-4.62-.61-1.56-.2-3.11-.39-4.67-.57-14.32-1.64-28.8-2.46-43.4-2.46-17.8,0-35.41,1.22-52.78,3.65,2.11-3.34,4.28-6.64,6.51-9.9,15.26-1.83,30.69-2.74,46.27-2.74,12.2,0,24.32.56,36.34,1.68,1.57.14,3.15.3,4.72.47,1.56.16,3.13.33,4.68.53,19.91,2.34,39.52,6.22,58.75,11.64,1.61.45,3.22.92,4.83,1.4,1.62.47,3.23.96,4.83,1.46,12.1,3.75,24.03,8.12,35.78,13.09,45.87,19.4,87.06,47.17,122.43,82.54,35.37,35.38,63.14,76.57,82.54,122.44,20.09,47.48,30.28,97.93,30.28,149.92Z"/><path d="M297.88,133.18c-1.93,3.8-3.8,7.63-5.6,11.49-6.19,2.23-12.33,4.64-18.43,7.22-44.79,18.94-85.02,46.07-119.57,80.62-34.55,34.55-61.68,74.78-80.63,119.58-19.61,46.37-29.56,95.64-29.56,146.42,0,28.19,3.07,55.91,9.15,82.93.37,1.64.75,3.28,1.14,4.92.39,1.62.78,3.23,1.2,4.84,4.63,18.28,10.66,36.22,18.07,53.74.35.83.7,1.66,1.07,2.48.61,1.45,1.25,2.88,1.89,4.32.63,1.43,1.28,2.85,1.94,4.27,12.18,26.43,27.29,51.18,45.17,74.01-4.02-.24-8.03-.56-12.04-.94-14.53-19.39-27.16-40.08-37.79-61.94-.71-1.42-1.39-2.85-2.06-4.29-.68-1.42-1.34-2.85-1.99-4.29-1.54-3.35-3.02-6.72-4.46-10.12-6.38-15.06-11.75-30.42-16.11-46.03-.46-1.62-.9-3.24-1.32-4.86-.44-1.63-.87-3.26-1.28-4.9-7.68-30.57-11.56-62.06-11.56-94.14,0-51.99,10.18-102.44,30.27-149.92,19.4-45.87,47.17-87.06,82.54-122.44,35.37-35.37,76.57-63.14,122.43-82.54,9.07-3.84,18.25-7.32,27.53-10.43Z"/></g></svg>
       <span class="wordmark">ephemeral</span>
-      <span class="tag">v3.3.0</span>
+      <span class="tag">v3.4.0</span>
     </div>
     <div class="stage-indicator" id="stageIndicator" role="status" aria-label="Progress">
       <span class="stage-dot" data-stage="forge" title="Forge room"></span>
@@ -1824,12 +2300,13 @@ textarea[readonly] { color: var(--ink-dim); }
             <div id="hostPane">
               <button class="btn primary" id="createInviteBtn" type="button" style="margin-bottom:16px">Create invite</button>
               <div class="field">
-                <div class="field-head"><span>1. Your invite</span><span class="field-tools"><button class="btn ghost small" id="copyOffer" type="button">Copy</button></span></div>
+                <div class="field-head"><span>1. Your invite</span><span class="field-tools"><button class="btn ghost small" id="copyOffer" type="button">Copy</button><button class="btn ghost small share-btn" id="shareOffer" type="button" hidden>Share</button></span></div>
                 <textarea id="offerOut" readonly placeholder="Press Create invite to generate" spellcheck="false" aria-label="Invite code"></textarea>
                 <p class="hint" id="offerState">Send this over any channel, then paste their reply below.</p>
                 <div class="link-row" id="directLinkRow" hidden>
                   <input id="directLink" type="text" readonly aria-label="One click invite link">
                   <button class="btn small" id="copyDirectLink" type="button">Copy link</button>
+                  <button class="btn ghost small share-btn" id="shareDirectLink" type="button" hidden>Share</button>
                 </div>
               </div>
               <div class="field">
@@ -1848,7 +2325,7 @@ textarea[readonly] { color: var(--ink-dim); }
                 <button class="btn primary" id="replyBtn" type="button">Create reply</button>
               </div>
               <div class="field">
-                <div class="field-head"><span>2. Your reply</span><span class="field-tools"><button class="btn ghost small" id="copyReply" type="button">Copy</button></span></div>
+                <div class="field-head"><span>2. Your reply</span><span class="field-tools"><button class="btn ghost small" id="copyReply" type="button">Copy</button><button class="btn ghost small share-btn" id="shareReply" type="button" hidden>Share</button></span></div>
                 <textarea id="answerOut" readonly placeholder="Your reply appears here" spellcheck="false" aria-label="Reply code"></textarea>
                 <p class="hint">Send this back. It carries your keys and the answer.</p>
               </div>
@@ -1857,9 +2334,10 @@ textarea[readonly] { color: var(--ink-dim); }
 
           <div class="mode-pane" data-pane="relay" role="tabpanel">
             <div class="field">
-              <div class="field-head"><span>Signal server</span></div>
-              <input id="relayUrl" type="url" placeholder="https://signal.example.org or http://127.0.0.1:8787" spellcheck="false" autocomplete="off" aria-label="Signal server URL">
-              <p class="hint">Run <code>./launch.sh</code> on your VPS, or point at any hardened private relay. Only sealed ciphertext passes through.</p>
+              <div class="field-head"><span>Signal server (RAM-only WS + ICE)</span></div>
+              <input id="relayUrl" type="url" placeholder="https://ephemeral-relay.aleksbusiness1.workers.dev" spellcheck="false" autocomplete="off" aria-label="Signal server URL">
+              <p class="hint">Uses the built-in zero-disk RAM relay by default, or point at your own <code>ephemeral-relay-rs</code> server. Only encrypted ciphertext passes through.</p>
+              <p class="v4-spake-status" id="v4SpakeStatus" aria-live="polite"></p>
             </div>
             <div class="role-row" role="group" aria-label="Role">
               <button class="role-btn" type="button" data-rrole="host" aria-pressed="true">Host a room</button>
@@ -1872,10 +2350,12 @@ textarea[readonly] { color: var(--ink-dim); }
                 <div class="room-code-wrap">
                   <div class="room-code" id="relayRoomCode" aria-label="Room code"></div>
                   <button class="btn ghost small" id="relayCopyCode" type="button">Copy code</button>
+                  <button class="btn ghost small share-btn" id="relayShareCode" type="button" hidden>Share</button>
                 </div>
                 <div class="link-row">
                   <input id="relayInviteLink" type="text" readonly aria-label="Invite link">
                   <button class="btn small" id="relayCopyLink" type="button">Copy link</button>
+                  <button class="btn ghost small share-btn" id="relayShareLink" type="button" hidden>Share</button>
                 </div>
                 <canvas id="relayQr" width="0" height="0" hidden aria-label="Invite QR code" style="margin-top:12px;border-radius:8px"></canvas>
                 <p class="state-line" id="relayHostState" aria-live="polite"></p>
@@ -1901,7 +2381,7 @@ textarea[readonly] { color: var(--ink-dim); }
         <div class="verify-reply-box" id="verifyReplyBox" hidden>
           <div class="field-head">
             <span>Send this reply back to the host</span>
-            <span class="field-tools"><button class="btn small" id="copyVerifyReply" type="button">Copy reply</button></span>
+            <span class="field-tools"><button class="btn small" id="copyVerifyReply" type="button">Copy reply</button><button class="btn ghost small share-btn" id="shareVerifyReply" type="button" hidden>Share</button></span>
           </div>
           <textarea id="verifyReplyOut" readonly spellcheck="false" aria-label="Your reply code"></textarea>
         </div>
@@ -1922,15 +2402,90 @@ textarea[readonly] { color: var(--ink-dim); }
     <!-- Stage 3: Live Encrypted Room -->
     <section class="stage" id="stageLive" data-stage="live" hidden>
       <div class="live-wrap">
+        <div class="v4-live-bar" id="v4LiveBar">
+          <div class="v4-live-left">
+            <span class="v4-presence">
+              <span class="v4-dot offline" id="v4PresenceDot" aria-hidden="true"></span>
+              <span id="v4PresenceText">Waiting for peer</span>
+            </span>
+            <span class="v4-transport-tag" id="v4TransportTag">Idle</span>
+          </div>
+          <div class="v4-live-actions">
+            <button class="v4-bar-btn" id="v4ToolsToggle" type="button" aria-expanded="false" aria-controls="v4ToolsTray" title="Room tools (Burn timer, Device QR, Lock)">Tools<span class="v4-ttl-pill" id="v4TtlPill" hidden></span></button>
+            <button class="v4-bar-btn v4-desktop-only" id="v4QrBtnInline" type="button" title="Device QR or session fingerprint">QR</button>
+            <button class="v4-bar-btn v4-desktop-only" id="v4LockBtnInline" type="button">Lock</button>
+            <button class="v4-bar-btn nuke" id="v4NukeBtn" type="button">Burn</button>
+          </div>
+        </div>
+
+        <div class="v4-tools-tray" id="v4ToolsTray" hidden>
+          <div class="v4-tray-item">
+            <label for="v4TtlSelect">Auto-burn</label>
+            <select id="v4TtlSelect" class="v4-ttl-select" aria-label="Burn after read timer">
+              <option value="0">Off</option>
+              <option value="3">3s</option>
+              <option value="10">10s</option>
+              <option value="30">30s</option>
+              <option value="60">60s</option>
+              <option value="300">5m</option>
+            </select>
+          </div>
+          <div class="v4-tray-btns">
+            <button class="v4-bar-btn" id="v4QrBtn" type="button" title="Link device QR or safety info">Link QR</button>
+            <button class="v4-bar-btn" id="v4LockBtn" type="button">Lock room</button>
+          </div>
+        </div>
+
+        <div class="v4-nuke-banner" id="v4NukeBanner" hidden role="alert">
+          <span id="v4NukeText"></span>
+          <button class="btn small primary" id="v4NewRoomBtn" type="button">Start new room</button>
+        </div>
+
         <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
+
+        <div class="live-transfer-bar" id="liveTransferBar" hidden aria-live="polite">
+          <span class="live-transfer-label" id="v4FileProgress"></span>
+          <div class="live-transfer-track"><div class="live-transfer-fill" id="liveTransferFill"></div></div>
+        </div>
+
+        <div class="live-voice-bar" id="liveVoiceBar" hidden aria-live="polite">
+          <span class="voice-rec-indicator"><span class="voice-rec-dot" aria-hidden="true"></span><span id="voiceRecTimer">Recording 0:00</span></span>
+          <div class="voice-rec-actions">
+            <button class="btn ghost small" id="voiceCancelBtn" type="button">Cancel</button>
+            <button class="btn primary small" id="voiceSendBtn" type="button">Send voice</button>
+          </div>
+        </div>
+
         <footer class="composer">
           <div class="composer-row">
-            <textarea id="chatInput" rows="1" placeholder="Write a message. Enter sends, Shift+Enter for a new line." aria-label="Message" disabled></textarea>
-            <button class="btn primary" id="chatSend" type="button" disabled>Send</button>
+            <button class="composer-icon-btn" id="v4FileBtn" type="button" aria-label="Attach photo or file" title="Attach photo or file (encrypted P2P)">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            </button>
+            <input id="v4FileInput" type="file" hidden aria-label="Choose photo or file to encrypt and send">
+            <button class="composer-icon-btn" id="v4VoiceBtn" type="button" aria-label="Record voice note" aria-pressed="false" title="Tap to record voice note">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+            </button>
+            <textarea id="chatInput" rows="1" placeholder="Encrypted message..." aria-label="Message" disabled></textarea>
+            <button class="btn primary composer-send-btn" id="chatSend" type="button" disabled>Send</button>
           </div>
         </footer>
       </div>
     </section>
+
+    <div class="v4-drop-overlay" id="v4DropOverlay" hidden>Drop photo or file to encrypt and send in RAM</div>
+    <div class="v4-qr-modal" id="v4QrModal" hidden role="dialog" aria-label="Room link and fingerprint">
+      <div class="v4-qr-box">
+        <h3 id="v4QrTitle">Transfer Room to Device</h3>
+        <p id="v4QrDesc">Scan this ephemeral QR or copy the 1-tap invite link. Zero bytes written to disk.</p>
+        <canvas id="v4TransferQr" width="0" height="0" aria-label="Room QR code"></canvas>
+        <div class="link-row" style="margin-bottom:12px">
+          <input id="v4TransferLink" type="text" readonly aria-label="Room link or safety number">
+          <button class="btn small" id="v4QrCopy" type="button">Copy</button>
+          <button class="btn ghost small share-btn" id="v4QrShare" type="button" hidden>Share</button>
+        </div>
+        <button class="btn ghost small" id="v4QrClose" type="button">Close</button>
+      </div>
+    </div>
   </main>
 
   <div class="scrim" id="scrim"></div>
@@ -1998,11 +2553,11 @@ textarea[readonly] { color: var(--ink-dim); }
       <p class="state-line" id="drawerRelayState" aria-live="polite"></p>
       <div class="build-stamp">
         <div class="build-stamp-row">
-          <span>Version <strong>v3.3.0</strong></span>
-          <span>Commit <strong>197b561</strong></span>
+          <span>Version <strong>v3.4.0</strong></span>
+          <span>Commit <strong>bd1bed3</strong></span>
         </div>
         <div class="build-stamp-hash">
-          <code id="buildShaStamp" title="Deterministic source bundle SHA-256">7aae0de2e6d7130204126f3cd7828e244a93dad2bef1d3c42f5bd55bbb98e85c</code>
+          <code id="buildShaStamp" title="Deterministic source bundle SHA-256">18d1d007f9fcef0ec7176c93af2a4e2b81b05d734bb79d0b9050e2c3a6ddedd3</code>
           <button class="btn ghost small" id="btnCopyBuildSha" type="button">Copy</button>
         </div>
       </div>
@@ -2010,7 +2565,7 @@ textarea[readonly] { color: var(--ink-dim); }
 
     <div class="drawer-sec">
       <h3>Updates</h3>
-      <p>Version 3.3.0, build 197b561. Nothing is checked until you press the button. Pressing it shows your IP address to GitHub.</p>
+      <p>Version 3.4.0, build bd1bed3. Nothing is checked until you press the button. Pressing it shows your IP address to GitHub.</p>
       <div class="stack">
         <button class="btn" id="btnUpdate" type="button">Check for Updates</button>
       </div>
@@ -3642,27 +4197,83 @@ async function updateGet(fetchFn, url, headers) {
     cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
     headers: headers || {}, signal: AbortSignal.timeout(8000)
   });
-  if (!r.ok) throw new Error('GitHub answered ' + r.status);
+  if (!r.ok) throw new Error('Update server answered ' + r.status);
   return r;
+}
+
+function validateManifest(m) {
+  return Boolean(
+    m &&
+    typeof m === 'object' &&
+    /^[0-9a-f]{64}$/.test(String(m.sha256 || '')) &&
+    /^[0-9a-f]{7}(\+dirty)?$/.test(String(m.commit || ''))
+  );
+}
+
+function canUseSameOriginManifest() {
+  try {
+    if (typeof location === 'undefined' || !location || !location.protocol) return false;
+    return location.protocol === 'https:' || location.protocol === 'http:';
+  } catch (_) {
+    return false;
+  }
+}
+
+async function checkSameOrigin(currentCommit, fetchFn) {
+  const manifestUrl = new URL('./latest.json', location.href).href;
+  const res = await fetchFn(manifestUrl, {
+    cache: 'no-store',
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!res.ok) return null;
+  const ct = String((res.headers && res.headers.get && res.headers.get('content-type')) || '').toLowerCase();
+  if (ct && !ct.includes('json')) return null;
+  const text = await res.text();
+  if (!text || text.trim().startsWith('<')) return null;
+  const m = JSON.parse(text);
+  if (!validateManifest(m)) return null;
+  return {
+    upToDate: m.commit === currentCommit,
+    commit: m.commit,
+    sha256: m.sha256,
+    version: m.version || '',
+    url: new URL('./ephemeral-chat-v3.html', location.href).href,
+    source: 'origin'
+  };
 }
 
 // A committed build cannot contain the SHA of the commit that ships it, so head != app commit proves
 // nothing. The release manifest at head says which build is current.
+// When hosted over HTTPS/HTTP (e.g. ephemeral.nexuslink.gg), try same-origin ./latest.json first so
+// users never hit GitHub's 60 req/hr IP rate limit, and fall back to GitHub API automatically.
 async function checkForUpdate(currentCommit, fetchFn = fetch) {
+  if (canUseSameOriginManifest()) {
+    try {
+      const local = await checkSameOrigin(currentCommit, fetchFn);
+      if (local) return local;
+    } catch (_) {
+      // Fall through cleanly to GitHub API.
+    }
+  }
   const res = await updateGet(fetchFn, UPDATE_API, { Accept: 'application/vnd.github.sha' });
   const head = (await res.text()).trim();
   if (!/^[0-9a-f]{40}$/.test(head)) throw new Error('Unexpected answer from GitHub');
   // Pinned to head, so manifest and file always come from the same commit.
   const base = UPDATE_RAW + head + '/03-build/output/';
   const m = await (await updateGet(fetchFn, base + 'latest.json')).json();
-  if (!m || !/^[0-9a-f]{64}$/.test(m.sha256) || !/^[0-9a-f]{7}(\+dirty)?$/.test(m.commit)) {
+  if (!validateManifest(m)) {
     throw new Error('Release manifest is damaged');
   }
   return {
     upToDate: m.commit === currentCommit,
     commit: m.commit,
     sha256: m.sha256,
-    url: base + 'ephemeral-chat-v3.html'
+    version: m.version || '',
+    url: base + 'ephemeral-chat-v3.html',
+    source: 'github'
   };
 }
 async function downloadVerified(update, fetchFn = fetch) {
@@ -3672,8 +4283,9 @@ async function downloadVerified(update, fetchFn = fetch) {
 }
 
 
-// Ephemeral Chat v3 application. Wires WebCrypto E2EE, WebRTC transport,
-// SAS verification, relay signaling, invite fragments and the room controls.
+// Ephemeral Chat v3+v4 unified application. Wires WebCrypto E2EE, WebRTC transport,
+// SAS verification, relay signaling, invite fragments, chunked E2EE file/photo transfer,
+// voice notes, burn-after-read TTL, bulletproof Comet/Safari copy, and mobile live chat.
 
 
 
@@ -3683,17 +4295,20 @@ async function downloadVerified(update, fetchFn = fetch) {
 
 
 // Filled in by build-v3.mjs.
-const APP_VERSION = '3.3.0';
-const APP_COMMIT = '197b561';
-const APP_BUILD_SHA256 = '7aae0de2e6d7130204126f3cd7828e244a93dad2bef1d3c42f5bd55bbb98e85c';
+const APP_VERSION = '3.4.0';
+const APP_COMMIT = 'bd1bed3';
+const APP_BUILD_SHA256 = '18d1d007f9fcef0ec7176c93af2a4e2b81b05d734bb79d0b9050e2c3a6ddedd3';
 const LAUNCHER_RAW = 'https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/';
+const DEFAULT_RELAY_URL = 'https://ephemeral-relay.aleksbusiness1.workers.dev';
 
 const VPS_CHARS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-// Zero external network: no STUN server, no CDN. Host candidates are gathered
-// as mDNS (.local) addresses by the browser, which keeps every byte on the LAN.
 const PEER_CFG = { iceCandidatePoolSize: 2 };
+const CHUNK_SIZE = 16 * 1024;
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
+const DC_MAX_BUFFERED = 256 * 1024;
+const DC_LOW_THRESHOLD = 64 * 1024;
 
-// ---- state ----
+// ---- session state ----
 let phase = 'forge';
 let role = 'offer';           // 'offer' host, 'join' peer
 let pc = null;
@@ -3723,30 +4338,91 @@ let relayToken = '';
 let pollTimer = 0;
 let lastOfferCode = '';
 let lastAnswerCode = '';
+let lastDirectLink = '';
 let ended = false;
+let v3SendChain = Promise.resolve();
+
+// ---- unified live room state (shared by v3 Direct Code & v4 Relay) ----
+let v4Transport = null; // { mode: 'v4', sendObj, lock, nuke, getShareInfo, onTyping }
+let liveLocked = false;
+let liveNuked = false;
+let activeTtl = 0;
+let peerOnline = false;
+let peerTyping = false;
+let transportLabel = 'Idle';
+let peerTypingClearTimer = 0;
+let localTypingTimer = 0;
+let lastLocalTypingSent = 0;
+const pendingTransfers = new Map();
+let sessionObjectUrls = [];
+const activeBurnTimers = new Set();
+
+// ---- voice recorder state ----
+let voiceRecording = false;
+let voiceStream = null;
+let voiceRecorder = null;
+let voiceRecChunks = [];
+let voiceMime = '';
+let voiceStartedAt = 0;
+let voiceTimerId = 0;
+let voiceAudioCtx = null;
+let voiceSourceNode = null;
+let voiceProcNode = null;
+let voicePcmChunks = [];
+let voiceSampleRate = 16000;
 
 // ---- dom refs (filled in boot) ----
 const el = {};
 function cacheEls() {
   const ids = [
     'stageForge', 'stageVerify', 'stageLive', 'sasGrid', 'sasState', 'sasMatch', 'sasMismatch', 'copySas',
-    'verifyReplyBox', 'verifyReplyOut', 'copyVerifyReply',
+    'verifyReplyBox', 'verifyReplyOut', 'copyVerifyReply', 'shareVerifyReply',
     'chatLog', 'chatInput', 'chatSend', 'offerOut', 'offerState', 'answerIn', 'hostState',
     'connectBtn', 'offerIn', 'joinState', 'replyBtn', 'answerOut', 'copyReply', 'copyOffer',
-    'createInviteBtn', 'directLink', 'copyDirectLink', 'directLinkRow',
-    'relayUrl', 'relayCreate', 'relayRoomCode', 'relayCopyCode', 'relayInviteLink', 'relayCopyLink',
+    'shareOffer', 'shareReply', 'createInviteBtn', 'directLink', 'copyDirectLink', 'shareDirectLink', 'directLinkRow',
+    'relayUrl', 'relayCreate', 'relayRoomCode', 'relayCopyCode', 'relayShareCode', 'relayInviteLink', 'relayCopyLink', 'relayShareLink',
     'relayHostOut', 'relayHostState', 'relayRoomIn', 'relayJoin', 'relayJoinState', 'relayQr',
     'btnDrawer', 'btnCloseDrawer', 'drawer', 'scrim', 'btnLock', 'btnBurn', 'btnPanic', 'drawerSuite', 'toast',
     'btnCamo', 'btnDrawerCamo', 'btnCamoResume', 'btnCamoWipe', 'themePopover', 'btnTheme',
     'drawerRelayUrl', 'btnApplyRelay', 'btnClearRelay', 'drawerRelayState', 'buildShaStamp', 'btnCopyBuildSha',
-    'btnUpdate', 'updateState', 'updateResult', 'btnUpdateGet', 'updateCmd', 'updateCmdCopy'
+    'btnUpdate', 'updateState', 'updateResult', 'btnUpdateGet', 'updateCmd', 'updateCmdCopy',
+    'v4LiveBar', 'v4PresenceDot', 'v4PresenceText', 'v4TransportTag',
+    'v4ToolsToggle', 'v4TtlPill', 'v4ToolsTray', 'v4TtlSelect',
+    'v4QrBtn', 'v4QrBtnInline', 'v4LockBtn', 'v4LockBtnInline', 'v4NukeBtn',
+    'v4NukeBanner', 'v4NukeText', 'v4NewRoomBtn',
+    'v4FileBtn', 'v4FileInput', 'v4VoiceBtn', 'v4FileProgress',
+    'liveTransferBar', 'liveTransferFill', 'liveVoiceBar', 'voiceRecTimer', 'voiceCancelBtn', 'voiceSendBtn',
+    'v4DropOverlay', 'v4QrModal', 'v4QrTitle', 'v4QrDesc', 'v4TransferQr', 'v4TransferLink', 'v4QrCopy', 'v4QrShare', 'v4QrClose'
   ];
   for (const id of ids) el[id] = $(id);
+}
+
+// ---- visualViewport live shell lock ----
+function syncVisualViewport() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const vv = window.visualViewport;
+  const vh = vv ? Math.round(vv.height) : window.innerHeight;
+  const vtop = vv ? Math.round(vv.offsetTop) : 0;
+  if (vh > 100) {
+    document.documentElement.style.setProperty('--app-vh', vh + 'px');
+    document.documentElement.style.setProperty('--app-vtop', vtop + 'px');
+  }
+  if (phase === 'live') {
+    if (window.scrollY !== 0) {
+      try { window.scrollTo(0, 0); } catch (_) {}
+    }
+    const log = el.chatLog;
+    if (log && log.scrollHeight - log.scrollTop - log.clientHeight < 140) {
+      log.scrollTop = log.scrollHeight;
+    }
+  }
 }
 
 // ---- stage machine ----
 function setPhase(p) {
   phase = p;
+  document.documentElement.dataset.phase = p;
+  document.body.classList.toggle('phase-live', p === 'live');
   const map = { forge: 'stageForge', verify: 'stageVerify', live: 'stageLive' };
   for (const key of Object.keys(map)) {
     const sec = el[map[key]];
@@ -3765,6 +4441,47 @@ function setPhase(p) {
   if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
     try { window.scrollTo(0, 0); } catch (_) {}
   }
+  syncVisualViewport();
+  updateLiveChrome();
+}
+
+function isLiveReady() {
+  if (liveLocked || liveNuked) return false;
+  if (v4Transport) return true;
+  return unlocked && Boolean(dc && dc.readyState === 'open');
+}
+
+function updateLiveChrome() {
+  const ready = isLiveReady();
+  const disabled = !ready;
+  if (el.chatInput) el.chatInput.disabled = disabled;
+  if (el.chatSend) el.chatSend.disabled = disabled;
+  if (el.v4FileBtn) el.v4FileBtn.disabled = disabled;
+  if (el.v4VoiceBtn) el.v4VoiceBtn.disabled = disabled;
+  if (el.v4PresenceDot) {
+    el.v4PresenceDot.classList.toggle('offline', !peerOnline || liveNuked);
+    el.v4PresenceDot.classList.toggle('typing', peerTyping && !liveLocked && !liveNuked);
+  }
+  if (el.v4PresenceText) {
+    if (liveNuked) el.v4PresenceText.textContent = 'Room burned';
+    else if (liveLocked) el.v4PresenceText.textContent = 'Room locked';
+    else if (peerTyping) el.v4PresenceText.textContent = 'Peer typing...';
+    else if (peerOnline) el.v4PresenceText.textContent = 'Peer online';
+    else el.v4PresenceText.textContent = 'Waiting for peer';
+  }
+  if (el.v4TransportTag) {
+    if (liveNuked) el.v4TransportTag.textContent = 'Wiped';
+    else el.v4TransportTag.textContent = transportLabel || (v4Transport ? 'E2EE Relay' : 'P2P Direct');
+  }
+  if (el.v4TtlPill) {
+    if (activeTtl > 0) {
+      el.v4TtlPill.textContent = activeTtl >= 60 ? (activeTtl / 60) + 'm' : activeTtl + 's';
+      el.v4TtlPill.hidden = false;
+    } else {
+      el.v4TtlPill.hidden = true;
+    }
+  }
+  if (el.v4NukeBanner) el.v4NukeBanner.hidden = !liveNuked;
 }
 
 // ---- crypto helpers ----
@@ -3835,14 +4552,6 @@ async function stepSend() {
   return { mk, counter: nS++ };
 }
 
-async function stepRecv() {
-  const mk = await hmac(ckR, Uint8Array.of(1));
-  const next = await hmac(ckR, Uint8Array.of(2));
-  ckR.fill(0);
-  ckR = next;
-  return { mk, counter: nR++ };
-}
-
 function frameIv(counter, dir) {
   const b = new Uint8Array(12);
   b[0] = dir;
@@ -3881,17 +4590,45 @@ function iceDone(p) {
   });
 }
 
+async function waitChannelDrain(channel) {
+  if (!channel || channel.readyState !== 'open') return;
+  if (channel.bufferedAmount <= DC_MAX_BUFFERED) return;
+  try { channel.bufferedAmountLowThreshold = DC_LOW_THRESHOLD; } catch (_) {}
+  await new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      channel.removeEventListener('bufferedamountlow', finish);
+      clearInterval(poll);
+      resolve();
+    };
+    channel.addEventListener('bufferedamountlow', finish);
+    const poll = setInterval(() => {
+      if (!channel || channel.readyState !== 'open' || channel.bufferedAmount <= DC_LOW_THRESHOLD) finish();
+    }, 20);
+  });
+}
+
 function bindChannel(ch) {
   dc = ch;
   ch.onopen = () => {
-    addSys('Channel open. Verifying the safety number.');
+    peerOnline = true;
+    transportLabel = 'P2P Direct';
+    addSys('P2P channel open. Verifying the safety number.');
     if (localConfirmed && !sasOkSent) {
       sasOkSent = true;
       sendMsg({ t: 'sas-ok' }).catch(() => { sasOkSent = false; });
     }
+    updateLiveChrome();
   };
   ch.onmessage = (ev) => onFrame(ev.data);
-  ch.onclose = () => { if (!ended) addSys('Connection closed.'); };
+  ch.onclose = () => {
+    peerOnline = false;
+    peerTyping = false;
+    if (!ended && !liveNuked) addSys('Connection closed.');
+    updateLiveChrome();
+  };
 }
 
 async function onFrame(data) {
@@ -3934,46 +4671,310 @@ function handleObj(obj) {
   if (obj.t === 'sas-ok') {
     peerConfirmed = true;
     maybeUnlock();
-  } else if (obj.t === 'msg') {
-    if (!unlocked) {
-      addSys('Blocked an encrypted message received before both sides verified safety numbers.');
-      return;
-    }
-    addMsg(obj.text, false);
-  } else if (obj.t === 'lock') {
-    lockRoom(false);
+    return;
   }
+  if (!unlocked && obj.t !== 'lock' && obj.t !== 'nuke') {
+    addSys('Blocked an encrypted frame received before both sides verified safety numbers.');
+    return;
+  }
+  handleLiveObj(obj, null);
 }
 
-async function sendMsg(obj) {
-  if (!dc || dc.readyState !== 'open') throw new Error('not connected');
-  const plain = TE.encode(JSON.stringify(obj));
-  const step = await stepSend();
-  const key = await hkdfKey(step.mk, Z32, TE.encode('eph-v3-aead'));
-  const iv = frameIv(step.counter, sendDir);
-  const aad = TE.encode('eph-v3|' + sendDir + '|' + step.counter);
-  const ct = new Uint8Array(await crypto.subtle.encrypt(
-    { name: 'AES-GCM', iv, additionalData: aad }, key, plain
-  ));
-  dc.send(JSON.stringify({ t: 'f', c: step.counter, iv: b64u(iv), ct: b64u(ct) }));
-  step.mk.fill(0);
+function sendMsg(obj) {
+  const task = v3SendChain.then(async () => {
+    if (!dc || dc.readyState !== 'open') throw new Error('Not connected');
+    await waitChannelDrain(dc);
+    const plain = TE.encode(JSON.stringify(obj));
+    const step = await stepSend();
+    const key = await hkdfKey(step.mk, Z32, TE.encode('eph-v3-aead'));
+    const iv = frameIv(step.counter, sendDir);
+    const aad = TE.encode('eph-v3|' + sendDir + '|' + step.counter);
+    const ct = new Uint8Array(await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv, additionalData: aad }, key, plain
+    ));
+    dc.send(JSON.stringify({ t: 'f', c: step.counter, iv: b64u(iv), ct: b64u(ct) }));
+    step.mk.fill(0);
+    return { seq: step.counter, crcHex: '' };
+  });
+  v3SendChain = task.catch(() => {});
+  return task;
+}
+
+async function sendLiveObj(obj, frameType, ttlSec) {
+  if (v4Transport) {
+    return v4Transport.sendObj(obj, frameType || 1, ttlSec || 0);
+  }
+  return sendMsg(obj);
+}
+
+// ---- formatting & burn timers ----
+function fmtBytes(n) {
+  const b = Number(n) || 0;
+  if (b < 1024) return b + ' B';
+  if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+  return (b / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+function fmtDur(ms) {
+  const totalSec = Math.max(0, Math.round((Number(ms) || 0) / 1000));
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return m + ':' + String(s).padStart(2, '0');
+}
+
+function trackObjectUrl(url) {
+  sessionObjectUrls.push(url);
+  return url;
+}
+
+function scheduleBurn(div, ttlSec, labelEl, rawBufferRef, urlToRevoke) {
+  if (!ttlSec || ttlSec <= 0) return;
+  let rem = ttlSec;
+  if (labelEl) labelEl.textContent = rem + 's';
+  const id = setInterval(() => {
+    rem -= 1;
+    if (rem <= 0) {
+      clearInterval(id);
+      activeBurnTimers.delete(id);
+      try { if (rawBufferRef && rawBufferRef.fill) rawBufferRef.fill(0); } catch (_) {}
+      if (urlToRevoke) { try { URL.revokeObjectURL(urlToRevoke); } catch (_) {} }
+      div.textContent = '[burned after ' + ttlSec + 's]';
+      div.classList.add('v4-msg-burned');
+      div.dataset.burned = 'true';
+    } else if (labelEl) {
+      labelEl.textContent = rem + 's';
+    }
+  }, 1000);
+  activeBurnTimers.add(id);
+}
+
+function showTransferProgress(label, pct) {
+  if (!el.liveTransferBar) return;
+  if (!label) {
+    el.liveTransferBar.hidden = true;
+    if (el.v4FileProgress) el.v4FileProgress.textContent = '';
+    if (el.liveTransferFill) el.liveTransferFill.style.width = '0%';
+    return;
+  }
+  el.liveTransferBar.hidden = false;
+  if (el.v4FileProgress) el.v4FileProgress.textContent = label;
+  if (el.liveTransferFill) el.liveTransferFill.style.width = Math.max(0, Math.min(100, pct)) + '%';
 }
 
 // ---- rendering ----
-function addMsg(text, mine) {
-  const div = document.createElement('div');
-  div.className = 'msg' + (mine ? ' me' : '');
-  div.textContent = String(text);
-  el.chatLog.appendChild(div);
-  div.scrollIntoView({ block: 'end' });
-}
-
 function addSys(text) {
+  if (!el.chatLog) return;
   const div = document.createElement('div');
   div.className = 'msg sys';
   div.textContent = String(text);
   el.chatLog.appendChild(div);
-  div.scrollIntoView({ block: 'end' });
+  el.chatLog.scrollTop = el.chatLog.scrollHeight;
+}
+
+function addBubble(opts) {
+  if (!el.chatLog) return;
+  const div = document.createElement('div');
+  div.className = 'msg' + (opts.mine ? ' me' : '');
+  div.dataset.kind = opts.kind || 'text';
+  if (opts.seq != null) div.dataset.seq = String(opts.seq);
+
+  const meta = document.createElement('div');
+  meta.className = 'v4-msg-meta';
+  const who = document.createElement('span');
+  who.textContent = (opts.mine ? 'YOU' : 'PEER') + (opts.crcHex ? '  CRC:' + opts.crcHex : '');
+  meta.appendChild(who);
+
+  let ttlSpan = null;
+  if (opts.ttlSec > 0) {
+    ttlSpan = document.createElement('span');
+    ttlSpan.className = 'v4-ttl-badge';
+    ttlSpan.textContent = opts.ttlSec + 's';
+    meta.appendChild(ttlSpan);
+  }
+  div.appendChild(meta);
+
+  let objUrl = '';
+  if (opts.kind === 'voice') {
+    const wrap = document.createElement('div');
+    wrap.className = 'v4-voice-card';
+    const head = document.createElement('div');
+    head.className = 'v4-voice-head';
+    const lbl = document.createElement('span');
+    lbl.textContent = 'Voice note (' + fmtDur(opts.durationMs || 1000) + ')';
+    const mime = opts.mime || 'audio/wav';
+    const blob = new Blob([opts.bytes], { type: mime });
+    objUrl = trackObjectUrl(URL.createObjectURL(blob));
+    const saveLink = document.createElement('a');
+    saveLink.className = 'v4-file-link';
+    saveLink.href = objUrl;
+    saveLink.download = opts.fileName || ('voice-note.' + extForAudioMime(mime));
+    saveLink.textContent = 'Save';
+    head.appendChild(lbl);
+    head.appendChild(saveLink);
+    wrap.appendChild(head);
+
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.setAttribute('playsinline', '');
+    audio.preload = 'metadata';
+    audio.src = objUrl;
+    wrap.appendChild(audio);
+    div.appendChild(wrap);
+    scheduleBurn(div, opts.ttlSec || 0, ttlSpan, opts.bytes, objUrl);
+  } else if (opts.kind === 'file') {
+    const card = document.createElement('div');
+    card.className = 'v4-file-card';
+    const mime = opts.mime || 'application/octet-stream';
+    const blob = new Blob([opts.bytes], { type: mime });
+    objUrl = trackObjectUrl(URL.createObjectURL(blob));
+    const isSafeImage = /^image\/(png|jpeg|jpg|webp|gif|avif|bmp)$/i.test(mime);
+    if (isSafeImage) {
+      const img = document.createElement('img');
+      img.className = 'chat-img-preview';
+      img.src = objUrl;
+      img.alt = opts.fileName || 'Encrypted image';
+      img.loading = 'lazy';
+      card.appendChild(img);
+    }
+    const row = document.createElement('div');
+    row.className = 'v4-file-row';
+    const info = document.createElement('span');
+    info.className = 'v4-file-info';
+    info.textContent = (opts.fileName || 'file') + ' (' + fmtBytes(opts.bytes.length) + ')';
+    const a = document.createElement('a');
+    a.className = 'v4-file-link';
+    a.href = objUrl;
+    a.download = opts.fileName || 'file.bin';
+    a.textContent = 'Save';
+    row.appendChild(info);
+    row.appendChild(a);
+    card.appendChild(row);
+    div.appendChild(card);
+    scheduleBurn(div, opts.ttlSec || 0, ttlSpan, opts.bytes, objUrl);
+  } else {
+    const body = document.createElement('div');
+    body.className = 'v4-msg-body';
+    body.textContent = String(opts.text || '');
+    div.appendChild(body);
+    scheduleBurn(div, opts.ttlSec || 0, ttlSpan, null, '');
+  }
+
+  el.chatLog.appendChild(div);
+  el.chatLog.scrollTop = el.chatLog.scrollHeight;
+}
+
+function handleLiveObj(obj, meta) {
+  if (!obj || typeof obj !== 'object') return;
+  const crcHex = (meta && meta.crcHex) || '';
+  const seq = meta && meta.seq != null ? meta.seq : null;
+  if (obj.t === 'msg') {
+    peerTyping = false;
+    updateLiveChrome();
+    addBubble({
+      mine: false,
+      kind: 'text',
+      text: String(obj.text || ''),
+      ttlSec: Number(obj.ttl || (meta && meta.ttlSec) || 0),
+      seq,
+      crcHex
+    });
+  } else if (obj.t === 'typing') {
+    peerTyping = Boolean(obj.on);
+    clearTimeout(peerTypingClearTimer);
+    if (peerTyping) {
+      peerTypingClearTimer = setTimeout(() => {
+        peerTyping = false;
+        updateLiveChrome();
+      }, 2800);
+    }
+    updateLiveChrome();
+  } else if (obj.t === 'voice') {
+    // Legacy single-frame voice support
+    try {
+      const bytes = ub64u(obj.data);
+      addBubble({
+        mine: false,
+        kind: 'voice',
+        bytes,
+        mime: obj.mime || 'audio/wav',
+        fileName: obj.name || ('voice-note.' + extForAudioMime(obj.mime || 'audio/wav')),
+        durationMs: Number(obj.dur || 1000),
+        ttlSec: Number(obj.ttl || 0),
+        seq,
+        crcHex
+      });
+    } catch (_) {
+      addSys('Could not decode incoming voice note.');
+    }
+  } else if (obj.t === 'file-chunk') {
+    try {
+      const id = String(obj.id || '');
+      const total = Math.max(1, Number(obj.total) || 1);
+      const idx = Number(obj.idx) || 0;
+      if (!id || idx < 0 || idx >= total) return;
+      let entry = pendingTransfers.get(id);
+      if (!entry) {
+        entry = {
+          kind: obj.kind === 'voice' ? 'voice' : 'file',
+          name: String(obj.name || (obj.kind === 'voice' ? 'voice-note.webm' : 'file.bin')),
+          mime: String(obj.mime || 'application/octet-stream'),
+          dur: Number(obj.dur || 0),
+          total,
+          chunks: new Array(total),
+          got: 0,
+          ttl: Number(obj.ttl || 0)
+        };
+        pendingTransfers.set(id, entry);
+      }
+      if (!entry.chunks[idx]) {
+        entry.chunks[idx] = ub64u(obj.data);
+        entry.got += 1;
+      }
+      const pct = Math.round((entry.got / entry.total) * 100);
+      if (entry.got < entry.total) {
+        showTransferProgress('Receiving ' + entry.name + ' (' + pct + '%)', pct);
+        return;
+      }
+      showTransferProgress('', 0);
+      let totalLen = 0;
+      for (const c of entry.chunks) totalLen += c.length;
+      const merged = new Uint8Array(totalLen);
+      let off = 0;
+      for (const c of entry.chunks) { merged.set(c, off); off += c.length; }
+      pendingTransfers.delete(id);
+      if (entry.kind === 'voice') {
+        addBubble({
+          mine: false,
+          kind: 'voice',
+          bytes: merged,
+          mime: entry.mime,
+          fileName: entry.name,
+          durationMs: entry.dur || 1000,
+          ttlSec: entry.ttl,
+          seq,
+          crcHex
+        });
+      } else {
+        addBubble({
+          mine: false,
+          kind: 'file',
+          fileName: entry.name,
+          mime: entry.mime,
+          bytes: merged,
+          ttlSec: entry.ttl,
+          seq,
+          crcHex
+        });
+      }
+    } catch (_) {
+      showTransferProgress('', 0);
+      addSys('Failed to reassemble encrypted transfer.');
+    }
+  } else if (obj.t === 'lock') {
+    applyLiveLock(false);
+  } else if (obj.t === 'nuke') {
+    applyLiveBurn('Peer burned the room', false);
+  }
 }
 
 function renderSas() {
@@ -3990,18 +4991,388 @@ function renderSas() {
 function maybeUnlock() {
   if (unlocked || !localConfirmed || !peerConfirmed) return;
   unlocked = true;
+  liveLocked = false;
+  liveNuked = false;
+  peerOnline = Boolean(dc && dc.readyState === 'open');
+  transportLabel = 'P2P Direct';
   setPhase('live');
-  for (const t of pendingFrames) addMsg(t, false);
+  for (const t of pendingFrames) addBubble({ mine: false, kind: 'text', text: t, ttlSec: 0 });
   pendingFrames = [];
-  el.chatInput.disabled = false;
-  el.chatSend.disabled = false;
-  el.chatInput.focus();
+  updateLiveChrome();
+  if (el.chatInput && !el.chatInput.disabled) el.chatInput.focus();
+}
+
+// ---- unified chunked file & image transfer ----
+async function maybeStripImageExif(file, rawBytes) {
+  const mime = (file.type || '').toLowerCase();
+  if (!/^image\/(jpeg|jpg|png|webp)$/.test(mime)) return { bytes: rawBytes, mime: file.type || 'application/octet-stream' };
+  if (rawBytes.length > 12 * 1024 * 1024) return { bytes: rawBytes, mime };
+  try {
+    const blob = new Blob([rawBytes], { type: mime });
+    const imgUrl = URL.createObjectURL(blob);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const im = new Image();
+        const to = setTimeout(() => reject(new Error('img_timeout')), 4000);
+        im.onload = () => { clearTimeout(to); resolve(im); };
+        im.onerror = () => { clearTimeout(to); reject(new Error('img_decode_fail')); };
+        im.src = imgUrl;
+      });
+      if (!img.naturalWidth || !img.naturalHeight) return { bytes: rawBytes, mime };
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return { bytes: rawBytes, mime };
+      ctx.drawImage(img, 0, 0);
+      const outMime = mime === 'image/png' ? 'image/png' : (mime === 'image/webp' ? 'image/webp' : 'image/jpeg');
+      const strippedBlob = await new Promise((resolve) => canvas.toBlob(resolve, outMime, 0.92));
+      if (!strippedBlob || strippedBlob.size === 0) return { bytes: rawBytes, mime };
+      return { bytes: new Uint8Array(await strippedBlob.arrayBuffer()), mime: outMime };
+    } finally {
+      URL.revokeObjectURL(imgUrl);
+    }
+  } catch (_) {
+    // Graceful fallback: mobile HEIC or exotic images send original bytes untouched.
+    return { bytes: rawBytes, mime: file.type || 'application/octet-stream' };
+  }
+}
+
+async function sendBinaryChunks(bytes, meta) {
+  if (!isLiveReady()) {
+    toast('Connect to a peer before sending');
+    return;
+  }
+  const id = randHex(6);
+  const total = Math.max(1, Math.ceil(bytes.length / CHUNK_SIZE));
+  const frameType = meta.kind === 'voice' ? 2 : 3;
+  const ttl = activeTtl;
+  let lastMeta = null;
+  try {
+    for (let i = 0; i < total; i++) {
+      const slice = bytes.subarray(i * CHUNK_SIZE, Math.min(bytes.length, (i + 1) * CHUNK_SIZE));
+      const pct = Math.round(((i + 1) / total) * 100);
+      showTransferProgress('Sending ' + meta.name + ' (' + pct + '%)', pct);
+      lastMeta = await sendLiveObj({
+        t: 'file-chunk',
+        kind: meta.kind,
+        id,
+        name: meta.name,
+        mime: meta.mime,
+        size: bytes.length,
+        dur: meta.dur || 0,
+        idx: i,
+        total,
+        ttl,
+        data: b64u(slice)
+      }, frameType, ttl);
+    }
+    showTransferProgress('', 0);
+    if (meta.kind === 'voice') {
+      addBubble({
+        mine: true,
+        kind: 'voice',
+        bytes,
+        mime: meta.mime,
+        fileName: meta.name,
+        durationMs: meta.dur || 1000,
+        ttlSec: ttl,
+        seq: lastMeta && lastMeta.seq != null ? lastMeta.seq : null,
+        crcHex: (lastMeta && lastMeta.crcHex) || ''
+      });
+    } else {
+      addBubble({
+        mine: true,
+        kind: 'file',
+        fileName: meta.name,
+        mime: meta.mime,
+        bytes,
+        ttlSec: ttl,
+        seq: lastMeta && lastMeta.seq != null ? lastMeta.seq : null,
+        crcHex: (lastMeta && lastMeta.crcHex) || ''
+      });
+    }
+  } catch (e) {
+    showTransferProgress('', 0);
+    toast(e && e.message ? e.message : 'Transfer failed');
+  }
+}
+
+async function sendFileUnified(file) {
+  if (!file) return;
+  if (!isLiveReady()) {
+    toast('Connect to a peer before attaching files');
+    return;
+  }
+  if (file.size > MAX_FILE_BYTES) {
+    toast('File too large (max ' + fmtBytes(MAX_FILE_BYTES) + ' in RAM)');
+    return;
+  }
+  showTransferProgress('Preparing ' + file.name + '...', 5);
+  try {
+    const rawBytes = new Uint8Array(await file.arrayBuffer());
+    const processed = await maybeStripImageExif(file, rawBytes);
+    await sendBinaryChunks(processed.bytes, {
+      kind: 'file',
+      name: file.name || 'file.bin',
+      mime: processed.mime || file.type || 'application/octet-stream',
+      dur: 0
+    });
+  } catch (e) {
+    showTransferProgress('', 0);
+    toast(e && e.message ? e.message : 'Could not read that file');
+  }
+}
+
+// ---- unified voice note recorder (MediaRecorder + real WebAudio PCM-to-WAV fallback) ----
+function pickSupportedAudioMime() {
+  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return '';
+  const candidates = [
+    'audio/webm;codecs=opus',
+    'audio/webm',
+    'audio/mp4',
+    'audio/ogg;codecs=opus',
+    'audio/aac'
+  ];
+  for (const c of candidates) {
+    try {
+      if (MediaRecorder.isTypeSupported(c)) return c;
+    } catch (_) {}
+  }
+  return '';
+}
+
+function extForAudioMime(mime) {
+  const m = String(mime || '').toLowerCase();
+  if (m.includes('mp4') || m.includes('m4a')) return 'm4a';
+  if (m.includes('ogg')) return 'ogg';
+  if (m.includes('wav')) return 'wav';
+  if (m.includes('aac')) return 'aac';
+  return 'webm';
+}
+
+function encodeWavPcm16(chunks, inputSampleRate) {
+  let totalIn = 0;
+  for (const c of chunks) totalIn += c.length;
+  const merged = new Float32Array(totalIn);
+  let off = 0;
+  for (const c of chunks) { merged.set(c, off); off += c.length; }
+
+  // Downsample cleanly to 16 kHz mono for compact cross-browser WAV (iOS Safari + Comet + Chromium).
+  const targetRate = inputSampleRate > 16000 ? 16000 : (inputSampleRate || 16000);
+  const ratio = (inputSampleRate || targetRate) / targetRate;
+  const outLen = Math.max(1, Math.floor(totalIn / ratio));
+  const buf = new ArrayBuffer(44 + outLen * 2);
+  const dv = new DataView(buf);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); dv.setUint32(4, 36 + outLen * 2, true); ws(8, 'WAVE');
+  ws(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true);
+  dv.setUint16(22, 1, true); dv.setUint32(24, targetRate, true); dv.setUint32(28, targetRate * 2, true);
+  dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+  ws(36, 'data'); dv.setUint32(40, outLen * 2, true);
+  let pos = 44;
+  for (let i = 0; i < outLen; i++) {
+    const srcIdx = i * ratio;
+    const i0 = Math.floor(srcIdx);
+    const i1 = Math.min(totalIn - 1, i0 + 1);
+    const frac = srcIdx - i0;
+    const sample = merged[i0] * (1 - frac) + merged[i1] * frac;
+    const clamped = Math.max(-1, Math.min(1, sample));
+    dv.setInt16(pos, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
+    pos += 2;
+  }
+  return new Uint8Array(buf);
+}
+
+function teardownVoiceResources() {
+  clearInterval(voiceTimerId);
+  voiceTimerId = 0;
+  if (voiceProcNode) { try { voiceProcNode.disconnect(); } catch (_) {} voiceProcNode = null; }
+  if (voiceSourceNode) { try { voiceSourceNode.disconnect(); } catch (_) {} voiceSourceNode = null; }
+  if (voiceAudioCtx) { try { voiceAudioCtx.close(); } catch (_) {} voiceAudioCtx = null; }
+  if (voiceStream) {
+    try { voiceStream.getTracks().forEach((t) => t.stop()); } catch (_) {}
+    voiceStream = null;
+  }
+  voiceRecorder = null;
+  voiceRecording = false;
+  if (el.v4VoiceBtn) {
+    el.v4VoiceBtn.classList.remove('recording');
+    el.v4VoiceBtn.setAttribute('aria-pressed', 'false');
+  }
+  if (el.liveVoiceBar) el.liveVoiceBar.hidden = true;
+}
+
+function startWebAudioCapture(stream) {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return false;
+  try {
+    voiceAudioCtx = new Ctx();
+    voiceSampleRate = voiceAudioCtx.sampleRate || 16000;
+    voiceSourceNode = voiceAudioCtx.createMediaStreamSource(stream);
+    voiceProcNode = voiceAudioCtx.createScriptProcessor(4096, 1, 1);
+    voicePcmChunks = [];
+    voiceProcNode.onaudioprocess = (e) => {
+      if (!voiceRecording) return;
+      const ch = e.inputBuffer.getChannelData(0);
+      voicePcmChunks.push(new Float32Array(ch));
+    };
+    voiceSourceNode.connect(voiceProcNode);
+    voiceProcNode.connect(voiceAudioCtx.destination);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function startVoiceRecording() {
+  if (!isLiveReady()) {
+    toast('Connect to a peer before recording voice');
+    return;
+  }
+  if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+    toast('Microphone recording is unavailable in this browser');
+    return;
+  }
+  let stream;
+  try {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+    } catch (_) {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    }
+  } catch (err) {
+    const name = err && err.name ? err.name : '';
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+      toast('Microphone permission denied. Allow microphone in browser settings.');
+    } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+      toast('No microphone found on this device.');
+    } else {
+      toast('Could not access microphone: ' + (err && err.message ? err.message : 'blocked'));
+    }
+    return;
+  }
+
+  voiceStream = stream;
+  voiceRecording = true;
+  voiceRecChunks = [];
+  voicePcmChunks = [];
+  voiceMime = pickSupportedAudioMime();
+  voiceStartedAt = Date.now();
+
+  let mrStarted = false;
+  if (typeof MediaRecorder !== 'undefined') {
+    try {
+      const opts = voiceMime ? { mimeType: voiceMime } : undefined;
+      const mr = opts ? new MediaRecorder(stream, opts) : new MediaRecorder(stream);
+      voiceRecorder = mr;
+      if (!voiceMime && mr.mimeType) voiceMime = mr.mimeType;
+      mr.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) voiceRecChunks.push(e.data);
+      };
+      mr.start(250);
+      mrStarted = true;
+    } catch (_) {
+      voiceRecorder = null;
+    }
+  }
+
+  // Always capture WebAudio PCM backup when MediaRecorder is missing or as safety fallback.
+  if (!mrStarted) {
+    if (!startWebAudioCapture(stream)) {
+      teardownVoiceResources();
+      toast('Voice recording is not supported in this browser');
+      return;
+    }
+    voiceMime = 'audio/wav';
+  } else {
+    startWebAudioCapture(stream);
+  }
+
+  if (el.v4VoiceBtn) {
+    el.v4VoiceBtn.classList.add('recording');
+    el.v4VoiceBtn.setAttribute('aria-pressed', 'true');
+  }
+  if (el.liveVoiceBar) el.liveVoiceBar.hidden = false;
+  if (el.voiceRecTimer) el.voiceRecTimer.textContent = 'Recording 0:00';
+  clearInterval(voiceTimerId);
+  voiceTimerId = setInterval(() => {
+    if (el.voiceRecTimer) el.voiceRecTimer.textContent = 'Recording ' + fmtDur(Date.now() - voiceStartedAt);
+  }, 250);
+}
+
+function cancelVoiceRecording() {
+  if (!voiceRecording) return;
+  try { if (voiceRecorder && voiceRecorder.state !== 'inactive') voiceRecorder.stop(); } catch (_) {}
+  voiceRecChunks = [];
+  voicePcmChunks = [];
+  teardownVoiceResources();
+  toast('Voice recording cancelled');
+}
+
+async function finishVoiceRecording() {
+  if (!voiceRecording) return;
+  const dur = Math.max(300, Date.now() - voiceStartedAt);
+  const mr = voiceRecorder;
+  voiceRecording = false;
+
+  let bytes = null;
+  let mime = voiceMime || 'audio/wav';
+
+  if (mr && mr.state !== 'inactive') {
+    await new Promise((resolve) => {
+      const to = setTimeout(resolve, 1500);
+      mr.onstop = () => { clearTimeout(to); resolve(); };
+      try { mr.requestData(); } catch (_) {}
+      try { mr.stop(); } catch (_) { clearTimeout(to); resolve(); }
+    });
+  }
+
+  // Prefer universal 16 kHz mono WAV from WebAudio PCM capture so iOS Safari, Comet, and Chromium
+  // always decode and report exact duration cleanly without cross-browser WebM/MP4 codec mismatches.
+  if (voicePcmChunks.length > 0) {
+    mime = 'audio/wav';
+    bytes = encodeWavPcm16(voicePcmChunks, voiceSampleRate);
+  } else if (voiceRecChunks.length > 0) {
+    const finalMime = (mr && mr.mimeType) || mime || 'audio/webm';
+    const blob = new Blob(voiceRecChunks, { type: finalMime });
+    if (blob.size > 0) {
+      mime = finalMime;
+      bytes = new Uint8Array(await blob.arrayBuffer());
+    }
+  }
+
+  voiceRecChunks = [];
+  voicePcmChunks = [];
+  teardownVoiceResources();
+
+  if (!bytes || bytes.length === 0) {
+    toast('No audio captured. Speak after tapping the mic.');
+    return;
+  }
+
+  await sendBinaryChunks(bytes, {
+    kind: 'voice',
+    name: 'voice-note.' + extForAudioMime(mime),
+    mime,
+    dur
+  });
+}
+
+function toggleVoiceRecording() {
+  if (voiceRecording) finishVoiceRecording();
+  else startVoiceRecording();
 }
 
 // ---- direct flow ----
 async function createInvite() {
   try {
+    v4Transport = null;
     ended = false;
+    liveLocked = false;
+    liveNuked = false;
     await initKeys();
     pc = newPeer();
     bindChannel(pc.createDataChannel('chat', { ordered: true, negotiated: true, id: 0 }));
@@ -4013,10 +5384,10 @@ async function createInvite() {
     lastOfferCode = packCode(env);
     el.offerOut.value = lastOfferCode;
     el.offerState.textContent = 'Invite ready. Send it, then paste their reply.';
-    // one click link carrying the sealed offer
     const wrap = crypto.getRandomValues(new Uint8Array(32));
     const sealed = await sealEnvelope(wrap, env);
     const link = location.href.split('#')[0] + '#' + buildKeyFragment(wrap, sealed);
+    lastDirectLink = link;
     el.directLink.value = link;
     el.directLinkRow.hidden = false;
     el.connectBtn.disabled = false;
@@ -4048,7 +5419,10 @@ async function acceptReply() {
 
 async function createReply() {
   try {
+    v4Transport = null;
     ended = false;
+    liveLocked = false;
+    liveNuked = false;
     const env = unpackCode(el.offerIn.value);
     await initKeys(env.suite);
     pc = newPeer();
@@ -4073,7 +5447,7 @@ async function createReply() {
   }
 }
 
-// ---- relay flow ----
+// ---- relay flow (HTTP fallback for standalone single-file HTML) ----
 function randRoomCode() {
   const b = new Uint8Array(6);
   crypto.getRandomValues(b);
@@ -4086,11 +5460,20 @@ function fmtRoom(clean) {
   return clean.slice(0, 3) + '-' + clean.slice(3);
 }
 
+function resolveRelayUrl() {
+  const raw = String((el.relayUrl && el.relayUrl.value) || relayUrl || '').trim();
+  const chosen = raw || DEFAULT_RELAY_URL;
+  if (el.relayUrl && !el.relayUrl.value.trim()) el.relayUrl.value = chosen;
+  return chosen;
+}
+
 async function relayCreate() {
   try {
+    v4Transport = null;
     ended = false;
-    relayUrl = String(el.relayUrl.value || '').trim();
-    if (!relayUrl) throw new Error('Enter a signal server URL first');
+    liveLocked = false;
+    liveNuked = false;
+    relayUrl = resolveRelayUrl();
     await initKeys();
     pc = newPeer();
     bindChannel(pc.createDataChannel('chat', { ordered: true, negotiated: true, id: 0 }));
@@ -4105,10 +5488,12 @@ async function relayCreate() {
     const env = { v: 3, sid, ts: Date.now(), sdp: pc.localDescription.sdp, eph: b64u(myEph.pub), stat: b64u(myStat.pub), suite };
     relayToken = await putOffer(relayUrl, relaySlot, relayWrapBytes, JSON.stringify(env));
     el.relayRoomCode.textContent = fmtRoom(mat.clean);
-    const link = location.href.split('#')[0] + '#' + buildSlotFragment(relaySlot, relayWrapBytes);
+    const base = location.href.split('#')[0].split('?')[0];
+    const link = base + '?signal=' + encodeURIComponent(relayUrl) + '#' + buildSlotFragment(relaySlot, relayWrapBytes);
     el.relayInviteLink.value = link;
     el.relayHostOut.hidden = false;
     el.relayHostState.textContent = 'Room live. Waiting for the other person to join.';
+    el.relayHostState.classList.remove('err');
     drawRelayQr(link);
     startPoll();
   } catch (e) {
@@ -4130,7 +5515,7 @@ function drawRelayQr(link) {
 
 function startPoll() {
   stopPoll();
-  const deadline = Date.now() + 120000;
+  const deadline = Date.now() + 180000;
   pollTimer = setInterval(async () => {
     if (ended) { stopPoll(); return; }
     if (Date.now() > deadline) {
@@ -4161,8 +5546,8 @@ function stopPoll() {
 
 async function relayJoin() {
   try {
-    relayUrl = String(el.relayUrl.value || '').trim();
-    if (!relayUrl) throw new Error('Enter a signal server URL first');
+    v4Transport = null;
+    relayUrl = resolveRelayUrl();
     const mat = await roomKeymat(el.relayRoomIn.value);
     relaySlot = mat.slot;
     relayWrapBytes = mat.wrapBytes;
@@ -4176,6 +5561,8 @@ async function relayJoin() {
 
 async function relayJoinBySlot() {
   ended = false;
+  liveLocked = false;
+  liveNuked = false;
   const offerText = await getOffer(relayUrl, relaySlot, relayWrapBytes);
   const env = JSON.parse(offerText);
   await initKeys(env.suite);
@@ -4204,6 +5591,7 @@ async function relayJoinBySlot() {
 // ---- incoming fragments ----
 async function autoJoinFromEnv(env) {
   try {
+    v4Transport = null;
     ended = false;
     setMode('direct');
     setRole('join');
@@ -4231,12 +5619,11 @@ async function autoJoinFromEnv(env) {
 
 async function autoJoinRelay(slot, wrapBytes) {
   try {
-    if (location.protocol !== 'http:' && location.protocol !== 'https:') {
-      throw new Error('Open the invite link from the relay server to join automatically');
-    }
     setMode('relay');
     setRRole('join');
-    relayUrl = location.origin;
+    const qs = new URLSearchParams(location.search);
+    relayUrl = (qs.get('signal') || qs.get('relay') || (el.relayUrl && el.relayUrl.value.trim()) || DEFAULT_RELAY_URL).replace(/\/+$/, '');
+    if (el.relayUrl) el.relayUrl.value = relayUrl;
     relaySlot = slot;
     relayWrapBytes = wrapBytes;
     await relayJoinBySlot();
@@ -4245,28 +5632,85 @@ async function autoJoinRelay(slot, wrapBytes) {
   }
 }
 
-// ---- room controls ----
-function lockRoom(byMe) {
-  if (!unlocked) return;
+// ---- unified room controls ----
+function applyLiveLock(byMe) {
+  if (liveLocked || liveNuked) return;
+  liveLocked = true;
   unlocked = false;
-  el.chatInput.disabled = true;
-  el.chatSend.disabled = true;
-  if (byMe) sendMsg({ t: 'lock' }).catch(() => {});
-  addSys(byMe ? 'Room locked. Messages are off.' : 'Room locked by the other side.');
+  if (voiceRecording) cancelVoiceRecording();
+  if (byMe) {
+    if (v4Transport && v4Transport.lock) {
+      v4Transport.lock();
+    } else {
+      sendMsg({ t: 'lock' }).catch(() => {});
+    }
+  }
+  addSys(byMe ? 'Room locked. Messages, voice, and files are off.' : 'Room locked by the other side.');
+  updateLiveChrome();
 }
 
-async function burnRoomNow() {
-  ended = true;
-  stopPoll();
-  try { if (dc) dc.close(); } catch (_) {}
-  try { if (pc) pc.close(); } catch (_) {}
-  if (relaySlot && relayToken) {
-    try { await burnRoom(relayUrl, relaySlot, relayToken); } catch (_) {}
+function wipeVolatileMedia() {
+  activeBurnTimers.forEach((id) => clearInterval(id));
+  activeBurnTimers.clear();
+  sessionObjectUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch (_) {} });
+  sessionObjectUrls = [];
+  pendingTransfers.clear();
+  showTransferProgress('', 0);
+  if (voiceRecording) cancelVoiceRecording();
+}
+
+function applyLiveBurn(reason, notifyPeer) {
+  let notifyPromise = Promise.resolve();
+  if (notifyPeer) {
+    if (v4Transport && v4Transport.nuke) {
+      notifyPromise = Promise.resolve(v4Transport.nuke()).catch(() => {});
+    } else {
+      const p1 = (dc && dc.readyState === 'open' && ckS) ? sendMsg({ t: 'nuke' }).catch(() => {}) : Promise.resolve();
+      const p2 = (relaySlot && relayToken) ? burnRoom(relayUrl, relaySlot, relayToken).catch(() => {}) : Promise.resolve();
+      notifyPromise = Promise.all([p1, p2]);
+    }
   }
-  resetSession('Room burned. Everything is gone.');
+  ended = true;
+  liveNuked = true;
+  liveLocked = true;
+  unlocked = false;
+  peerOnline = false;
+  peerTyping = false;
+  stopPoll();
+  wipeVolatileMedia();
+
+  // Clear visible screen immediately (0ms), then zero key material and close sockets once nuke frame flushes.
+  if (el.chatLog) el.chatLog.textContent = '';
+  if (el.chatInput) {
+    el.chatInput.value = '';
+    el.chatInput.style.height = '';
+  }
+  if (el.v4ToolsTray) el.v4ToolsTray.hidden = true;
+  if (el.v4ToolsToggle) el.v4ToolsToggle.setAttribute('aria-expanded', 'false');
+  if (el.v4NukeText) {
+    el.v4NukeText.textContent = 'ROOM BURNED (' + reason + '). All keys, messages, and media wiped from RAM.';
+  }
+  if (phase !== 'live') setPhase('live');
+  updateLiveChrome();
+  toast('Room burned. Volatile memory wiped.');
+
+  const rkRef = rk, ckSRef = ckS, ckRRef = ckR, wrapRef = relayWrapBytes;
+  const dcRef = dc, pcRef = pc;
+  const finalizeWipe = () => {
+    try {
+      if (rkRef) rkRef.fill(0);
+      if (ckSRef) ckSRef.fill(0);
+      if (ckRRef) ckRRef.fill(0);
+      if (wrapRef) wrapRef.fill(0);
+    } catch (_) {}
+    try { if (dcRef) dcRef.close(); } catch (_) {}
+    try { if (pcRef) pcRef.close(); } catch (_) {}
+  };
+  Promise.race([notifyPromise, new Promise((r) => setTimeout(r, 300))]).then(finalizeWipe);
 }
 
 function panicWipe() {
+  wipeVolatileMedia();
   try {
     if (rk) rk.fill(0);
     if (ckS) ckS.fill(0);
@@ -4280,13 +5724,25 @@ function panicWipe() {
 }
 
 function resetSession(note) {
+  wipeVolatileMedia();
   try {
     if (rk) rk.fill(0);
     if (ckS) ckS.fill(0);
     if (ckR) ckR.fill(0);
     if (relayWrapBytes) relayWrapBytes.fill(0);
   } catch (_) {}
+  try { if (dc) dc.close(); } catch (_) {}
+  try { if (pc) pc.close(); } catch (_) {}
+  if (v4Transport && v4Transport.reset) {
+    try { v4Transport.reset(); } catch (_) {}
+  }
+  v4Transport = null;
   ended = false;
+  liveLocked = false;
+  liveNuked = false;
+  peerOnline = false;
+  peerTyping = false;
+  transportLabel = 'Idle';
   role = 'offer';
   pc = null; dc = null; sid = '';
   myEph = null; myStat = null; suite = '';
@@ -4294,26 +5750,77 @@ function resetSession(note) {
   nS = 0; nR = 0; sendDir = 0; recvDir = 1;
   sasText = ''; localConfirmed = false; peerConfirmed = false; sasOkSent = false; unlocked = false;
   pendingFrames = []; relaySlot = ''; relayWrapBytes = null; relayClean = ''; relayToken = '';
-  lastOfferCode = ''; lastAnswerCode = '';
-  el.sasState.textContent = '';
-  el.chatLog.textContent = '';
-  el.chatInput.value = '';
-  el.chatInput.disabled = true;
-  el.chatSend.disabled = true;
-  el.offerOut.value = '';
-  el.answerIn.value = '';
-  el.offerIn.value = '';
-  el.answerOut.value = '';
+  lastOfferCode = ''; lastAnswerCode = ''; lastDirectLink = '';
+  v3SendChain = Promise.resolve();
+  if (el.sasState) el.sasState.textContent = '';
+  if (el.chatLog) el.chatLog.textContent = '';
+  if (el.chatInput) {
+    el.chatInput.value = '';
+    el.chatInput.style.height = '';
+    el.chatInput.disabled = true;
+  }
+  if (el.chatSend) el.chatSend.disabled = true;
+  if (el.offerOut) el.offerOut.value = '';
+  if (el.answerIn) el.answerIn.value = '';
+  if (el.offerIn) el.offerIn.value = '';
+  if (el.answerOut) el.answerOut.value = '';
   if (el.verifyReplyOut) el.verifyReplyOut.value = '';
   if (el.verifyReplyBox) el.verifyReplyBox.hidden = true;
-  el.relayRoomIn.value = '';
-  el.relayHostOut.hidden = true;
-  el.directLinkRow.hidden = true;
-  el.relayQr.hidden = true;
-  el.btnLock.disabled = true;
-  el.btnBurn.disabled = true;
+  if (el.relayRoomIn) el.relayRoomIn.value = '';
+  if (el.relayHostOut) el.relayHostOut.hidden = true;
+  if (el.directLinkRow) el.directLinkRow.hidden = true;
+  if (el.relayQr) el.relayQr.hidden = true;
+  if (el.v4NukeBanner) el.v4NukeBanner.hidden = true;
+  if (el.v4ToolsTray) el.v4ToolsTray.hidden = true;
+  if (el.btnLock) el.btnLock.disabled = true;
+  if (el.btnBurn) el.btnBurn.disabled = true;
   setPhase('forge');
-  if (note) addSys(note);
+  if (note) toast(note);
+}
+
+// ---- QR / Session Info modal ----
+function openQrModal() {
+  if (!el.v4QrModal) return;
+  if (el.v4ToolsTray) el.v4ToolsTray.hidden = true;
+  if (el.v4ToolsToggle) el.v4ToolsToggle.setAttribute('aria-expanded', 'false');
+
+  let title = 'Session Fingerprint';
+  let desc = 'Direct Code sessions bind 1:1 to this browser tab\'s RAM keys. Compare or copy your 60-digit safety number below.';
+  let value = sasText ? groupSas(sasText).join(' ') : '';
+  let qrData = value;
+
+  if (v4Transport && v4Transport.getShareInfo) {
+    const info = v4Transport.getShareInfo();
+    if (info && info.link) {
+      title = 'Transfer Room to Device';
+      desc = 'Scan this ephemeral QR or copy the 1-tap invite link. Zero bytes written to disk.';
+      value = info.link;
+      qrData = info.link;
+    }
+  } else if (lastDirectLink && !sasText) {
+    title = 'Direct Invite Link';
+    desc = 'Scan or share this sealed invite link. Zero bytes written to disk.';
+    value = lastDirectLink;
+    qrData = lastDirectLink;
+  }
+
+  if (el.v4QrTitle) el.v4QrTitle.textContent = title;
+  if (el.v4QrDesc) el.v4QrDesc.textContent = desc;
+  if (el.v4TransferLink) el.v4TransferLink.value = value;
+
+  if (el.v4TransferQr && qrData) {
+    try {
+      const m = qrEncode(TE.encode(qrData));
+      const pal = getQrPalette();
+      qrDraw(el.v4TransferQr, m, pal.fg, pal.bg);
+      el.v4TransferQr.hidden = false;
+    } catch (_) {
+      el.v4TransferQr.hidden = true;
+    }
+  } else if (el.v4TransferQr) {
+    el.v4TransferQr.hidden = true;
+  }
+  el.v4QrModal.hidden = false;
 }
 
 // ---- ui wiring ----
@@ -4400,14 +5907,51 @@ function applyPrivateRelay() {
 }
 
 function clearPrivateRelay() {
-  relayUrl = '';
-  if (el.relayUrl) el.relayUrl.value = '';
+  relayUrl = DEFAULT_RELAY_URL;
+  if (el.relayUrl) el.relayUrl.value = DEFAULT_RELAY_URL;
   if (el.drawerRelayUrl) el.drawerRelayUrl.value = '';
   if (el.drawerRelayState) {
-    el.drawerRelayState.textContent = 'Private relay cleared from memory.';
+    el.drawerRelayState.textContent = 'Reset to default RAM-only relay.';
     el.drawerRelayState.classList.remove('err', 'ok');
   }
-  toast('Private relay cleared');
+  toast('Reset to default relay');
+}
+
+function autoResizeChatInput() {
+  if (!el.chatInput) return;
+  el.chatInput.style.height = 'auto';
+  const next = Math.min(120, Math.max(42, el.chatInput.scrollHeight));
+  el.chatInput.style.height = next + 'px';
+}
+
+function wireNativeShareButtons() {
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  if (!canShare) return;
+  const pairs = [
+    [el.shareOffer, () => ({ title: 'Ephemeral Chat Invite', text: el.offerOut ? el.offerOut.value : '' }), el.copyOffer, el.offerOut, 'Press Create invite first'],
+    [el.shareDirectLink, () => ({ title: 'Ephemeral Chat Room', url: el.directLink ? el.directLink.value : '' }), el.copyDirectLink, el.directLink, 'Press Create invite first'],
+    [el.shareReply, () => ({ title: 'Ephemeral Chat Reply', text: el.answerOut ? el.answerOut.value : '' }), el.copyReply, el.answerOut, 'Create a reply first'],
+    [el.shareVerifyReply, () => ({ title: 'Ephemeral Chat Reply', text: (el.verifyReplyOut ? el.verifyReplyOut.value : lastAnswerCode) || '' }), el.copyVerifyReply, el.verifyReplyOut, 'No reply code ready'],
+    [el.relayShareCode, () => ({ title: 'Ephemeral Chat Room Code', text: el.relayRoomCode ? (el.relayRoomCode.textContent || '').trim() : '' }), el.relayCopyCode, el.relayRoomCode, 'Create a room first'],
+    [el.relayShareLink, () => ({ title: 'Ephemeral Chat Room', url: el.relayInviteLink ? el.relayInviteLink.value : '' }), el.relayCopyLink, el.relayInviteLink, 'Create a room first'],
+    [el.v4QrShare, () => {
+      const v = el.v4TransferLink ? el.v4TransferLink.value : '';
+      return /^https?:\/\//i.test(v) ? { title: 'Ephemeral Chat Room', url: v } : { title: 'Ephemeral Chat', text: v };
+    }, el.v4QrCopy, el.v4TransferLink, 'Nothing to share yet']
+  ];
+  for (const [btn, getPayload, copyBtn, srcEl, emptyMsg] of pairs) {
+    if (!btn) continue;
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      const payload = getPayload();
+      const val = payload.url || payload.text || '';
+      if (!val) {
+        toast(emptyMsg);
+        return;
+      }
+      shareText(payload, () => copyText(val, 'Copied', copyBtn, srcEl, emptyMsg));
+    });
+  }
 }
 
 function wireEvents() {
@@ -4438,10 +5982,93 @@ function wireEvents() {
   }
   el.relayCreate.addEventListener('click', relayCreate);
   el.relayJoin.addEventListener('click', relayJoin);
+
+  // Live chat controls (unified for v3 Direct Code and v4 Relay)
   el.chatSend.addEventListener('click', sendChat);
   el.chatInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
   });
+  el.chatInput.addEventListener('input', () => {
+    autoResizeChatInput();
+    if (!isLiveReady()) return;
+    const now = Date.now();
+    if (now - lastLocalTypingSent > 700) {
+      lastLocalTypingSent = now;
+      if (v4Transport && v4Transport.onTyping) v4Transport.onTyping(true);
+      else sendMsg({ t: 'typing', on: true }).catch(() => {});
+    }
+    clearTimeout(localTypingTimer);
+    localTypingTimer = setTimeout(() => {
+      if (!isLiveReady()) return;
+      if (v4Transport && v4Transport.onTyping) v4Transport.onTyping(false);
+      else sendMsg({ t: 'typing', on: false }).catch(() => {});
+    }, 1500);
+  });
+
+  if (el.v4ToolsToggle && el.v4ToolsTray) {
+    el.v4ToolsToggle.addEventListener('click', () => {
+      const nextOpen = el.v4ToolsTray.hidden;
+      el.v4ToolsTray.hidden = !nextOpen;
+      el.v4ToolsToggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+    });
+  }
+  if (el.v4TtlSelect) {
+    el.v4TtlSelect.addEventListener('change', () => {
+      activeTtl = Number(el.v4TtlSelect.value) || 0;
+      updateLiveChrome();
+      toast(activeTtl > 0 ? 'Auto-burn timer set to ' + (activeTtl >= 60 ? (activeTtl / 60) + 'm' : activeTtl + 's') : 'Auto-burn timer off');
+    });
+  }
+  if (el.v4FileBtn && el.v4FileInput) {
+    el.v4FileBtn.addEventListener('click', () => {
+      if (!isLiveReady()) { toast('Connect to a peer first'); return; }
+      el.v4FileInput.click();
+    });
+    el.v4FileInput.addEventListener('change', () => {
+      const f = el.v4FileInput.files && el.v4FileInput.files[0];
+      el.v4FileInput.value = '';
+      if (f) sendFileUnified(f);
+    });
+  }
+  if (el.v4VoiceBtn) el.v4VoiceBtn.addEventListener('click', toggleVoiceRecording);
+  if (el.voiceCancelBtn) el.voiceCancelBtn.addEventListener('click', cancelVoiceRecording);
+  if (el.voiceSendBtn) el.voiceSendBtn.addEventListener('click', finishVoiceRecording);
+  if (el.v4LockBtn) el.v4LockBtn.addEventListener('click', () => applyLiveLock(true));
+  if (el.v4LockBtnInline) el.v4LockBtnInline.addEventListener('click', () => applyLiveLock(true));
+  if (el.v4NukeBtn) el.v4NukeBtn.addEventListener('click', () => applyLiveBurn('panic', true));
+  if (el.v4NewRoomBtn) el.v4NewRoomBtn.addEventListener('click', () => resetSession('Ready for a fresh room'));
+  if (el.v4QrBtn) el.v4QrBtn.addEventListener('click', openQrModal);
+  if (el.v4QrBtnInline) el.v4QrBtnInline.addEventListener('click', openQrModal);
+
+  const closeQr = () => { if (el.v4QrModal) el.v4QrModal.hidden = true; };
+  if (el.v4QrClose) el.v4QrClose.addEventListener('click', closeQr);
+  if (el.v4QrModal) {
+    el.v4QrModal.addEventListener('click', (e) => { if (e.target === el.v4QrModal) closeQr(); });
+  }
+  if (el.v4QrCopy) {
+    el.v4QrCopy.addEventListener('click', () => {
+      const val = el.v4TransferLink ? el.v4TransferLink.value : '';
+      copyText(val, 'Copied', el.v4QrCopy, el.v4TransferLink, 'Nothing to copy yet');
+    });
+  }
+
+  // Drag-and-drop chunked E2EE file upload in BOTH Direct Code and Relay modes
+  window.addEventListener('dragover', (e) => {
+    if (phase !== 'live' || !isLiveReady()) return;
+    e.preventDefault();
+    if (el.v4DropOverlay) el.v4DropOverlay.hidden = false;
+  });
+  window.addEventListener('dragleave', (e) => {
+    if (el.v4DropOverlay && (!e.relatedTarget || e.relatedTarget.nodeName === 'HTML')) el.v4DropOverlay.hidden = true;
+  });
+  window.addEventListener('drop', (e) => {
+    if (phase !== 'live' || !isLiveReady()) return;
+    e.preventDefault();
+    if (el.v4DropOverlay) el.v4DropOverlay.hidden = true;
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) sendFileUnified(f);
+  });
+
   el.sasMatch.addEventListener('click', () => {
     localConfirmed = true;
     el.sasState.textContent = 'Confirmed on your side. Waiting for the other side.';
@@ -4457,13 +6084,12 @@ function wireEvents() {
     try { if (dc) dc.close(); } catch (_) {}
     try { if (pc) pc.close(); } catch (_) {}
     resetSession('The safety numbers did not match. Session ended before anything was shared.');
-    setPhase('forge');
   });
   el.btnDrawer.addEventListener('click', () => openDrawer(!el.drawer.classList.contains('open')));
   if (el.btnCloseDrawer) el.btnCloseDrawer.addEventListener('click', () => openDrawer(false));
   el.scrim.addEventListener('click', () => openDrawer(false));
-  el.btnLock.addEventListener('click', () => lockRoom(true));
-  el.btnBurn.addEventListener('click', burnRoomNow);
+  el.btnLock.addEventListener('click', () => { openDrawer(false); applyLiveLock(true); });
+  el.btnBurn.addEventListener('click', () => { openDrawer(false); applyLiveBurn('burn', true); });
   el.btnPanic.addEventListener('click', panicWipe);
   if (el.btnCamo) el.btnCamo.addEventListener('click', () => { openDrawer(false); toggleCamo(); });
   if (el.btnDrawerCamo) el.btnDrawerCamo.addEventListener('click', () => { openDrawer(false); setCamo(true); });
@@ -4480,8 +6106,15 @@ function wireEvents() {
   el.btnUpdate.addEventListener('click', onCheckUpdate);
   el.btnUpdateGet.addEventListener('click', onDownloadUpdate);
   el.updateCmdCopy.addEventListener('click', () => copyText(el.updateCmd.value, 'Command copied', el.updateCmdCopy, el.updateCmd, 'No command ready'));
+
+  wireNativeShareButtons();
+
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    if (el.v4QrModal && !el.v4QrModal.hidden) {
+      el.v4QrModal.hidden = true;
+      return;
+    }
     const now = Date.now();
     if (now - lastEscAt <= 450) {
       lastEscAt = 0;
@@ -4499,20 +6132,37 @@ function wireEvents() {
     }
   });
   window.addEventListener('hashchange', handleHash);
+  window.addEventListener('resize', syncVisualViewport, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncVisualViewport, { passive: true });
+    window.visualViewport.addEventListener('scroll', syncVisualViewport, { passive: true });
+  }
 }
 
 async function sendChat() {
   const t = el.chatInput.value.trim();
-  if (!t || !unlocked) return;
+  if (!t || !isLiveReady()) return;
   try {
-    await sendMsg({ t: 'msg', text: t });
-    addMsg(t, true);
+    const ttl = activeTtl;
+    const sentMeta = await sendLiveObj({ t: 'msg', text: t, ttl }, 1, ttl);
+    addBubble({
+      mine: true,
+      kind: 'text',
+      text: t,
+      ttlSec: ttl,
+      seq: sentMeta && sentMeta.seq != null ? sentMeta.seq : null,
+      crcHex: (sentMeta && sentMeta.crcHex) || ''
+    });
     el.chatInput.value = '';
+    autoResizeChatInput();
+    if (v4Transport && v4Transport.onTyping) v4Transport.onTyping(false);
+    else sendMsg({ t: 'typing', on: false }).catch(() => {});
   } catch (e) {
     toast(e && e.message ? e.message : 'Send failed');
   }
 }
 
+// ---- bulletproof synchronous dual-path copy (Comet + Safari + Chromium + Mobile) ----
 function flashCopyBtn(btn, label, copied) {
   if (!btn) return;
   if (!btn.dataset.copyOrig) btn.dataset.copyOrig = btn.textContent;
@@ -4531,7 +6181,7 @@ function selectSourceEl(sourceEl) {
     if (sourceEl.tagName === 'TEXTAREA' || sourceEl.tagName === 'INPUT') {
       try { sourceEl.focus({ preventScroll: true }); } catch (_) { sourceEl.focus(); }
       sourceEl.select();
-      sourceEl.setSelectionRange(0, String(sourceEl.value || '').length);
+      try { sourceEl.setSelectionRange(0, String(sourceEl.value || '').length); } catch (_) {}
       return true;
     }
     const range = document.createRange();
@@ -4546,7 +6196,7 @@ function selectSourceEl(sourceEl) {
   return false;
 }
 
-function execCommandCopy(text) {
+function execCommandCopy(text, sourceEl) {
   let ok = false;
   const prevActive = document.activeElement;
   const sx = window.scrollX;
@@ -4581,6 +6231,22 @@ function execCommandCopy(text) {
     ok = false;
   }
   ta.remove();
+
+  // Secondary synchronous attempt directly on visible form field for strict WebViews.
+  if (!ok && sourceEl && (sourceEl.tagName === 'TEXTAREA' || sourceEl.tagName === 'INPUT')) {
+    const wasRo = sourceEl.readOnly;
+    try {
+      sourceEl.readOnly = false;
+      try { sourceEl.focus({ preventScroll: true }); } catch (_) { sourceEl.focus(); }
+      sourceEl.select();
+      try { sourceEl.setSelectionRange(0, String(sourceEl.value || '').length); } catch (_) {}
+      ok = document.execCommand('copy') === true;
+    } catch (_) {
+      ok = false;
+    }
+    sourceEl.readOnly = wasRo;
+  }
+
   try {
     if (prevActive && prevActive !== document.body && typeof prevActive.focus === 'function') {
       prevActive.focus({ preventScroll: true });
@@ -4598,31 +6264,115 @@ function copyText(text, okMsg, triggerBtn, sourceEl, emptyMsg) {
     toast(emptyMsg || 'Nothing to copy yet');
     return;
   }
-  const onSuccess = () => {
+  let settled = false;
+  const finishSuccess = () => {
+    if (settled) return;
+    settled = true;
     flashCopyBtn(triggerBtn, 'Copied', true);
     toast(okMsg || 'Copied');
   };
-  const runFallback = () => {
-    if (execCommandCopy(val)) {
-      onSuccess();
-      return;
-    }
+  const finishFailure = () => {
+    if (settled) return;
+    settled = true;
     const selected = selectSourceEl(sourceEl);
+    const hasShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
     flashCopyBtn(triggerBtn, selected ? 'Selected' : 'Copy failed', false);
-    toast(selected ? 'Selected. Tap Copy on your device.' : 'Copy blocked by browser');
+    toast(selected
+      ? (hasShare ? 'Selected. Tap Copy or use Share.' : 'Selected. Tap Copy on your device.')
+      : 'Copy blocked by browser');
   };
+
+  // 1) Synchronous copy INSIDE the click gesture BEFORE any await/Promise microtask.
+  const syncOk = execCommandCopy(val, sourceEl);
+
+  // 2) Same tick: also race navigator.clipboard.writeText with a 600ms timeout so hanging prompts never stall.
   if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    let timer = 0;
+    const timeoutP = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('clipboard_timeout')), 600);
+    });
     try {
-      navigator.clipboard.writeText(val).then(onSuccess).catch(runFallback);
+      Promise.race([Promise.resolve(navigator.clipboard.writeText(val)), timeoutP])
+        .then(() => {
+          clearTimeout(timer);
+          finishSuccess();
+        })
+        .catch(() => {
+          clearTimeout(timer);
+          if (syncOk) finishSuccess();
+          else finishFailure();
+        });
     } catch (_) {
-      runFallback();
+      clearTimeout(timer);
+      if (syncOk) finishSuccess();
+      else finishFailure();
     }
+  } else if (syncOk) {
+    finishSuccess();
   } else {
-    runFallback();
+    finishFailure();
   }
 }
 
+function shareText(payload, fallbackFn) {
+  if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') {
+    if (fallbackFn) fallbackFn();
+    return;
+  }
+  navigator.share(payload).catch((err) => {
+    if (err && err.name === 'AbortError') return;
+    if (fallbackFn) fallbackFn();
+  });
+}
+
 window.__ephCopyText = copyText;
+window.__ephShareText = shareText;
+window.__ephDrawQr = function (canvas, text) {
+  const m = qrEncode(TE.encode(text));
+  const pal = getQrPalette();
+  qrDraw(canvas, m, pal.fg, pal.bg);
+};
+
+// Unified bridge for v4 WASM + SPAKE2+ WS Relay controller
+window.__ephBridge = {
+  DEFAULT_RELAY_URL,
+  attachV4Transport(adapter) {
+    v4Transport = adapter;
+    ended = false;
+    liveLocked = false;
+    liveNuked = false;
+    peerOnline = Boolean(adapter.peerOnline);
+    transportLabel = adapter.transportLabel || 'E2EE Relay';
+    setPhase('live');
+    updateLiveChrome();
+    if (el.chatInput && !el.chatInput.disabled) el.chatInput.focus();
+  },
+  updateV4Status(patch) {
+    if (!v4Transport) return;
+    if (patch.peerOnline !== undefined) peerOnline = Boolean(patch.peerOnline);
+    if (patch.peerTyping !== undefined) peerTyping = Boolean(patch.peerTyping);
+    if (patch.transportLabel !== undefined) transportLabel = String(patch.transportLabel);
+    if (patch.locked) liveLocked = true;
+    updateLiveChrome();
+  },
+  receiveV4Obj(obj, meta) {
+    handleLiveObj(obj, meta);
+  },
+  onV4Nuke(reason) {
+    applyLiveBurn(reason || 'panic', false);
+  },
+  onV4Lock() {
+    applyLiveLock(false);
+  },
+  addSys,
+  toast,
+  waitChannelDrain,
+  setMode,
+  setRRole,
+  getPhase: () => phase,
+  isV4Active: () => Boolean(v4Transport),
+  getActiveTtl: () => activeTtl
+};
 
 // ---- updates (only ever started by a click) ----
 let update = null;
@@ -4638,13 +6388,14 @@ function updateCommand() {
 async function onCheckUpdate() {
   el.btnUpdate.disabled = true;
   el.updateResult.hidden = true;
-  el.updateState.textContent = 'Asking GitHub.';
+  el.updateState.textContent = 'Checking release manifest...';
   try {
     update = await checkForUpdate(APP_COMMIT);
+    const via = update.source === 'origin' ? 'verified manifest' : 'GitHub';
     if (update.upToDate) {
-      el.updateState.textContent = 'Up to date (' + APP_COMMIT + ').';
+      el.updateState.textContent = 'Up to date (' + APP_COMMIT + ', via ' + via + ').';
     } else {
-      el.updateState.textContent = 'Update available (' + update.commit + ').';
+      el.updateState.textContent = 'Update available (' + update.commit + ', via ' + via + ').';
       el.updateCmd.value = updateCommand();
       el.updateResult.hidden = false;
     }
@@ -4681,7 +6432,7 @@ async function handleHash() {
     try {
       const env = await openEnvelope(kf.wrapBytes, kf.sealedB64);
       await autoJoinFromEnv(env);
-    } catch (e) {
+    } catch (_) {
       toast('Could not open the invite link');
     }
     return;
@@ -4697,10 +6448,15 @@ async function boot() {
   document.documentElement.dataset.build = APP_VERSION + ' ' + APP_COMMIT;
   cacheEls();
   wireEvents();
+  if (el.relayUrl && !el.relayUrl.value.trim()) {
+    const qs = new URLSearchParams(location.search);
+    el.relayUrl.value = (qs.get('signal') || qs.get('relay') || DEFAULT_RELAY_URL).trim();
+  }
   if (el.buildShaStamp) el.buildShaStamp.textContent = APP_BUILD_SHA256;
   setPhase('forge');
-  el.btnLock.disabled = false;
-  el.btnBurn.disabled = false;
+  syncVisualViewport();
+  if (el.btnLock) el.btnLock.disabled = true;
+  if (el.btnBurn) el.btnBurn.disabled = true;
   await handleHash();
 }
 
