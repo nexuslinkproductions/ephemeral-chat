@@ -9,6 +9,10 @@
       {
         "name": "ROOM_RELAY",
         "class_name": "EphemeralRoomRelay"
+      },
+      {
+        "name": "NOTE_VAULT",
+        "class_name": "EphemeralNoteVault"
       }
     ]
   },
@@ -16,6 +20,10 @@
     {
       "tag": "v1",
       "new_sqlite_classes": ["EphemeralRoomRelay"]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": ["EphemeralNoteVault"]
     }
   ]
 }

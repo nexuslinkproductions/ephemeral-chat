@@ -7,6 +7,10 @@ import { DurableObject } from "cloudflare:workers";
 
 const TTL_MS = 300_000; // 5 minutes RAM-only TTL
 const MAX_HTTP_BODY = 16 * 1024;
+const MAX_NOTE_CIPHERTEXT_B64 = 6 * 1024 * 1024; // ~4.5 MB raw ciphertext max
+const NOTE_MIN_TTL_MS = 60 * 60 * 1000; // 1h
+const NOTE_MAX_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7d
+const NOTE_DEFAULT_TTL_MS = 24 * 60 * 60 * 1000; // 24h
 const MAX_WS_FRAME = 64 * 1024;
 const MAX_ICE_QUEUE = 64;
 const MAX_SPAKE_QUEUE = 16;
@@ -20,7 +24,7 @@ const DEFAULT_ICE_SERVERS = [
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, PUT, POST, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, X-Room-Token, X-Panic-Token",
+  "Access-Control-Allow-Headers": "Content-Type, X-Room-Token, X-Panic-Token, X-Owner-Token",
   "Cache-Control": "no-store",
   "X-Content-Type-Options": "nosniff"
 };
@@ -95,7 +99,9 @@ function makeRoom() {
     answer: null,
     hostIce: [],
     peerIce: [],
-    spakePending: []
+    spakePending: [],
+    lastPeerP1: null,
+    spakeCompleted: false
   };
 }
 
@@ -116,6 +122,8 @@ function wipeRoom(room) {
   room.hostIce.length = 0;
   room.peerIce.length = 0;
   room.spakePending.length = 0;
+  room.lastPeerP1 = null;
+  room.spakeCompleted = false;
   room.locked = true;
 }
 
@@ -360,7 +368,7 @@ export class EphemeralRoomRelay extends DurableObject {
     for (const s of remaining) safeWsSend(s.ws, leave);
 
     const room = this.rooms.get(slot);
-    if (room && remaining.length === 0 && !room.offer && !room.answer) {
+    if (room && remaining.length === 0 && !room.offer && !room.answer && !room.lastPeerP1) {
       wipeRoom(room);
       this.rooms.delete(slot);
     }
@@ -398,6 +406,8 @@ export class EphemeralRoomRelay extends DurableObject {
         return;
       }
       const role = msg.role === "host" ? "host" : "peer";
+      const clientId = typeof msg.clientId === "string" ? msg.clientId.slice(0, 64) : "";
+      const resumeTok = typeof msg.token === "string" ? msg.token : "";
       if (meta.room && meta.room !== roomSlot) this.cleanupSocket(ws);
 
       const room = this.getOrCreateRoom(roomSlot);
@@ -405,35 +415,68 @@ export class EphemeralRoomRelay extends DurableObject {
         safeWsSend(ws, JSON.stringify({ type: "error", error: "room_locked" }));
         return;
       }
-      const existingSockets = this.getRoomSockets(roomSlot).filter((s) => s.meta.subId !== meta.subId);
+
+      // Deduplicate stale zombie sockets strictly bound to the matching role + token (or same clientId).
+      const allOther = this.getRoomSockets(roomSlot).filter((s) => s.meta.subId !== meta.subId);
+      const roleTokenMatch = role === "host"
+        ? Boolean(resumeTok && room.creatorToken && ctEq(room.creatorToken, resumeTok))
+        : Boolean(resumeTok && room.peerToken && ctEq(room.peerToken, resumeTok));
+      if (resumeTok && !roleTokenMatch && (room.creatorToken || room.peerToken)) {
+        safeWsSend(ws, JSON.stringify({ type: "error", error: "unauthorized_resume" }));
+        return;
+      }
+      const validResume = roleTokenMatch;
+      const existingSockets = [];
+      for (const s of allOther) {
+        const sameClient = Boolean(clientId && s.meta.clientId && s.meta.clientId === clientId && s.meta.role === role);
+        const replaceSameRole = Boolean(validResume && s.meta.role === role);
+        if (sameClient || replaceSameRole) {
+          s.ws.serializeAttachment({ subId: s.meta.subId, room: "", role: "", clientId: "" });
+          try { s.ws.close(1000, "replaced"); } catch (_) {}
+        } else {
+          existingSockets.push(s);
+        }
+      }
+
       if (existingSockets.length >= MAX_PEERS_PER_ROOM) {
         safeWsSend(ws, JSON.stringify({ type: "error", error: "room_full" }));
         return;
       }
 
-      const issued = newToken();
-      if (role === "host" && !room.creatorToken) room.creatorToken = issued;
-      else if (!room.peerToken) room.peerToken = issued;
+      const hasOtherSameRole = existingSockets.some((s) => s.meta.role === role);
+      let issued = newToken();
+      if (validResume) {
+        issued = resumeTok;
+      } else if (role === "host") {
+        if (!hasOtherSameRole) room.creatorToken = issued;
+      } else {
+        if (!hasOtherSameRole) room.peerToken = issued;
+      }
 
-      ws.serializeAttachment({ subId: meta.subId, room: roomSlot, role });
+      ws.serializeAttachment({ subId: meta.subId, room: roomSlot, role, clientId });
       const peersCount = existingSockets.length + 1;
+      const peerPresent = existingSockets.some((s) => s.meta.role && s.meta.role !== role);
 
       const notice = JSON.stringify({
         type: "peer-joined",
         room: roomSlot,
         role,
-        peers: peersCount
+        peers: peersCount,
+        peerPresent: true
       });
-      for (const s of existingSockets) safeWsSend(s.ws, notice);
+      for (const s of existingSockets) {
+        if (s.meta.role !== role) safeWsSend(s.ws, notice);
+      }
 
       const qIce = role === "peer" ? room.hostIce.splice(0) : room.peerIce.splice(0);
-      const qSpake = peersCount >= 2 ? room.spakePending.splice(0) : [];
+      const qSpake = peerPresent ? room.spakePending.splice(0) : [];
 
       safeWsSend(ws, JSON.stringify({
         type: "joined",
         room: roomSlot,
         role,
         peers: peersCount,
+        peerPresent,
         locked: room.locked,
         token: issued,
         iceServers: DEFAULT_ICE_SERVERS,
@@ -460,16 +503,30 @@ export class EphemeralRoomRelay extends DurableObject {
         } catch (_) {}
       }
 
+      // Deterministic host-resume replay: if peer already sent SPAKE2+ p1 while host was suspended.
+      if (role === "host" && room.lastPeerP1 && !room.spakeCompleted) {
+        safeWsSend(ws, JSON.stringify({
+          type: "spake",
+          room: roomSlot,
+          role: "peer",
+          step: room.lastPeerP1.step,
+          payload: room.lastPeerP1.payload
+        }));
+      }
+
       for (const cand of qIce) {
         safeWsSend(ws, JSON.stringify({ type: "ice", room: roomSlot, candidate: cand }));
       }
       for (const item of qSpake) {
-        safeWsSend(ws, JSON.stringify({
-          type: "spake",
-          room: roomSlot,
-          step: item.step,
-          payload: item.payload
-        }));
+        if (item.fromRole !== role) {
+          safeWsSend(ws, JSON.stringify({
+            type: "spake",
+            room: roomSlot,
+            role: item.fromRole || "",
+            step: item.step,
+            payload: item.payload
+          }));
+        }
       }
       return;
     }
@@ -520,6 +577,14 @@ export class EphemeralRoomRelay extends DurableObject {
     if (msgType === "spake") {
       if (!msg.payload) return;
       const step = typeof msg.step === "string" ? msg.step : "p1";
+      const isPeerP1 = step === "p1" && myRole === "peer";
+      if (isPeerP1) {
+        room.lastPeerP1 = { step, payload: msg.payload, ts: Date.now() };
+        room.spakeCompleted = false;
+      } else if (step === "confirm") {
+        room.spakeCompleted = true;
+        room.lastPeerP1 = null;
+      }
       const push = JSON.stringify({
         type: "spake",
         room: joinedRoom,
@@ -528,8 +593,9 @@ export class EphemeralRoomRelay extends DurableObject {
         payload: msg.payload
       });
       const delivered = this.sendToOthers(joinedRoom, meta.subId, push);
-      if (delivered === 0 && room.spakePending.length < MAX_SPAKE_QUEUE) {
-        room.spakePending.push({ step, payload: msg.payload });
+      // Peer p1 is persisted strictly in room.lastPeerP1 to prevent duplicate replay on host resume.
+      if (!isPeerP1 && delivered === 0 && room.spakePending.length < MAX_SPAKE_QUEUE) {
+        room.spakePending.push({ fromRole: myRole, step, payload: msg.payload });
       }
       return;
     }
@@ -599,6 +665,183 @@ export class EphemeralRoomRelay extends DurableObject {
   }
 }
 
+function validateNoteId(id) {
+  return typeof id === "string" && /^[0-9a-zA-Z_-]{16,64}$/.test(id);
+}
+
+function newNoteId() {
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  let out = "";
+  for (let i = 0; i < b.length; i++) out += b[i].toString(16).padStart(2, "0");
+  return out;
+}
+
+// Durable Object specifically for One-Sided Sealed Notes (Privnote+ style).
+// Chatrooms in EphemeralRoomRelay remain strictly zero-disk RAM-only; EphemeralNoteVault
+// stores ONLY opaque client-side AES-256-GCM ciphertext with automatic alarm() wipe.
+export class EphemeralNoteVault extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+  }
+
+  async alarm() {
+    await this.ctx.storage.deleteAll();
+  }
+
+  async readRecord() {
+    const rec = await this.ctx.storage.get("note");
+    if (!rec) return null;
+    if (Date.now() >= rec.expiresAt) {
+      await this.ctx.storage.deleteAll();
+      return null;
+    }
+    return rec;
+  }
+
+  async fetch(request) {
+    if (request.method === "OPTIONS") return emptyResponse(204);
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    // POST /api/note (create opaque sealed note)
+    if (path === "/api/note" && request.method === "POST") {
+      const existing = await this.readRecord();
+      if (existing) return jsonResponse({ error: "note_exists" }, 409);
+      let body;
+      try { body = await request.json(); } catch (_) { return jsonResponse({ error: "bad_json" }, 400); }
+      if (!body || typeof body !== "object") return jsonResponse({ error: "bad_shape" }, 400);
+      const ct = typeof body.ciphertextB64 === "string" ? body.ciphertextB64 : "";
+      const iv = typeof body.ivB64 === "string" ? body.ivB64 : "";
+      if (!isValidB64Url(ct) || !isValidB64Url(iv)) return jsonResponse({ error: "bad_b64url" }, 400);
+      if (ct.length < 16 || ct.length > MAX_NOTE_CIPHERTEXT_B64) return jsonResponse({ error: "bad_ct_len" }, 413);
+      const ivLen = b64UrlByteLen(iv);
+      if (ivLen < 12 || ivLen > 64) return jsonResponse({ error: "bad_iv_len" }, 400);
+
+      let ttlMs = Number(body.ttlMs);
+      if (!Number.isFinite(ttlMs) || ttlMs <= 0) ttlMs = NOTE_DEFAULT_TTL_MS;
+      ttlMs = Math.max(NOTE_MIN_TTL_MS, Math.min(NOTE_MAX_TTL_MS, Math.floor(ttlMs)));
+
+      const now = Date.now();
+      const expiresAt = now + ttlMs;
+      const noteId = typeof body._noteId === "string" && validateNoteId(body._noteId) ? body._noteId : newNoteId();
+      const ownerToken = newToken();
+      const burnOnRead = body.burnOnRead !== false;
+      const allowChatStart = body.allowChatStart !== false;
+      const hasAttachment = Boolean(body.hasAttachment);
+      const senderRoomCode = typeof body.senderRoomCode === "string" ? body.senderRoomCode.slice(0, 80) : "";
+
+      const rec = {
+        noteId,
+        ownerToken,
+        status: "sealed",
+        createdAt: now,
+        expiresAt,
+        readAt: null,
+        chatStartedAt: null,
+        burnOnRead,
+        allowChatStart,
+        hasAttachment,
+        senderRoomCode,
+        ciphertextB64: ct,
+        ivB64: iv
+      };
+      await this.ctx.storage.put("note", rec);
+      await this.ctx.storage.setAlarm(expiresAt);
+      return jsonResponse({
+        ok: true,
+        noteId,
+        expiresAt,
+        ownerToken,
+        status: "sealed",
+        burnOnRead,
+        allowChatStart
+      }, 201);
+    }
+
+    const m = path.match(/^\/api\/note\/([0-9a-zA-Z_-]{16,64})(?:\/(meta|consume|chat-signal))?$/);
+    if (!m) return jsonResponse({ error: "not_found" }, 404);
+    const action = m[2] || "";
+
+    // GET /api/note/:id/meta (NON-DESTRUCTIVE peek for link preview bots & sender status poll)
+    if (action === "meta" && request.method === "GET") {
+      const rec = await this.readRecord();
+      if (!rec) {
+        return jsonResponse({ exists: false, status: "expired" }, 404);
+      }
+      return jsonResponse({
+        exists: true,
+        noteId: rec.noteId,
+        status: rec.status,
+        createdAt: rec.createdAt,
+        expiresAt: rec.expiresAt,
+        readAt: rec.readAt,
+        chatStartedAt: rec.chatStartedAt,
+        burnOnRead: rec.burnOnRead,
+        allowChatStart: rec.allowChatStart,
+        hasAttachment: rec.hasAttachment
+      });
+    }
+
+    // POST /api/note/:id/consume (ONLY on explicit human confirmation click)
+    if (action === "consume" && request.method === "POST") {
+      const rec = await this.readRecord();
+      if (!rec) {
+        return jsonResponse({ error: "expired", status: "expired" }, 410);
+      }
+      if (!rec.ciphertextB64 || !rec.ivB64 || (rec.burnOnRead && rec.status === "read")) {
+        return jsonResponse({
+          error: "already_read",
+          status: rec.status || "read",
+          readAt: rec.readAt,
+          expiresAt: rec.expiresAt
+        }, 410);
+      }
+      const payload = {
+        ok: true,
+        noteId: rec.noteId,
+        ciphertextB64: rec.ciphertextB64,
+        ivB64: rec.ivB64,
+        expiresAt: rec.expiresAt,
+        burnOnRead: rec.burnOnRead,
+        allowChatStart: rec.allowChatStart,
+        hasAttachment: rec.hasAttachment,
+        burnedNow: rec.burnOnRead
+      };
+      if (rec.burnOnRead) {
+        rec.ciphertextB64 = null;
+        rec.ivB64 = null;
+        rec.status = "read";
+        rec.readAt = Date.now();
+        await this.ctx.storage.put("note", rec);
+      }
+      return jsonResponse(payload);
+    }
+
+    // POST /api/note/:id/chat-signal (marks chat_started so sender sees prompt to join live)
+    if (action === "chat-signal" && request.method === "POST") {
+      const rec = await this.readRecord();
+      if (!rec) return jsonResponse({ error: "expired", status: "expired" }, 404);
+      rec.status = "chat_started";
+      rec.chatStartedAt = Date.now();
+      await this.ctx.storage.put("note", rec);
+      return jsonResponse({ ok: true, status: "chat_started", chatStartedAt: rec.chatStartedAt });
+    }
+
+    // DELETE /api/note/:id (requires X-Owner-Token)
+    if (action === "" && request.method === "DELETE") {
+      const rec = await this.readRecord();
+      if (!rec) return jsonResponse({ error: "not_found" }, 404);
+      const tok = request.headers.get("x-owner-token") || "";
+      if (!tok || !ctEq(rec.ownerToken, tok)) return jsonResponse({ error: "forbidden" }, 403);
+      await this.ctx.storage.deleteAll();
+      return jsonResponse({ ok: true, revoked: true });
+    }
+
+    return jsonResponse({ error: "method_not_allowed" }, 405);
+  }
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
@@ -615,8 +858,34 @@ export default {
         zeroDisk: true,
         ttlSec: Math.floor(TTL_MS / 1000),
         spake2p: true,
-        trickleIce: true
+        trickleIce: true,
+        sealedNotes: Boolean(env.NOTE_VAULT)
       });
+    }
+
+    // One-Sided Sealed Note routes (/api/note, /api/note/:id/{meta,consume,chat-signal})
+    if (path === "/api/note" && request.method === "POST") {
+      if (!env.NOTE_VAULT) return jsonResponse({ error: "note_vault_unavailable" }, 503);
+      const noteId = newNoteId();
+      const rawBody = await request.text();
+      if (rawBody.length > MAX_NOTE_CIPHERTEXT_B64 + 8192) return jsonResponse({ error: "too_large" }, 413);
+      let parsed;
+      try { parsed = JSON.parse(rawBody); } catch (_) { return jsonResponse({ error: "bad_json" }, 400); }
+      parsed._noteId = noteId;
+      const stub = env.NOTE_VAULT.get(env.NOTE_VAULT.idFromName("note:" + noteId));
+      return stub.fetch(new Request(url.toString(), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsed)
+      }));
+    }
+
+    const nm = path.match(/^\/api\/note\/([0-9a-zA-Z_-]{16,64})(?:\/(meta|consume|chat-signal))?$/);
+    if (nm) {
+      if (!env.NOTE_VAULT) return jsonResponse({ error: "note_vault_unavailable" }, 503);
+      const noteId = nm[1];
+      const stub = env.NOTE_VAULT.get(env.NOTE_VAULT.idFromName("note:" + noteId));
+      return stub.fetch(request);
     }
 
     if (path === "/ice") {

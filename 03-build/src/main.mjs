@@ -24,10 +24,15 @@ const DEFAULT_RELAY_URL = 'https://ephemeral-relay.aleksbusiness1.workers.dev';
 
 const VPS_CHARS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const PEER_CFG = { iceCandidatePoolSize: 2 };
-const CHUNK_SIZE = 16 * 1024;
+const CHUNK_SIZE = 64 * 1024;
+const CHUNK_SIZE_MAX = 128 * 1024;
+const WS_CHUNK_SIZE = 32 * 1024;
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
-const DC_MAX_BUFFERED = 256 * 1024;
-const DC_LOW_THRESHOLD = 64 * 1024;
+const DC_MAX_BUFFERED = 2 * 1024 * 1024;
+const DC_LOW_THRESHOLD = 512 * 1024;
+const ENCRYPT_PIPELINE = 6;
+const EPHB_MAGIC = [0x45, 0x50, 0x48, 0x42]; // "EPHB" raw binary chunk header
+const EPHB_HDR_LEN = 32; // 20B header + 12B AES-GCM IV
 
 // ---- session state ----
 let phase = 'forge';
@@ -75,6 +80,9 @@ let peerTypingClearTimer = 0;
 let localTypingTimer = 0;
 let lastLocalTypingSent = 0;
 const pendingTransfers = new Map();
+const pendingBinaryStreams = new Map();
+const orphanBinaryChunks = new Map();
+let nextStreamSeq = 1;
 let sessionObjectUrls = [];
 const activeBurnTimers = new Set();
 
@@ -102,17 +110,28 @@ let pendingBannerFileId = '';
 const dlRequestQueue = [];
 
 let shieldActive = false;
+let shieldEnabled = true;
+let blurPeekEnabled = false;
 let shieldHoldLocked = false;
 let shieldEventCount = 0;
 let peerAlertCount = 0;
 let lastCaptureAlertAt = 0;
 let lastLocalShieldAt = 0;
 let lastLocalShieldReason = '';
+let suppressShieldUntil = 0;
 let shieldEvents = [];
 let lastShieldWatermarkKey = '';
 
+// ---- viewport lock & jitter-free composer resize state ----
+let vvRaf = 0;
+let lastVvH = 0;
+let lastVvTop = 0;
+let lastKbOpen = false;
+let lastComposerH = 38;
+let composerMirror = null;
+
 // ---- replies, reactions & emoji picker state ----
-const QUICK_EMOJIS = ['👍', '❤️', '😂', '🔥', '👀'];
+const QUICK_EMOJIS = ['👍', '❤️', '😂', '🔥', '😮', '👀'];
 const MORE_EMOJIS = ['🎉', '🙌', '🤝', '💯', '✨', '😎', '🤔', '😢', '👏', '🙏', '⚡', '🔒'];
 const COMPOSER_EMOJIS = [
   '👍', '❤️', '😂', '🔥', '👀', '✨', '😊', '😎',
@@ -161,7 +180,7 @@ function cacheEls() {
     'dlRequestBanner', 'dlRequestText', 'dlReqAllowBtn', 'dlReqDenyBtn', 'dlReqDismissBtn',
     'v4VerifyPill', 'v4VerifyLabel', 'safetyModal', 'safetyModalTitle', 'safetyModalDesc', 'safetySasGrid', 'safetyCopyBtn', 'safetyConfirmBtn', 'safetyCloseBtn',
     'roomAgreementModal', 'roomAgreementList', 'roomAgreementNote', 'btnAgreeRules', 'btnDeclineRules',
-    'shieldModal', 'shieldLocalCount', 'shieldPeerCount', 'shieldVaultCount', 'shieldRulesSummary', 'shieldModalClose',
+    'shieldModal', 'shieldLocalCount', 'shieldPeerCount', 'shieldVaultCount', 'shieldRulesSummary', 'shieldModalClose', 'btnToggleRoomShield', 'btnToggleBlurPeek',
     'vaultPreviewModal', 'vaultPreviewName', 'vaultPreviewType', 'vaultPreviewSize', 'vaultZoomGroup', 'vaultZoomOut', 'vaultZoomVal', 'vaultZoomIn', 'vaultPreviewAction', 'vaultPreviewClose', 'vaultPreviewStage', 'vaultPreviewFoot',
     'roomPrivacyCurtain', 'curtainReason', 'btnCurtainReturn',
     'v4ToolsToggle', 'v4TtlPill', 'v4ToolsTray', 'v4TtlSelect',
@@ -169,6 +188,7 @@ function cacheEls() {
     'v4NukeBanner', 'v4NukeText', 'v4NewRoomBtn',
     'v4FileBtn', 'v4FileInput', 'v4VoiceBtn', 'v4FileProgress',
     'liveTransferBar', 'liveTransferFill', 'liveVoiceBar', 'voiceRecTimer', 'voiceCancelBtn', 'voiceSendBtn',
+    'v4TypingIndicator',
     'replyComposeBar', 'replyComposeWho', 'replyComposeText', 'replyCancelBtn',
     'emojiPickerBar', 'btnEmojiPicker',
     'v4DropOverlay', 'v4QrModal', 'v4QrTitle', 'v4QrDesc', 'v4TransferQr', 'v4TransferLink', 'v4QrCopy', 'v4QrShare', 'v4QrClose'
@@ -176,25 +196,46 @@ function cacheEls() {
   for (const id of ids) el[id] = $(id);
 }
 
-// ---- visualViewport live shell lock ----
-function syncVisualViewport() {
+// ---- rAF-coalesced visualViewport live shell lock (zero keystroke jump) ----
+function applyVisualViewportSync() {
+  vvRaf = 0;
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   const vv = window.visualViewport;
-  const vh = vv ? Math.round(vv.height) : window.innerHeight;
-  const vtop = vv ? Math.round(vv.offsetTop) : 0;
-  if (vh > 100) {
+  const rawH = vv ? vv.height : window.innerHeight;
+  const rawTop = vv ? vv.offsetTop : 0;
+  const vh = Math.round(rawH);
+  const vtop = Math.max(0, Math.round(rawTop));
+
+  // Ignore < 2px sub-pixel micro-jitter from WebKit toolbar/caret animations.
+  if (vh > 100 && Math.abs(vh - lastVvH) >= 2) {
+    lastVvH = vh;
+    document.documentElement.style.setProperty('--vvh', vh + 'px');
     document.documentElement.style.setProperty('--app-vh', vh + 'px');
+  }
+  if (Math.abs(vtop - lastVvTop) >= 2 || (lastVvTop === 0 && vtop === 0)) {
+    lastVvTop = vtop;
+    document.documentElement.style.setProperty('--vv-top', vtop + 'px');
     document.documentElement.style.setProperty('--app-vtop', vtop + 'px');
   }
-  if (phase === 'live') {
-    if (window.scrollY !== 0) {
-      try { window.scrollTo(0, 0); } catch (_) {}
-    }
-    const log = el.chatLog;
-    if (log && log.scrollHeight - log.scrollTop - log.clientHeight < 140) {
-      log.scrollTop = log.scrollHeight;
+
+  const kbOpen = phase === 'live' && Boolean(vv && (window.innerHeight - vv.height > 120));
+  if (kbOpen !== lastKbOpen) {
+    lastKbOpen = kbOpen;
+    document.body.classList.toggle('kb-open', kbOpen);
+    if (kbOpen) {
+      suppressShieldTemp(1200);
+      const log = el.chatLog;
+      if (log && log.scrollHeight - log.scrollTop - log.clientHeight < 160) {
+        log.scrollTop = log.scrollHeight;
+      }
     }
   }
+}
+
+function syncVisualViewport() {
+  if (typeof window === 'undefined') return;
+  if (vvRaf) return;
+  vvRaf = window.requestAnimationFrame(applyVisualViewportSync);
 }
 
 // ---- stage machine ----
@@ -202,9 +243,9 @@ function setPhase(p) {
   phase = p;
   document.documentElement.dataset.phase = p;
   document.body.classList.toggle('phase-live', p === 'live');
-  const map = { forge: 'stageForge', verify: 'stageVerify', live: 'stageLive' };
+  const map = { forge: 'stageForge', verify: 'stageVerify', live: 'stageLive', note: 'stageNote' };
   for (const key of Object.keys(map)) {
-    const sec = el[map[key]];
+    const sec = el[map[key]] || document.getElementById(map[key]);
     if (sec) sec.hidden = key !== p;
   }
   if (p === 'verify' || p === 'live') {
@@ -258,9 +299,13 @@ function updateLiveChrome() {
   if (el.v4PresenceText) {
     if (liveNuked) el.v4PresenceText.textContent = 'Room burned';
     else if (liveLocked) el.v4PresenceText.textContent = 'Room locked';
-    else if (peerTyping) el.v4PresenceText.textContent = 'Peer typing...';
     else if (peerOnline) el.v4PresenceText.textContent = 'Peer online';
     else el.v4PresenceText.textContent = 'Waiting for peer';
+  }
+  if (el.v4TypingIndicator) {
+    const showTyping = Boolean(peerTyping && !liveLocked && !liveNuked && phase === 'live');
+    el.v4TypingIndicator.classList.toggle('is-visible', showTyping);
+    el.v4TypingIndicator.setAttribute('aria-hidden', showTyping ? 'false' : 'true');
   }
   if (el.v4TransportTag) {
     if (liveNuked) el.v4TransportTag.textContent = 'Wiped';
@@ -279,7 +324,18 @@ function updateLiveChrome() {
     document.body.classList.toggle('awaiting-agreement', awaitingRulesAgreement && phase === 'live' && !liveNuked);
   }
   if (el.v4ShieldLabel) {
-    el.v4ShieldLabel.textContent = shieldEventCount > 0 ? ('Protected ' + shieldEventCount) : 'Protected';
+    if (!shieldEnabled) el.v4ShieldLabel.textContent = 'Shield off';
+    else el.v4ShieldLabel.textContent = shieldEventCount > 0 ? ('Protected ' + shieldEventCount) : 'Protected';
+  }
+  if (el.v4ShieldPill) {
+    el.v4ShieldPill.dataset.armed = shieldEnabled ? 'true' : 'false';
+    el.v4ShieldPill.classList.toggle('is-alert', shieldEnabled && (shieldEventCount > 0 || peerAlertCount > 0));
+  }
+  if (el.btnToggleRoomShield) el.btnToggleRoomShield.setAttribute('aria-pressed', shieldEnabled ? 'true' : 'false');
+  if (el.btnToggleBlurPeek) el.btnToggleBlurPeek.setAttribute('aria-pressed', blurPeekEnabled ? 'true' : 'false');
+  if (typeof document !== 'undefined' && document.body) {
+    document.body.classList.toggle('room-shield-active', shieldActive && shieldEnabled);
+    document.body.classList.toggle('shield-blur-peek', shieldActive && blurPeekEnabled);
   }
   updateSafetyPill();
 }
@@ -412,6 +468,7 @@ async function waitChannelDrain(channel) {
 
 function bindChannel(ch) {
   dc = ch;
+  try { ch.binaryType = 'arraybuffer'; } catch (_) {}
   ch.onopen = () => {
     peerOnline = true;
     transportLabel = 'P2P Direct';
@@ -434,7 +491,13 @@ function bindChannel(ch) {
     updateLiveChrome();
     if (el.chatInput && !el.chatInput.disabled) el.chatInput.focus();
   };
-  ch.onmessage = (ev) => onFrame(ev.data);
+  ch.onmessage = (ev) => {
+    if (ev.data instanceof ArrayBuffer) {
+      receiveBinaryFrame(ev.data);
+      return;
+    }
+    onFrame(ev.data);
+  };
   ch.onclose = () => {
     peerOnline = false;
     peerTyping = false;
@@ -575,9 +638,27 @@ function showTransferProgress(label, pct) {
 }
 
 // ---- rendering, replies, reactions & emoji picker ----
+function clampQuickBarToViewport(bar) {
+  if (!bar || bar.hidden) return;
+  bar.style.setProperty('--qb-shift', '0px');
+  requestAnimationFrame(() => {
+    if (!bar || bar.hidden) return;
+    const r = bar.getBoundingClientRect();
+    const vw = window.innerWidth || 390;
+    const pad = 12;
+    let shift = 0;
+    if (r.left < pad) shift = pad - r.left;
+    else if (r.right > vw - pad) shift = (vw - pad) - r.right;
+    if (Math.abs(shift) > 0.5) {
+      bar.style.setProperty('--qb-shift', Math.round(shift) + 'px');
+    }
+  });
+}
+
 function closeQuickBar() {
   if (openQuickBarEl) {
     openQuickBarEl.hidden = true;
+    openQuickBarEl.style.setProperty('--qb-shift', '0px');
     const more = openQuickBarEl.parentElement && openQuickBarEl.parentElement.querySelector('.quick-more-strip');
     if (more) more.hidden = true;
     openQuickBarEl = null;
@@ -697,8 +778,8 @@ function addBubble(opts) {
   const actHint = document.createElement('button');
   actHint.type = 'button';
   actHint.className = 'msg-act-hint';
-  actHint.textContent = '⋯';
   actHint.setAttribute('aria-label', 'Reply or react');
+  actHint.innerHTML = '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>';
   meta.appendChild(actHint);
 
   let ttlSpan = null;
@@ -754,7 +835,9 @@ function addBubble(opts) {
   const replyBtn = document.createElement('button');
   replyBtn.type = 'button';
   replyBtn.className = 'quick-reply-btn';
-  replyBtn.textContent = 'Reply';
+  replyBtn.setAttribute('aria-label', 'Reply');
+  replyBtn.title = 'Reply';
+  replyBtn.innerHTML = '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>';
   replyBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     setPendingReply({ id: msgId, who: whoLabel, text: snippet });
@@ -809,6 +892,7 @@ function addBubble(opts) {
     if (opening) {
       quickBar.hidden = false;
       openQuickBarEl = quickBar;
+      clampQuickBarToViewport(quickBar);
     }
   };
   actHint.addEventListener('click', toggleQuick);
@@ -816,6 +900,14 @@ function addBubble(opts) {
     if (e.target && e.target.closest && e.target.closest('a, audio, video, button, canvas, .vault-media-shell, .vault-req-bar, .msg-reply-quote, .msg-act-hint')) return;
     toggleQuick(e);
   });
+
+  // Hold-to-Peek reveal handlers when Blur Shield is enabled
+  const startPeek = () => { if (blurPeekEnabled) wrap.classList.add('is-peeking'); };
+  const stopPeek = () => { wrap.classList.remove('is-peeking'); };
+  wrap.addEventListener('pointerdown', startPeek);
+  wrap.addEventListener('pointerup', stopPeek);
+  wrap.addEventListener('pointercancel', stopPeek);
+  wrap.addEventListener('pointerleave', stopPeek);
 
   wrap.appendChild(div);
   wrap.appendChild(reactRow);
@@ -858,9 +950,13 @@ function handleLiveObj(obj, meta) {
       peerTypingClearTimer = setTimeout(() => {
         peerTyping = false;
         updateLiveChrome();
-      }, 2800);
+      }, 3500);
     }
     updateLiveChrome();
+  } else if (obj.t === 'file-meta') {
+    handleIncomingFileMeta(obj, seq, crcHex);
+  } else if (obj.t === 'shield-state') {
+    handleIncomingShieldState(obj);
   } else if (obj.t === 'voice') {
     // Legacy single-frame voice support
     try {
@@ -964,7 +1060,7 @@ function handleLiveObj(obj, meta) {
     handleIncomingDlRes(obj);
   } else if (obj.t === 'dl-used') {
     handleIncomingDlUsed(obj);
-  } else if (obj.t === 'capture-alert') {
+  } else if (obj.t === 'capture-alert' || obj.t === 'screenshot_shield_event') {
     handleIncomingCaptureAlert(obj);
   }
 }
@@ -998,15 +1094,158 @@ function maybeUnlock() {
   if (el.chatInput && !el.chatInput.disabled) el.chatInput.focus();
 }
 
-// ---- unified chunked file & image transfer ----
+// ---- 10x faster pipelined raw binary EPHB file & image streaming ----
+function pickActiveChunkSize() {
+  const activePc = (v4Transport && v4Transport.getPc) ? v4Transport.getPc() : pc;
+  const maxMsg = activePc && activePc.sctp && activePc.sctp.maxMessageSize ? activePc.sctp.maxMessageSize : 0;
+  if (maxMsg >= 262144) return CHUNK_SIZE_MAX;
+  return CHUNK_SIZE;
+}
+
+function getActiveDataChannel() {
+  if (v4Transport && v4Transport.getDc) return v4Transport.getDc();
+  return (dc && dc.readyState === 'open') ? dc : null;
+}
+
+function packEphbFrame(dir, streamId, chunkIdx, totalChunks, iv, ctBytes) {
+  const out = new Uint8Array(EPHB_HDR_LEN + ctBytes.length);
+  const dv = new DataView(out.buffer);
+  out[0] = EPHB_MAGIC[0]; out[1] = EPHB_MAGIC[1]; out[2] = EPHB_MAGIC[2]; out[3] = EPHB_MAGIC[3];
+  out[4] = 1; // version
+  out[5] = 0; // flags
+  dv.setUint16(6, dir & 0xffff, true);
+  dv.setUint32(8, streamId >>> 0, true);
+  dv.setUint32(12, chunkIdx >>> 0, true);
+  dv.setUint32(16, totalChunks >>> 0, true);
+  out.set(iv, 20);
+  out.set(ctBytes, EPHB_HDR_LEN);
+  return out.buffer;
+}
+
+function ephbAad(dir, streamId, chunkIdx, totalChunks) {
+  return TE.encode('EPHB|' + dir + '|' + (streamId >>> 0) + '|' + (chunkIdx >>> 0) + '|' + (totalChunks >>> 0));
+}
+
+async function handleIncomingFileMeta(obj, seq, crcHex) {
+  try {
+    const streamId = Number(obj.streamId) >>> 0;
+    const total = Math.max(1, Number(obj.total) || 1);
+    const size = Math.max(0, Number(obj.size) || 0);
+    const chunkSize = Math.max(1024, Number(obj.chunkSize) || CHUNK_SIZE);
+    const rawFk = ub64u(obj.fk);
+    const fileKey = await crypto.subtle.importKey('raw', rawFk, { name: 'AES-GCM' }, false, ['decrypt']);
+    try { rawFk.fill(0); } catch (_) {}
+    const entry = {
+      streamId,
+      msgId: obj.msgId ? String(obj.msgId) : ('m' + randHex(4)),
+      kind: obj.kind === 'voice' ? 'voice' : 'file',
+      name: String(obj.name || 'file.bin'),
+      mime: String(obj.mime || 'application/octet-stream'),
+      dur: Number(obj.dur || 0),
+      total,
+      size,
+      chunkSize,
+      dir: Number(obj.dir || 0),
+      ttl: Number(obj.ttl || 0),
+      fileKey,
+      buf: new Uint8Array(size),
+      seen: new Uint8Array(total),
+      got: 0,
+      bytesGot: 0,
+      startedAt: performance.now(),
+      seq,
+      crcHex
+    };
+    pendingBinaryStreams.set(streamId, entry);
+    const orphans = orphanBinaryChunks.get(streamId);
+    if (orphans && orphans.length) {
+      orphanBinaryChunks.delete(streamId);
+      for (const b of orphans) await receiveBinaryFrame(b);
+    }
+  } catch (_) {
+    addSys('Failed to initialize incoming binary transfer.');
+  }
+}
+
+async function receiveBinaryFrame(arrayBuf) {
+  if (!(arrayBuf instanceof ArrayBuffer) || arrayBuf.byteLength < EPHB_HDR_LEN + 16) return;
+  const u = new Uint8Array(arrayBuf);
+  if (u[0] !== EPHB_MAGIC[0] || u[1] !== EPHB_MAGIC[1] || u[2] !== EPHB_MAGIC[2] || u[3] !== EPHB_MAGIC[3]) return;
+  if (u[4] !== 1) return;
+  const dv = new DataView(arrayBuf);
+  const dir = dv.getUint16(6, true);
+  const streamId = dv.getUint32(8, true);
+  const chunkIdx = dv.getUint32(12, true);
+  const total = dv.getUint32(16, true);
+  const entry = pendingBinaryStreams.get(streamId);
+  if (!entry) {
+    let q = orphanBinaryChunks.get(streamId);
+    if (!q) { q = []; orphanBinaryChunks.set(streamId, q); }
+    if (q.length < 256) q.push(arrayBuf);
+    return;
+  }
+  if (chunkIdx >= entry.total || total !== entry.total || entry.seen[chunkIdx]) return;
+  try {
+    const iv = u.subarray(20, EPHB_HDR_LEN);
+    const ct = u.subarray(EPHB_HDR_LEN);
+    const aad = ephbAad(dir, streamId, chunkIdx, total);
+    const pt = new Uint8Array(await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv, additionalData: aad }, entry.fileKey, ct
+    ));
+    const offset = chunkIdx * entry.chunkSize;
+    if (offset + pt.length <= entry.buf.length) {
+      entry.buf.set(pt, offset);
+    }
+    entry.seen[chunkIdx] = 1;
+    entry.got += 1;
+    entry.bytesGot += pt.length;
+    const elapsedSec = Math.max(0.001, (performance.now() - entry.startedAt) / 1000);
+    const mbps = (entry.bytesGot / (1024 * 1024)) / elapsedSec;
+    const pct = Math.round((entry.got / entry.total) * 100);
+    if (entry.got < entry.total) {
+      showTransferProgress('Receiving ' + entry.name + ' ' + pct + '% (' + mbps.toFixed(1) + ' MB/s)', pct);
+      return;
+    }
+    showTransferProgress('', 0);
+    pendingBinaryStreams.delete(streamId);
+    if (entry.kind === 'voice') {
+      addBubble({
+        id: entry.msgId, mine: false, kind: 'voice', bytes: entry.buf,
+        mime: entry.mime, fileName: entry.name, durationMs: entry.dur || 1000,
+        ttlSec: entry.ttl, seq: entry.seq, crcHex: entry.crcHex
+      });
+    } else {
+      addBubble({
+        id: entry.msgId, mine: false, kind: 'file', bytes: entry.buf,
+        fileName: entry.name, mime: entry.mime, ttlSec: entry.ttl,
+        seq: entry.seq, crcHex: entry.crcHex
+      });
+    }
+  } catch (_) {
+    showTransferProgress('', 0);
+    pendingBinaryStreams.delete(streamId);
+    addSys('Dropped corrupted encrypted binary chunk.');
+  }
+}
+
 async function maybeStripImageExif(file, rawBytes) {
   const mime = (file.type || '').toLowerCase();
   if (!/^image\/(jpeg|jpg|png|webp)$/.test(mime)) return { bytes: rawBytes, mime: file.type || 'application/octet-stream' };
-  if (rawBytes.length > 12 * 1024 * 1024) return { bytes: rawBytes, mime };
+  if (rawBytes.length > 18 * 1024 * 1024) return { bytes: rawBytes, mime };
   try {
-    const blob = new Blob([rawBytes], { type: mime });
-    const imgUrl = URL.createObjectURL(blob);
-    try {
+    let source = null;
+    let natW = 0;
+    let natH = 0;
+    let cleanup = null;
+    if (typeof createImageBitmap === 'function') {
+      try {
+        const bmp = await createImageBitmap(new Blob([rawBytes], { type: mime }));
+        source = bmp; natW = bmp.width; natH = bmp.height;
+        cleanup = () => { try { bmp.close(); } catch (_) {} };
+      } catch (_) {}
+    }
+    if (!source) {
+      const imgUrl = URL.createObjectURL(new Blob([rawBytes], { type: mime }));
       const img = await new Promise((resolve, reject) => {
         const im = new Image();
         const to = setTimeout(() => reject(new Error('img_timeout')), 4000);
@@ -1014,22 +1253,42 @@ async function maybeStripImageExif(file, rawBytes) {
         im.onerror = () => { clearTimeout(to); reject(new Error('img_decode_fail')); };
         im.src = imgUrl;
       });
-      if (!img.naturalWidth || !img.naturalHeight) return { bytes: rawBytes, mime };
-      const canvas = document.createElement('canvas');
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return { bytes: rawBytes, mime };
-      ctx.drawImage(img, 0, 0);
-      const outMime = mime === 'image/png' ? 'image/png' : (mime === 'image/webp' ? 'image/webp' : 'image/jpeg');
-      const strippedBlob = await new Promise((resolve) => canvas.toBlob(resolve, outMime, 0.92));
+      source = img; natW = img.naturalWidth; natH = img.naturalHeight;
+      cleanup = () => { try { URL.revokeObjectURL(imgUrl); } catch (_) {} };
+    }
+    try {
+      if (!natW || !natH) return { bytes: rawBytes, mime };
+      // Smart photo downscaling ONLY for huge >1.5 MB photos so large phone shots fly over P2P.
+      const shouldScale = rawBytes.length > 1.5 * 1024 * 1024 && Math.max(natW, natH) > 2048;
+      const scale = shouldScale ? (2048 / Math.max(natW, natH)) : 1;
+      const outW = Math.max(1, Math.round(natW * scale));
+      const outH = Math.max(1, Math.round(natH * scale));
+      const outMime = shouldScale ? 'image/webp' : (mime === 'image/png' ? 'image/png' : (mime === 'image/webp' ? 'image/webp' : 'image/jpeg'));
+      const quality = shouldScale ? 0.86 : 0.92;
+      let strippedBlob = null;
+      if (typeof OffscreenCanvas === 'function') {
+        const oc = new OffscreenCanvas(outW, outH);
+        const octx = oc.getContext('2d');
+        if (octx) {
+          octx.drawImage(source, 0, 0, outW, outH);
+          strippedBlob = await oc.convertToBlob({ type: outMime, quality });
+        }
+      }
+      if (!strippedBlob) {
+        const canvas = document.createElement('canvas');
+        canvas.width = outW;
+        canvas.height = outH;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return { bytes: rawBytes, mime };
+        ctx.drawImage(source, 0, 0, outW, outH);
+        strippedBlob = await new Promise((resolve) => canvas.toBlob(resolve, outMime, quality));
+      }
       if (!strippedBlob || strippedBlob.size === 0) return { bytes: rawBytes, mime };
-      return { bytes: new Uint8Array(await strippedBlob.arrayBuffer()), mime: outMime };
+      return { bytes: new Uint8Array(await strippedBlob.arrayBuffer()), mime: strippedBlob.type || outMime };
     } finally {
-      URL.revokeObjectURL(imgUrl);
+      if (cleanup) cleanup();
     }
   } catch (_) {
-    // Graceful fallback: mobile HEIC or exotic images send original bytes untouched.
     return { bytes: rawBytes, mime: file.type || 'application/octet-stream' };
   }
 }
@@ -1039,18 +1298,98 @@ async function sendBinaryChunks(bytes, meta) {
     toast('Connect to a peer before sending');
     return;
   }
-  const id = randHex(6);
   const msgId = 'm' + randHex(4);
-  const total = Math.max(1, Math.ceil(bytes.length / CHUNK_SIZE));
   const frameType = meta.kind === 'voice' ? 2 : 3;
   const ttl = activeTtl;
-  let lastMeta = null;
+  const activeDc = getActiveDataChannel();
+  const useRawBinary = Boolean(activeDc && activeDc.readyState === 'open' && typeof crypto.subtle !== 'undefined');
+  const startedAt = performance.now();
+
+  // Show progressive local bubble immediately before streaming finishes.
+  addBubble({
+    id: msgId,
+    mine: true,
+    kind: meta.kind === 'voice' ? 'voice' : 'file',
+    fileName: meta.name,
+    mime: meta.mime,
+    bytes,
+    durationMs: meta.dur || 1000,
+    ttlSec: ttl
+  });
+
   try {
+    if (useRawBinary) {
+      try { activeDc.binaryType = 'arraybuffer'; } catch (_) {}
+      const chunkSize = pickActiveChunkSize();
+      const total = Math.max(1, Math.ceil(bytes.length / chunkSize));
+      const streamId = (nextStreamSeq++ + Math.floor(Math.random() * 100000)) >>> 0;
+      const rawFk = crypto.getRandomValues(new Uint8Array(32));
+      const fileKey = await crypto.subtle.importKey('raw', rawFk, { name: 'AES-GCM' }, false, ['encrypt']);
+      const dir = sendDir & 1;
+
+      await sendLiveObj({
+        t: 'file-meta',
+        streamId,
+        msgId,
+        kind: meta.kind,
+        name: meta.name,
+        mime: meta.mime,
+        size: bytes.length,
+        total,
+        chunkSize,
+        dir,
+        ttl,
+        dur: meta.dur || 0,
+        fk: b64u(rawFk)
+      }, frameType, ttl);
+      try { rawFk.fill(0); } catch (_) {}
+
+      // 6-wide sliding-window AES-GCM encryption pipeline -> raw ArrayBuffer send (zero base64!).
+      let nextIdx = 0;
+      let sentBytes = 0;
+      const encryptOne = async (idx) => {
+        const start = idx * chunkSize;
+        const slice = bytes.subarray(start, Math.min(bytes.length, start + chunkSize));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const aad = ephbAad(dir, streamId, idx, total);
+        const ct = new Uint8Array(await crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv, additionalData: aad }, fileKey, slice
+        ));
+        return { idx, len: slice.length, frame: packEphbFrame(dir, streamId, idx, total, iv, ct) };
+      };
+
+      const inflight = [];
+      for (; nextIdx < total && inflight.length < ENCRYPT_PIPELINE; nextIdx++) {
+        inflight.push(encryptOne(nextIdx));
+      }
+      while (inflight.length > 0) {
+        const ready = await inflight.shift();
+        if (nextIdx < total) {
+          inflight.push(encryptOne(nextIdx));
+          nextIdx += 1;
+        }
+        await waitChannelDrain(activeDc);
+        activeDc.send(ready.frame);
+        sentBytes += ready.len;
+        const elapsedSec = Math.max(0.001, (performance.now() - startedAt) / 1000);
+        const mbps = (sentBytes / (1024 * 1024)) / elapsedSec;
+        const pct = Math.round(((ready.idx + 1) / total) * 100);
+        showTransferProgress('Sending ' + meta.name + ' ' + pct + '% (' + mbps.toFixed(1) + ' MB/s)', pct);
+      }
+      showTransferProgress('', 0);
+      return;
+    }
+
+    // Fallback: WS relay path when P2P DataChannel is unavailable (32 KiB raw fits 64 KiB WS frame).
+    const id = randHex(6);
+    const total = Math.max(1, Math.ceil(bytes.length / WS_CHUNK_SIZE));
     for (let i = 0; i < total; i++) {
-      const slice = bytes.subarray(i * CHUNK_SIZE, Math.min(bytes.length, (i + 1) * CHUNK_SIZE));
+      const slice = bytes.subarray(i * WS_CHUNK_SIZE, Math.min(bytes.length, (i + 1) * WS_CHUNK_SIZE));
       const pct = Math.round(((i + 1) / total) * 100);
-      showTransferProgress('Sending ' + meta.name + ' (' + pct + '%)', pct);
-      lastMeta = await sendLiveObj({
+      const elapsedSec = Math.max(0.001, (performance.now() - startedAt) / 1000);
+      const mbps = (Math.min(bytes.length, (i + 1) * WS_CHUNK_SIZE) / (1024 * 1024)) / elapsedSec;
+      showTransferProgress('Sending ' + meta.name + ' ' + pct + '% (' + mbps.toFixed(1) + ' MB/s)', pct);
+      await sendLiveObj({
         t: 'file-chunk',
         kind: meta.kind,
         id,
@@ -1066,32 +1405,6 @@ async function sendBinaryChunks(bytes, meta) {
       }, frameType, ttl);
     }
     showTransferProgress('', 0);
-    if (meta.kind === 'voice') {
-      addBubble({
-        id: msgId,
-        mine: true,
-        kind: 'voice',
-        bytes,
-        mime: meta.mime,
-        fileName: meta.name,
-        durationMs: meta.dur || 1000,
-        ttlSec: ttl,
-        seq: lastMeta && lastMeta.seq != null ? lastMeta.seq : null,
-        crcHex: (lastMeta && lastMeta.crcHex) || ''
-      });
-    } else {
-      addBubble({
-        id: msgId,
-        mine: true,
-        kind: 'file',
-        fileName: meta.name,
-        mime: meta.mime,
-        bytes,
-        ttlSec: ttl,
-        seq: lastMeta && lastMeta.seq != null ? lastMeta.seq : null,
-        crcHex: (lastMeta && lastMeta.crcHex) || ''
-      });
-    }
   } catch (e) {
     showTransferProgress('', 0);
     toast(e && e.message ? e.message : 'Transfer failed');
@@ -2266,7 +2579,7 @@ function pauseActiveRoomMedia() {
 }
 
 function showPrivacyCurtain(reason, holdLock) {
-  if (!shieldActive || !el.roomPrivacyCurtain) return;
+  if (!shieldActive || !shieldEnabled || !el.roomPrivacyCurtain) return;
   pauseActiveRoomMedia();
   if (holdLock) shieldHoldLocked = true;
   if (el.curtainReason) el.curtainReason.textContent = reason || 'Focus left the encrypted room.';
@@ -2289,8 +2602,58 @@ function recordShieldEvent(reason) {
   updateLiveChrome();
 }
 
+function isTouchMobile() {
+  try {
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+  } catch (_) {}
+  return /iPhone|iPad|iPod|Android|Mobile/i.test((typeof navigator !== 'undefined' && navigator.userAgent) || '');
+}
+
+function suppressShieldTemp(ms) {
+  const until = Date.now() + Math.max(0, Number(ms) || 1200);
+  if (until > suppressShieldUntil) suppressShieldUntil = until;
+}
+
+function isShieldSuppressed() {
+  return Date.now() < suppressShieldUntil;
+}
+
+function sendShieldStateSync() {
+  if (!isLiveReady()) return;
+  sendLiveObj({
+    t: 'shield-state',
+    enabled: Boolean(shieldEnabled),
+    mode: activeRoomRules.screenshotShield === 'silent' ? 'silent' : 'alert',
+    blurPeek: Boolean(blurPeekEnabled)
+  }, 1, 0).catch(() => {});
+}
+
+function handleIncomingShieldState(obj) {
+  if (typeof obj.enabled === 'boolean') shieldEnabled = obj.enabled;
+  if (obj.mode === 'silent' || obj.mode === 'alert') activeRoomRules.screenshotShield = obj.mode;
+  if (typeof obj.blurPeek === 'boolean') blurPeekEnabled = obj.blurPeek;
+  refreshWatermarkLayers();
+  updateLiveChrome();
+  addSys('Room shield ' + (shieldEnabled ? 'armed' : 'disarmed') + (blurPeekEnabled ? ' (Hold to Peek blur ON)' : '') + '.');
+}
+
+function toggleRoomShieldLive() {
+  shieldEnabled = !shieldEnabled;
+  refreshWatermarkLayers();
+  updateLiveChrome();
+  sendShieldStateSync();
+  addSys('Room shield ' + (shieldEnabled ? 'armed' : 'disarmed') + ' on both devices.');
+}
+
+function toggleBlurPeekLive() {
+  blurPeekEnabled = !blurPeekEnabled;
+  updateLiveChrome();
+  sendShieldStateSync();
+  addSys('Hold to Peek blur shield ' + (blurPeekEnabled ? 'enabled' : 'disabled') + '.');
+}
+
 function engageCaptureDefense(reason, eventType) {
-  if (!shieldActive) return;
+  if (!shieldActive || !shieldEnabled) return;
   const now = Date.now();
   const isDupKeyup = eventType === 'keyup' && reason === lastLocalShieldReason && (now - lastLocalShieldAt < 600);
   showPrivacyCurtain('Protected: ' + reason, true);
@@ -2303,12 +2666,18 @@ function engageCaptureDefense(reason, eventType) {
     lastLocalShieldAt = now;
     lastLocalShieldReason = reason;
     recordShieldEvent(reason);
+    addSys('Screenshot shield triggered (' + reason + ').');
     toast('Capture or save shortcut blocked.');
   }
   if (activeRoomRules.screenshotShield === 'alert' && (now - lastCaptureAlertAt > 2500)) {
     lastCaptureAlertAt = now;
     if (isLiveReady()) {
-      sendLiveObj({ t: 'capture-alert', reason }, 1, 0).catch(() => {});
+      sendLiveObj({
+        t: 'capture-alert',
+        event: 'screenshot_shield_event',
+        reason,
+        ts: now
+      }, 1, 0).catch(() => {});
     }
   }
 }
@@ -2316,12 +2685,17 @@ function engageCaptureDefense(reason, eventType) {
 function handleIncomingCaptureAlert(obj) {
   const reason = String((obj && obj.reason) || 'capture shortcut').slice(0, 64);
   peerAlertCount += 1;
+  updateLiveChrome();
   addSys('Security alert: Peer triggered a screenshot or save shortcut (' + reason + ').');
   toast('Security alert: Peer triggered ' + reason + '.');
 }
 
 function detectCaptureShortcut(e) {
-  if (e.key === 'PrintScreen' || e.code === 'PrintScreen') return 'PrintScreen';
+  if (e.key === 'PrintScreen' || e.code === 'PrintScreen') {
+    if (e.ctrlKey) return 'Control+PrintScreen';
+    if (e.altKey) return 'Alt+PrintScreen';
+    return 'PrintScreen';
+  }
   const k = String(e.key || '').toLowerCase();
   if (e.metaKey && e.shiftKey && ['3', '4', '5', '6'].includes(k)) return 'Meta+Shift+' + k;
   if (e.metaKey && e.shiftKey && k === 's') return 'Meta+Shift+S';
@@ -2332,13 +2706,34 @@ function detectCaptureShortcut(e) {
 }
 
 function onShieldVisibility() {
-  if (!shieldActive) return;
-  if (document.hidden) showPrivacyCurtain('Tab hidden or switched away.', false);
-  else hidePrivacyCurtain(false);
+  if (!shieldActive || !shieldEnabled) return;
+  if (document.hidden) {
+    if (isShieldSuppressed()) return;
+    showPrivacyCurtain('Tab hidden or switched away.', false);
+    const now = Date.now();
+    if (activeRoomRules.screenshotShield === 'alert' && (now - lastCaptureAlertAt > 4000)) {
+      lastCaptureAlertAt = now;
+      if (isLiveReady()) {
+        sendLiveObj({
+          t: 'capture-alert',
+          event: 'screenshot_shield_event',
+          reason: 'app switch',
+          ts: now
+        }, 1, 0).catch(() => {});
+      }
+    }
+  } else {
+    hidePrivacyCurtain(false);
+  }
 }
 
 function onShieldBlur() {
-  if (!shieldActive) return;
+  if (!shieldActive || !shieldEnabled) return;
+  // Never falsely blank the screen on mobile keyboards, autocomplete bars, or share sheets.
+  if (isShieldSuppressed() || isTouchMobile()) return;
+  const active = document.activeElement;
+  if (active && /^(INPUT|TEXTAREA|SELECT)$/i.test(active.tagName || '')) return;
+  if (active && active.tagName === 'IFRAME' && el.vaultPreviewModal && !el.vaultPreviewModal.hidden) return;
   showPrivacyCurtain('Window lost focus.', false);
 }
 
@@ -2348,12 +2743,17 @@ function onShieldFocus() {
 }
 
 function onShieldPageHide() {
-  if (!shieldActive) return;
+  if (!shieldActive || !shieldEnabled) return;
   showPrivacyCurtain('Page hidden.', false);
 }
 
+function onShieldBeforePrint() {
+  if (!shieldActive || !shieldEnabled) return;
+  engageCaptureDefense('Print', 'beforeprint');
+}
+
 function onShieldKeyEvent(e) {
-  if (!shieldActive) return;
+  if (!shieldActive || !shieldEnabled) return;
   const reason = detectCaptureShortcut(e);
   if (!reason) return;
   e.preventDefault();
@@ -2392,6 +2792,7 @@ function syncRoomShield() {
     window.addEventListener('blur', onShieldBlur);
     window.addEventListener('focus', onShieldFocus);
     window.addEventListener('pagehide', onShieldPageHide);
+    window.addEventListener('beforeprint', onShieldBeforePrint);
     document.addEventListener('keydown', onShieldKeyEvent, true);
     document.addEventListener('keyup', onShieldKeyEvent, true);
     document.addEventListener('contextmenu', onShieldContextMenu, true);
@@ -2401,6 +2802,7 @@ function syncRoomShield() {
     window.removeEventListener('blur', onShieldBlur);
     window.removeEventListener('focus', onShieldFocus);
     window.removeEventListener('pagehide', onShieldPageHide);
+    window.removeEventListener('beforeprint', onShieldBeforePrint);
     document.removeEventListener('keydown', onShieldKeyEvent, true);
     document.removeEventListener('keyup', onShieldKeyEvent, true);
     document.removeEventListener('contextmenu', onShieldContextMenu, true);
@@ -2732,6 +3134,8 @@ function wipeVolatileMedia() {
   sessionObjectUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch (_) {} });
   sessionObjectUrls = [];
   pendingTransfers.clear();
+  pendingBinaryStreams.clear();
+  orphanBinaryChunks.clear();
   showTransferProgress('', 0);
   if (voiceRecording) cancelVoiceRecording();
 }
@@ -2869,11 +3273,16 @@ function resetSession(note) {
   if (el.relayQrWrap) el.relayQrWrap.hidden = true;
   if (el.btnToggleRelayQr) {
     el.btnToggleRelayQr.setAttribute('aria-expanded', 'false');
-    el.btnToggleRelayQr.textContent = 'Show QR';
+    const lbl = el.btnToggleRelayQr.querySelector('.btn-lbl');
+    if (lbl) lbl.textContent = 'Show QR';
+    else el.btnToggleRelayQr.textContent = 'Show QR';
   }
   if (el.chatInput) {
     el.chatInput.value = '';
-    el.chatInput.style.height = '';
+    el.chatInput.style.height = '38px';
+    el.chatInput.style.overflowY = 'hidden';
+    lastComposerH = 38;
+    document.documentElement.style.setProperty('--composer-h', '88px');
     el.chatInput.disabled = true;
   }
   if (el.chatSend) el.chatSend.disabled = true;
@@ -2988,7 +3397,7 @@ function buildComposerEmojiPicker() {
 
 // ---- ui wiring ----
 function setMode(mode) {
-  const m = mode === 'direct' ? 'direct' : (mode === 'join' ? 'join' : 'relay');
+  const m = mode === 'direct' ? 'direct' : (mode === 'join' ? 'join' : (mode === 'note' ? 'note' : 'relay'));
   document.querySelectorAll('.mode-tab').forEach((b) => {
     const on = b.dataset.mode === m;
     b.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -3081,11 +3490,56 @@ function clearPrivateRelay() {
   toast('Reset to default relay');
 }
 
+function measureComposerHeight(ta) {
+  if (!ta) return 38;
+  if (!composerMirror) {
+    composerMirror = document.createElement('div');
+    composerMirror.setAttribute('aria-hidden', 'true');
+    composerMirror.style.cssText =
+      'position:fixed;left:-9999px;top:0;visibility:hidden;pointer-events:none;' +
+      'white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;box-sizing:border-box;';
+    document.body.appendChild(composerMirror);
+  }
+  const cs = window.getComputedStyle(ta);
+  composerMirror.style.width = ta.clientWidth + 'px';
+  composerMirror.style.fontFamily = cs.fontFamily;
+  composerMirror.style.fontSize = cs.fontSize;
+  composerMirror.style.fontWeight = cs.fontWeight;
+  composerMirror.style.lineHeight = cs.lineHeight;
+  composerMirror.style.letterSpacing = cs.letterSpacing;
+  composerMirror.style.paddingTop = cs.paddingTop;
+  composerMirror.style.paddingBottom = cs.paddingBottom;
+  composerMirror.style.paddingLeft = cs.paddingLeft;
+  composerMirror.style.paddingRight = cs.paddingRight;
+  composerMirror.style.borderTopWidth = cs.borderTopWidth;
+  composerMirror.style.borderBottomWidth = cs.borderBottomWidth;
+  composerMirror.textContent = ta.value + (ta.value.endsWith('\n') ? '\u200b' : '');
+  return composerMirror.scrollHeight;
+}
+
 function autoResizeChatInput() {
-  if (!el.chatInput) return;
-  el.chatInput.style.height = 'auto';
-  const next = Math.min(120, Math.max(42, el.chatInput.scrollHeight));
-  el.chatInput.style.height = next + 'px';
+  const ta = el.chatInput;
+  if (!ta) return;
+  const val = ta.value || '';
+  if (!val) {
+    if (lastComposerH !== 38) {
+      lastComposerH = 38;
+      ta.style.height = '38px';
+      ta.style.overflowY = 'hidden';
+      document.documentElement.style.setProperty('--composer-h', '88px');
+    }
+    return;
+  }
+  // Never collapse the live textarea to 'auto' on keystrokes (zero iOS WebKit jump-and-snap).
+  const measured = measureComposerHeight(ta);
+  const next = Math.min(104, Math.max(38, Math.ceil(measured)));
+  const wantsScroll = measured > 104 ? 'auto' : 'hidden';
+  if (ta.style.overflowY !== wantsScroll) ta.style.overflowY = wantsScroll;
+  if (Math.abs(next - lastComposerH) >= 2) {
+    lastComposerH = next;
+    ta.style.height = next + 'px';
+    document.documentElement.style.setProperty('--composer-h', (next + 50) + 'px');
+  }
 }
 
 function wireNativeShareButtons() {
@@ -3156,7 +3610,9 @@ function wireEvents() {
       const opening = el.relayQrWrap.hidden;
       el.relayQrWrap.hidden = !opening;
       el.btnToggleRelayQr.setAttribute('aria-expanded', opening ? 'true' : 'false');
-      el.btnToggleRelayQr.textContent = opening ? 'Hide QR' : 'Show QR';
+      const lbl = el.btnToggleRelayQr.querySelector('.btn-lbl');
+      if (lbl) lbl.textContent = opening ? 'Hide QR' : 'Show QR';
+      else el.btnToggleRelayQr.textContent = opening ? 'Hide QR' : 'Show QR';
       if (opening && el.relayInviteLink && el.relayInviteLink.value) {
         drawRelayQr(el.relayInviteLink.value);
       }
@@ -3180,6 +3636,8 @@ function wireEvents() {
 
   // Room Screenshot Shield pill & modal + Privacy Curtain return button
   if (el.v4ShieldPill) el.v4ShieldPill.addEventListener('click', openShieldModal);
+  if (el.btnToggleRoomShield) el.btnToggleRoomShield.addEventListener('click', toggleRoomShieldLive);
+  if (el.btnToggleBlurPeek) el.btnToggleBlurPeek.addEventListener('click', toggleBlurPeekLive);
   if (el.shieldModalClose) el.shieldModalClose.addEventListener('click', () => { if (el.shieldModal) el.shieldModal.hidden = true; });
   if (el.shieldModal) {
     el.shieldModal.addEventListener('click', (e) => { if (e.target === el.shieldModal) el.shieldModal.hidden = true; });
@@ -3296,8 +3754,15 @@ function wireEvents() {
       el.v4ToolsToggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
     });
   }
+  if (el.chatInput) {
+    el.chatInput.addEventListener('pointerdown', () => suppressShieldTemp(1500));
+    el.chatInput.addEventListener('focus', () => suppressShieldTemp(1500));
+  }
   if (el.v4TtlSelect) {
+    el.v4TtlSelect.addEventListener('focus', () => suppressShieldTemp(3000));
+    el.v4TtlSelect.addEventListener('pointerdown', () => suppressShieldTemp(3000));
     el.v4TtlSelect.addEventListener('change', () => {
+      suppressShieldTemp(800);
       activeTtl = Number(el.v4TtlSelect.value) || 0;
       updateLiveChrome();
       toast(activeTtl > 0 ? 'Auto-burn timer set to ' + (activeTtl >= 60 ? (activeTtl / 60) + 'm' : activeTtl + 's') : 'Auto-burn timer off');
@@ -3306,9 +3771,11 @@ function wireEvents() {
   if (el.v4FileBtn && el.v4FileInput) {
     el.v4FileBtn.addEventListener('click', () => {
       if (!isLiveReady()) { toast('Connect to a peer first'); return; }
+      suppressShieldTemp(10000);
       el.v4FileInput.click();
     });
     el.v4FileInput.addEventListener('change', () => {
+      suppressShieldTemp(1500);
       const f = el.v4FileInput.files && el.v4FileInput.files[0];
       el.v4FileInput.value = '';
       if (f) sendFileUnified(f);
@@ -3473,12 +3940,13 @@ async function sendChat() {
 // ---- bulletproof synchronous dual-path copy (Comet + Safari + Chromium + Mobile) ----
 function flashCopyBtn(btn, label, copied) {
   if (!btn) return;
-  if (!btn.dataset.copyOrig) btn.dataset.copyOrig = btn.textContent;
-  btn.textContent = label;
+  const target = btn.querySelector('.btn-lbl') || btn;
+  if (!btn.dataset.copyOrig) btn.dataset.copyOrig = target.textContent;
+  target.textContent = label;
   btn.classList.toggle('is-copied', Boolean(copied));
   clearTimeout(btn._copyTimer);
   btn._copyTimer = setTimeout(() => {
-    btn.textContent = btn.dataset.copyOrig || 'Copy';
+    target.textContent = btn.dataset.copyOrig || 'Copy';
     btn.classList.remove('is-copied');
   }, 1900);
 }
@@ -3627,6 +4095,7 @@ function shareText(payload, fallbackFn) {
     if (fallbackFn) fallbackFn();
     return;
   }
+  suppressShieldTemp(8000);
   navigator.share(payload).catch((err) => {
     if (err && err.name === 'AbortError') return;
     if (fallbackFn) fallbackFn();
@@ -3692,6 +4161,11 @@ window.__ephBridge = {
   addSys,
   toast,
   waitChannelDrain,
+  suppressShieldTemp,
+  receiveBinaryFrame,
+  toggleRoomShield: toggleRoomShieldLive,
+  toggleBlurPeek: toggleBlurPeekLive,
+  setPhase,
   setMode,
   setRRole,
   getPhase: () => phase,

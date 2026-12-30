@@ -15,26 +15,30 @@
     <div class="spacer"></div>
     <div class="topbar-tools">
       <button class="icon-btn" id="btnCamo" type="button" aria-label="Panic camouflage (press Esc twice)" aria-pressed="false" title="Panic camouflage (Esc twice)">
-        <svg class="shield-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="ui-icon shield-svg" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/>
           <path d="M9.5 12.5l1.8 1.8 3.6-4.2"/>
         </svg>
       </button>
       <button class="icon-btn theme-btn" id="btnTheme" type="button" aria-label="Open Theme Studio" aria-expanded="false" aria-controls="themePopover" title="Theme Studio">
         <span class="theme-pill-dots" id="activeThemeDots" aria-hidden="true">
-          <span style="background:#0c1219"></span>
-          <span style="background:#6ad8b4"></span>
+          <span style="background:#060d09"></span>
+          <span style="background:#3ee885"></span>
         </span>
-        <span class="theme-btn-label" id="activeThemeName">Mineral Dusk</span>
+        <span class="theme-btn-label" id="activeThemeName">Matrix Rain</span>
       </button>
-      <button class="icon-btn" id="btnDrawer" type="button" aria-label="Session controls" aria-expanded="false" aria-controls="drawer">&#9776;</button>
+      <button class="icon-btn" id="btnDrawer" type="button" aria-label="Session controls" aria-expanded="false" aria-controls="drawer">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
     </div>
   </header>
 
   <section class="theme-popover" id="themePopover" aria-label="Theme Studio" hidden>
     <div class="theme-pop-head">
       <h2>Theme Studio</h2>
-      <button class="theme-pop-close" id="btnCloseTheme" type="button" aria-label="Close Theme Studio">&times;</button>
+      <button class="theme-pop-close" id="btnCloseTheme" type="button" aria-label="Close Theme Studio">
+        <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
     <div class="theme-toggle-row">
       <div class="toggle-meta">
@@ -44,76 +48,83 @@
       <button class="switch-btn" id="btnBgCanvas" type="button" aria-label="Toggle animated canvas" aria-pressed="true"></button>
     </div>
     <div class="theme-tabs" role="tablist" aria-label="Theme categories">
-      <button class="theme-tab" type="button" role="tab" data-pop-tab="animated" aria-selected="true">Animated (8)</button>
+      <button class="theme-tab" type="button" role="tab" data-pop-tab="animated" aria-selected="true">Animated (9)</button>
       <button class="theme-tab" type="button" role="tab" data-pop-tab="dark" aria-selected="false">Dark (3)</button>
       <button class="theme-tab" type="button" role="tab" data-pop-tab="light" aria-selected="false">Light (3)</button>
     </div>
     <div class="theme-grid" id="themePopGrid" role="group" aria-label="Color themes">
-      <!-- Animated Live Canvas Themes (8) -->
-      <button class="theme-card" type="button" data-theme-pick="matrix-rain" data-theme-cat="animated" aria-pressed="false">
+      <!-- Animated Dark-Luxury Live Canvas Themes (9) -->
+      <button class="theme-card" type="button" data-theme-pick="matrix-rain" data-theme-cat="animated" aria-pressed="true">
         <span class="theme-card-left">
           <span class="swatches" aria-hidden="true"><i style="background:#060d09"></i><i style="background:#3ee885"></i><i style="background:#1d442d"></i></span>
-          <span class="theme-card-info"><span class="theme-card-name">Matrix Rain</span><span class="theme-card-desc">Falling green katakana &amp; hex digital rain</span></span>
+          <span class="theme-card-info"><span class="theme-card-name">Matrix Rain</span><span class="theme-card-desc">Default falling green katakana &amp; hex digital rain</span></span>
         </span>
-        <span class="theme-card-tag">Canvas</span>
+        <span class="theme-card-tag">Default</span>
       </button>
-      <button class="theme-card" type="button" data-theme-pick="demon-ember" data-theme-cat="animated" aria-pressed="false">
+      <button class="theme-card" type="button" data-theme-pick="tetris-stage" data-theme-cat="animated" aria-pressed="false">
         <span class="theme-card-left">
-          <span class="swatches" aria-hidden="true"><i style="background:#120c0b"></i><i style="background:#e85634"></i><i style="background:#f0b34c"></i></span>
-          <span class="theme-card-info"><span class="theme-card-name">Demon Ember</span><span class="theme-card-desc">Hinokami charcoal, flame sparks &amp; gold arcs</span></span>
+          <span class="swatches" aria-hidden="true"><i style="background:#07080f"></i><i style="background:#4de2f2"></i><i style="background:#f2a849"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Tetris Stage</span><span class="theme-card-desc">2.5D/3D beveled blocks over a glowing stage well</span></span>
         </span>
-        <span class="theme-card-tag">Flame</span>
+        <span class="theme-card-tag">3D</span>
       </button>
-      <button class="theme-card" type="button" data-theme-pick="water-breathing" data-theme-cat="animated" aria-pressed="false">
+      <button class="theme-card" type="button" data-theme-pick="topo-contour" data-theme-cat="animated" aria-pressed="false">
         <span class="theme-card-left">
-          <span class="swatches" aria-hidden="true"><i style="background:#07141f"></i><i style="background:#2ec4d6"></i><i style="background:#8cece3"></i></span>
-          <span class="theme-card-info"><span class="theme-card-name">Water Breathing</span><span class="theme-card-desc">Seigaiha ocean ink &amp; seafoam wave ribbons</span></span>
+          <span class="swatches" aria-hidden="true"><i style="background:#080d12"></i><i style="background:#7ec8e3"></i><i style="background:#263947"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Topo Contour</span><span class="theme-card-desc">Razor-thin drifting Swiss elevation isolines</span></span>
         </span>
-        <span class="theme-card-tag">Waves</span>
+        <span class="theme-card-tag">Topo</span>
       </button>
-      <button class="theme-card" type="button" data-theme-pick="tactical-cs" data-theme-cat="animated" aria-pressed="false">
+      <button class="theme-card" type="button" data-theme-pick="cipher-hex" data-theme-cat="animated" aria-pressed="false">
         <span class="theme-card-left">
-          <span class="swatches" aria-hidden="true"><i style="background:#0f1310"></i><i style="background:#dfa035"></i><i style="background:#8fb588"></i></span>
-          <span class="theme-card-info"><span class="theme-card-name">Tactical Radar</span><span class="theme-card-desc">Olive-gunmetal HUD with rotating radar sweep</span></span>
+          <span class="swatches" aria-hidden="true"><i style="background:#090c12"></i><i style="background:#68d5c8"></i><i style="background:#1e353d"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Cipher Hex</span><span class="theme-card-desc">Architectural hex mesh with encrypted pulses</span></span>
         </span>
-        <span class="theme-card-tag">Radar</span>
+        <span class="theme-card-tag">Hex</span>
       </button>
-      <button class="theme-card" type="button" data-theme-pick="blade-rain" data-theme-cat="animated" aria-pressed="false">
+      <button class="theme-card" type="button" data-theme-pick="aurora-silk" data-theme-cat="animated" aria-pressed="false">
         <span class="theme-card-left">
-          <span class="swatches" aria-hidden="true"><i style="background:#081116"></i><i style="background:#e6a23c"></i><i style="background:#47c7bf"></i></span>
-          <span class="theme-card-info"><span class="theme-card-name">Blade Rain</span><span class="theme-card-desc">Midnight Neo-Tokyo rain &amp; amber-teal bokeh</span></span>
+          <span class="swatches" aria-hidden="true"><i style="background:#070b14"></i><i style="background:#5ee0c6"></i><i style="background:#7482f6"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Aurora Silk</span><span class="theme-card-desc">Silky multi-ribbon teal and indigo light curtains</span></span>
         </span>
-        <span class="theme-card-tag">Rain</span>
+        <span class="theme-card-tag">Silk</span>
       </button>
-      <button class="theme-card" type="button" data-theme-pick="nordic-aurora" data-theme-cat="animated" aria-pressed="false">
+      <button class="theme-card" type="button" data-theme-pick="deep-orbit" data-theme-cat="animated" aria-pressed="false">
         <span class="theme-card-left">
-          <span class="swatches" aria-hidden="true"><i style="background:#09151d"></i><i style="background:#4fd4e0"></i><i style="background:#7be8c4"></i></span>
-          <span class="theme-card-info"><span class="theme-card-name">Nordic Aurora</span><span class="theme-card-desc">Arctic fjord slate &amp; glacial aurora ribbons</span></span>
+          <span class="swatches" aria-hidden="true"><i style="background:#07090f"></i><i style="background:#9ec5fe"></i><i style="background:#23314c"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Deep Orbit</span><span class="theme-card-desc">Aerospace starfield dust &amp; hairline orbital rings</span></span>
         </span>
-        <span class="theme-card-tag">Aurora</span>
+        <span class="theme-card-tag">Orbit</span>
       </button>
-      <button class="theme-card" type="button" data-theme-pick="ocean-sonar" data-theme-cat="animated" aria-pressed="false">
+      <button class="theme-card" type="button" data-theme-pick="noir-rain" data-theme-cat="animated" aria-pressed="false">
         <span class="theme-card-left">
-          <span class="swatches" aria-hidden="true"><i style="background:#06111a"></i><i style="background:#34d1bf"></i><i style="background:#76e8dc"></i></span>
-          <span class="theme-card-info"><span class="theme-card-name">Ocean Sonar</span><span class="theme-card-desc">Expanding deep-sea sonar ping rings</span></span>
+          <span class="swatches" aria-hidden="true"><i style="background:#080c10"></i><i style="background:#8faec4"></i><i style="background:#e2b979"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Noir Rain</span><span class="theme-card-desc">Smoked-glass Tokyo rain streaks &amp; micro-beads</span></span>
         </span>
-        <span class="theme-card-tag">Sonar</span>
+        <span class="theme-card-tag">Noir</span>
       </button>
-      <button class="theme-card" type="button" data-theme-pick="amber-crt" data-theme-cat="animated" aria-pressed="false">
+      <button class="theme-card" type="button" data-theme-pick="ember-drift" data-theme-cat="animated" aria-pressed="false">
         <span class="theme-card-left">
-          <span class="swatches" aria-hidden="true"><i style="background:#120e07"></i><i style="background:#f0a830"></i><i style="background:#f7cf74"></i></span>
-          <span class="theme-card-info"><span class="theme-card-name">Amber CRT</span><span class="theme-card-desc">Vintage phosphor scanlines &amp; amber glow</span></span>
+          <span class="swatches" aria-hidden="true"><i style="background:#0d0a09"></i><i style="background:#e88b4c"></i><i style="background:#f7cc86"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Ember Drift</span><span class="theme-card-desc">Delicate micro-sparks rising on curl updrafts</span></span>
         </span>
-        <span class="theme-card-tag">CRT</span>
+        <span class="theme-card-tag">Drift</span>
+      </button>
+      <button class="theme-card" type="button" data-theme-pick="caustic-glass" data-theme-cat="animated" aria-pressed="false">
+        <span class="theme-card-left">
+          <span class="swatches" aria-hidden="true"><i style="background:#060f13"></i><i style="background:#49c5cf"></i><i style="background:#b7f2f5"></i></span>
+          <span class="theme-card-info"><span class="theme-card-name">Caustic Glass</span><span class="theme-card-desc">Shimmering refractive filaments in deep teal</span></span>
+        </span>
+        <span class="theme-card-tag">Glass</span>
       </button>
 
       <!-- Architectural Dark Themes (3) -->
-      <button class="theme-card" type="button" data-theme-pick="mineral-dusk" data-theme-cat="dark" aria-pressed="true" hidden>
+      <button class="theme-card" type="button" data-theme-pick="mineral-dusk" data-theme-cat="dark" aria-pressed="false" hidden>
         <span class="theme-card-left">
           <span class="swatches" aria-hidden="true"><i style="background:#0c1219"></i><i style="background:#6ad8b4"></i><i style="background:#d8c8b0"></i></span>
-          <span class="theme-card-info"><span class="theme-card-name">Mineral Dusk</span><span class="theme-card-desc">Default deep slate, sage-mint &amp; warm sand</span></span>
+          <span class="theme-card-info"><span class="theme-card-name">Mineral Dusk</span><span class="theme-card-desc">Deep slate, sage-mint &amp; warm sand</span></span>
         </span>
-        <span class="theme-card-tag">Default</span>
+        <span class="theme-card-tag">Slate</span>
       </button>
       <button class="theme-card" type="button" data-theme-pick="monaco-espresso" data-theme-cat="dark" aria-pressed="false" hidden>
         <span class="theme-card-left">
@@ -179,20 +190,33 @@
         <div class="forge-panel" id="forgePanel">
           <div class="pixel-wipe" id="forgeWipe" aria-hidden="true"></div>
           <div class="mode-tabs" role="tablist" aria-label="Connection mode">
-            <button class="mode-tab" type="button" role="tab" data-mode="relay" aria-selected="true">Start Private Chat</button>
+            <button class="mode-tab" type="button" role="tab" data-mode="relay" aria-selected="true">Live Chat</button>
             <button class="mode-tab" type="button" role="tab" data-mode="join" aria-selected="false">Join</button>
+            <button class="mode-tab" type="button" role="tab" data-mode="note" aria-selected="false">Secret Note</button>
           </div>
 
           <div class="mode-pane" data-pane="relay" data-active="true" role="tabpanel">
             <div id="relayHostPane">
-              <button class="btn primary cta-wide" id="relayCreate" type="button">Create Encrypted Link</button>
+              <button class="btn primary cta-wide" id="relayCreate" type="button">
+                <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <span>Create Encrypted Link</span>
+              </button>
               <p class="hint" style="text-align:center">Keys stay in browser RAM. One tap creates a temporary encrypted link.</p>
               <div class="invite-share-card" id="relayHostOut" hidden>
                 <input class="invite-link-input" id="relayInviteLink" type="text" readonly aria-label="Temporary encrypted invite link">
                 <div class="invite-cta-row">
-                  <button class="btn primary small" id="relayCopyLink" type="button">Copy Link</button>
-                  <button class="btn small share-btn" id="relayShareLink" type="button" hidden>Share</button>
-                  <button class="btn ghost small" id="btnToggleRelayQr" type="button" aria-expanded="false" aria-controls="relayQrWrap">Show QR</button>
+                  <button class="btn primary small" id="relayCopyLink" type="button">
+                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span class="btn-lbl">Copy Link</span>
+                  </button>
+                  <button class="btn small share-btn" id="relayShareLink" type="button" hidden>
+                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                    <span class="btn-lbl">Share</span>
+                  </button>
+                  <button class="btn ghost small" id="btnToggleRelayQr" type="button" aria-expanded="false" aria-controls="relayQrWrap">
+                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h.01"/></svg>
+                    <span class="btn-lbl">Show QR</span>
+                  </button>
                 </div>
                 <div class="invite-code-pill-row">
                   <div class="invite-code-meta">
@@ -229,14 +253,101 @@
             <div id="relayJoinPane">
               <div class="field">
                 <div class="field-head"><span>6-character room code</span></div>
-                <input id="relayRoomIn" type="text" placeholder="K7M-2QD" spellcheck="false" autocomplete="off" aria-label="Room code">
-                <button class="btn primary cta-wide field-action" id="relayJoin" type="button">Join Room</button>
+                <input id="relayRoomIn" type="text" placeholder="K7M-2QD" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="characters" enterkeyhint="go" inputmode="text" aria-label="Room code">
+                <button class="btn primary cta-wide field-action" id="relayJoin" type="button">
+                  <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                  <span class="btn-lbl">Join Room</span>
+                </button>
                 <p class="state-line" id="relayJoinState" aria-live="polite"></p>
-                <p class="hint">Have an encrypted invite link? Just tap it to connect automatically.</p>
+                <p class="hint">Have an encrypted invite link? Just tap it to populate the code and connect automatically.</p>
               </div>
             </div>
             <div class="manual-code-footer">
               <button class="link-switch-btn" id="btnShowManualCodeJoin" type="button">Manual Offline Code (No Relay)</button>
+            </div>
+          </div>
+
+          <div class="mode-pane" data-pane="note" role="tabpanel">
+            <div class="note-composer-box">
+              <div class="field" style="margin-bottom:10px">
+                <div class="field-head">
+                  <span>One-sided encrypted note</span>
+                  <span class="note-e2e-badge">AES-256-GCM</span>
+                </div>
+                <textarea id="noteTextIn" rows="4" placeholder="Write a secret message, credentials, or drop a note they can read even if you close this tab..." aria-label="Secret note message"></textarea>
+              </div>
+              <div class="note-attach-row">
+                <button class="btn ghost small" id="noteAttachBtn" type="button">
+                  <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                  <span id="noteAttachLabel">Attach photo / file (optional)</span>
+                </button>
+                <input id="noteFileInput" type="file" hidden aria-label="Attach optional image or file to sealed note">
+                <button class="btn ghost small" id="noteClearFileBtn" type="button" hidden aria-label="Remove attachment">Remove</button>
+              </div>
+              <div class="note-ttl-block">
+                <span class="note-sub-label">Lifetime</span>
+                <div class="note-ttl-pills" id="noteTtlPills" role="group" aria-label="Sealed note lifetime">
+                  <button class="note-ttl-pill" type="button" data-note-ttl="3600000" aria-pressed="false">1h</button>
+                  <button class="note-ttl-pill" type="button" data-note-ttl="21600000" aria-pressed="false">6h</button>
+                  <button class="note-ttl-pill" type="button" data-note-ttl="86400000" aria-pressed="true">24h</button>
+                  <button class="note-ttl-pill" type="button" data-note-ttl="259200000" aria-pressed="false">72h</button>
+                  <button class="note-ttl-pill" type="button" data-note-ttl="604800000" aria-pressed="false">7d</button>
+                </div>
+              </div>
+              <div class="note-options-row">
+                <label class="rule-toggle-row" for="noteBurnOnRead" style="padding-top:0">
+                  <span class="rule-toggle-copy">
+                    <strong>Burn after reading</strong>
+                    <span>Atomically wipes ciphertext after recipient confirms</span>
+                  </span>
+                  <input type="checkbox" id="noteBurnOnRead" checked>
+                </label>
+                <label class="rule-toggle-row" for="noteAllowChat" style="padding-top:0">
+                  <span class="rule-toggle-copy">
+                    <strong>Allow instant live chat</strong>
+                    <span>Pairs a pre-shared room code inside the sealed note</span>
+                  </span>
+                  <input type="checkbox" id="noteAllowChat" checked>
+                </label>
+              </div>
+              <button class="btn primary cta-wide" id="noteSealBtn" type="button">
+                <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <span class="btn-lbl">Seal Note &amp; Get Link</span>
+              </button>
+              <p class="state-line" id="noteCreateState" aria-live="polite"></p>
+            </div>
+
+            <div class="invite-share-card" id="noteCreatedCard" hidden>
+              <div class="note-card-head">
+                <span class="note-status-chip is-sealed" id="noteCreatedStatus">Sealed</span>
+                <span class="note-expiry-text" id="noteCreatedExpiry"></span>
+              </div>
+              <input class="invite-link-input" id="noteCreatedLink" type="text" readonly aria-label="Sealed note link">
+              <div class="invite-cta-row">
+                <button class="btn primary small" id="noteCopyLink" type="button">
+                  <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span class="btn-lbl">Copy Link</span>
+                </button>
+                <button class="btn small share-btn" id="noteShareLink" type="button" hidden>
+                  <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                  <span class="btn-lbl">Share</span>
+                </button>
+                <button class="btn ghost small" id="noteShowQrBtn" type="button">
+                  <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h.01"/></svg>
+                  <span class="btn-lbl">QR</span>
+                </button>
+              </div>
+              <div class="relay-qr-wrap" id="noteQrWrap" hidden>
+                <canvas id="noteQrCanvas" width="0" height="0" aria-label="Sealed note QR code"></canvas>
+              </div>
+            </div>
+
+            <div class="note-cache-strip" id="noteCacheStrip" hidden>
+              <div class="note-cache-head">
+                <strong>Active Sealed Notes</strong>
+                <button class="btn ghost small" id="noteRefreshCacheBtn" type="button">Refresh</button>
+              </div>
+              <div class="note-cache-list" id="noteCacheList"></div>
             </div>
           </div>
 
@@ -287,8 +398,10 @@
 
           <details class="host-rules-panel" id="hostRulesPanel">
             <summary class="host-rules-summary">
-              <span class="host-rules-title">Room Permissions &amp; Rules</span>
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <span class="host-rules-title">Room <span class="rules-long">Permissions &amp; </span>Rules</span>
               <span class="host-rules-badge" id="hostRulesBadge">Preview-only · Alert</span>
+              <svg class="ui-icon ui-icon-sm rules-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <div class="host-rules-body">
               <label class="rule-toggle-row" for="rulePreviewOnly">
@@ -362,20 +475,33 @@
               <span id="v4PresenceText">Waiting for peer</span>
             </span>
             <span class="v4-transport-tag" id="v4TransportTag">Idle</span>
-            <button class="shield-pill" id="v4ShieldPill" type="button" title="Room shield and privacy rules">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12.5l1.8 1.8 3.6-4.2"/></svg>
+            <button class="shield-pill" id="v4ShieldPill" type="button" title="Room shield and privacy rules" aria-label="Room shield and privacy rules">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12.5l1.8 1.8 3.6-4.2"/></svg>
               <span id="v4ShieldLabel">Protected</span>
             </button>
-            <button class="verify-pill" id="v4VerifyPill" type="button" title="Compare 60-digit safety number" hidden>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12.5l1.8 1.8 3.6-4.2"/></svg>
-              <span id="v4VerifyLabel">Unverified</span>
+            <button class="verify-pill" id="v4VerifyPill" type="button" title="Compare 60-digit safety number" aria-label="Compare 60-digit safety number" hidden>
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.85 12.15L21 2"/><path d="M18 5l2.5 2.5"/><path d="M15 8l2 2"/></svg>
+              <span class="verify-text" id="v4VerifyLabel">Unverified</span>
             </button>
           </div>
           <div class="v4-live-actions">
-            <button class="v4-bar-btn" id="v4ToolsToggle" type="button" aria-expanded="false" aria-controls="v4ToolsTray" title="Room tools (Burn timer, Device QR, Lock)">Tools<span class="v4-ttl-pill" id="v4TtlPill" hidden></span></button>
-            <button class="v4-bar-btn v4-desktop-only" id="v4QrBtnInline" type="button" title="Device QR or session fingerprint">QR</button>
-            <button class="v4-bar-btn v4-desktop-only" id="v4LockBtnInline" type="button">Lock</button>
-            <button class="v4-bar-btn nuke" id="v4NukeBtn" type="button">Burn</button>
+            <button class="v4-bar-btn" id="v4ToolsToggle" type="button" aria-expanded="false" aria-controls="v4ToolsTray" aria-label="Room tools" title="Room tools (Burn timer, Device QR, Lock)">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="var(--surface-solid)"/><circle cx="15" cy="12" r="2" fill="var(--surface-solid)"/><circle cx="11" cy="18" r="2" fill="var(--surface-solid)"/></svg>
+              <span class="btn-lbl">Tools</span>
+              <span class="v4-ttl-pill" id="v4TtlPill" hidden></span>
+            </button>
+            <button class="v4-bar-btn v4-desktop-only" id="v4QrBtnInline" type="button" aria-label="Device QR or session fingerprint" title="Device QR or session fingerprint">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h.01"/></svg>
+              <span class="btn-lbl">QR</span>
+            </button>
+            <button class="v4-bar-btn v4-desktop-only" id="v4LockBtnInline" type="button" aria-label="Lock room">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <span class="btn-lbl">Lock</span>
+            </button>
+            <button class="v4-bar-btn nuke" id="v4NukeBtn" type="button" aria-label="Burn room">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-3.1 7-7.2 0-3.1-1.9-5.8-3.6-7.6-.3 1.8-1.4 3.2-2.7 3.8.5-3.2-1-6.5-3.7-9-.1 3.6-2.2 6.2-3.7 8.2C4.2 11.7 5 14.3 5 14.8 5 18.9 8 22 12 22z"/></svg>
+              <span class="btn-lbl">Burn</span>
+            </button>
           </div>
         </div>
 
@@ -384,12 +510,15 @@
           <div class="dl-request-actions">
             <button class="btn primary small" id="dlReqAllowBtn" type="button">Allow Once</button>
             <button class="btn danger small" id="dlReqDenyBtn" type="button">Deny</button>
-            <button class="dl-req-dismiss" id="dlReqDismissBtn" type="button" aria-label="Dismiss">&times;</button>
+            <button class="dl-req-dismiss" id="dlReqDismissBtn" type="button" aria-label="Dismiss">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
           </div>
         </div>
 
         <div class="v4-tools-tray" id="v4ToolsTray" hidden>
           <div class="v4-tray-item">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>
             <label for="v4TtlSelect">Auto-burn</label>
             <select id="v4TtlSelect" class="v4-ttl-select" aria-label="Burn after read timer">
               <option value="0">Off</option>
@@ -401,8 +530,14 @@
             </select>
           </div>
           <div class="v4-tray-btns">
-            <button class="v4-bar-btn" id="v4QrBtn" type="button" title="Link device QR or safety info">Link QR</button>
-            <button class="v4-bar-btn" id="v4LockBtn" type="button">Lock room</button>
+            <button class="v4-bar-btn" id="v4QrBtn" type="button" title="Link device QR or safety info">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h.01"/></svg>
+              <span>Link QR</span>
+            </button>
+            <button class="v4-bar-btn" id="v4LockBtn" type="button">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <span>Lock room</span>
+            </button>
           </div>
         </div>
 
@@ -412,6 +547,14 @@
         </div>
 
         <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
+
+        <div class="v4-typing-bar" id="v4TypingIndicator" aria-live="polite" aria-hidden="true">
+          <div class="typing-capsule">
+            <span class="typing-orbs" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="typing-label">Peer is typing</span>
+            <span class="typing-wave" aria-hidden="true"></span>
+          </div>
+        </div>
 
         <div class="live-transfer-bar" id="liveTransferBar" hidden aria-live="polite">
           <span class="live-transfer-label" id="v4FileProgress"></span>
@@ -432,24 +575,78 @@
               <strong id="replyComposeWho">Replying to Peer</strong>
               <span id="replyComposeText"></span>
             </div>
-            <button class="reply-cancel-btn" id="replyCancelBtn" type="button" aria-label="Cancel reply">&times;</button>
+            <button class="reply-cancel-btn" id="replyCancelBtn" type="button" aria-label="Cancel reply">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
           </div>
           <div class="emoji-picker-bar" id="emojiPickerBar" role="group" aria-label="Insert emoji" hidden></div>
           <div class="composer-row">
-            <button class="composer-icon-btn" id="v4FileBtn" type="button" aria-label="Attach photo or file" title="Attach photo or file (encrypted P2P)">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-            </button>
-            <input id="v4FileInput" type="file" hidden aria-label="Choose photo or file to encrypt and send">
-            <button class="composer-icon-btn" id="v4VoiceBtn" type="button" aria-label="Record voice note" aria-pressed="false" title="Tap to record voice note">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
-            </button>
-            <button class="composer-icon-btn" id="btnEmojiPicker" type="button" aria-label="Insert emoji" aria-expanded="false" aria-controls="emojiPickerBar" title="Insert emoji">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.6 2.2 2.2 3.5 2.2s2.5-.6 3.5-2.2"/><circle cx="9" cy="10" r="0.8" fill="currentColor"/><circle cx="15" cy="10" r="0.8" fill="currentColor"/></svg>
-            </button>
-            <textarea id="chatInput" rows="1" placeholder="Message..." aria-label="Message" disabled></textarea>
-            <button class="btn primary composer-send-btn" id="chatSend" type="button" disabled>Send</button>
+            <textarea id="chatInput" rows="1" placeholder="Message..." aria-label="Message" autocomplete="on" autocorrect="on" autocapitalize="sentences" enterkeyhint="send" disabled></textarea>
+            <div class="composer-toolbar">
+              <div class="composer-tools-left">
+                <button class="composer-icon-btn" id="v4FileBtn" type="button" aria-label="Attach photo or file" title="Attach photo or file (encrypted P2P)">
+                  <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                </button>
+                <input id="v4FileInput" type="file" hidden aria-label="Choose photo or file to encrypt and send">
+                <button class="composer-icon-btn" id="v4VoiceBtn" type="button" aria-label="Record voice note" aria-pressed="false" title="Tap to record voice note">
+                  <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                </button>
+                <button class="composer-icon-btn" id="btnEmojiPicker" type="button" aria-label="Insert emoji" aria-expanded="false" aria-controls="emojiPickerBar" title="Insert emoji">
+                  <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.6 2.2 2.2 3.5 2.2s2.5-.6 3.5-2.2"/><line x1="9" y1="10" x2="9.01" y2="10"/><line x1="15" y1="10" x2="15.01" y2="10"/></svg>
+                </button>
+              </div>
+              <button class="btn primary composer-send-btn" id="chatSend" type="button" aria-label="Send message" title="Send message" disabled>
+                <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
           </div>
         </footer>
+      </div>
+    </section>
+
+    <!-- Stage 4: Recipient One-Sided Sealed Note View -->
+    <section class="stage" id="stageNote" data-stage="note" hidden>
+      <div class="verify-wrap note-recipient-wrap">
+        <div class="agreement-icon" aria-hidden="true" style="margin:0 auto 12px">
+          <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </div>
+        <h2 id="noteViewTitle">Encrypted Sealed Note</h2>
+        <p class="sub" id="noteViewSub">Preview bots cannot open or burn this note. Choose whether to decrypt it now or jump straight into a live encrypted chatroom.</p>
+        <div class="note-meta-pills" id="noteViewMeta">
+          <span class="note-status-chip is-sealed" id="noteViewStatus">Checking...</span>
+          <span class="note-expiry-chip" id="noteViewExpiry"></span>
+          <span class="note-burn-chip" id="noteViewBurnBadge" hidden>Burn after reading</span>
+        </div>
+
+        <div class="note-sealed-actions" id="noteSealedActions">
+          <button class="btn primary cta-wide" id="noteConfirmReadBtn" type="button" disabled>
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span class="btn-lbl">Confirm &amp; Read Note</span>
+          </button>
+          <button class="btn cta-wide" id="noteStartChatBtn" type="button" hidden>
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="btn-lbl">Start Live Chatroom</span>
+          </button>
+        </div>
+
+        <div class="note-decrypted-card" id="noteDecryptedCard" hidden>
+          <div class="note-decrypted-head">
+            <span class="note-status-chip is-read" id="noteBurnedNotice">Burned from server</span>
+            <span class="note-expiry-text">RAM only</span>
+          </div>
+          <pre class="note-decrypted-text" id="noteDecryptedText"></pre>
+          <div class="note-decrypted-media" id="noteDecryptedMedia" hidden></div>
+          <div class="note-decrypted-actions">
+            <button class="btn primary cta-wide" id="noteReplyChatBtn" type="button" hidden>
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span>Reply in Live Chatroom</span>
+            </button>
+            <button class="btn ghost small" id="noteCopyDecryptedBtn" type="button">Copy text</button>
+            <button class="btn ghost small" id="noteBackHomeBtn" type="button">New Room or Note</button>
+          </div>
+        </div>
+
+        <p class="state-line" id="noteViewState" aria-live="polite"></p>
       </div>
     </section>
 
@@ -486,7 +683,7 @@
     <div class="v4-qr-modal room-agreement-modal" id="roomAgreementModal" hidden role="dialog" aria-modal="true" aria-labelledby="roomAgreementTitle">
       <div class="v4-qr-box room-agreement-box">
         <div class="agreement-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12.5l1.8 1.8 3.6-4.2"/></svg>
+          <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12.5l1.8 1.8 3.6-4.2"/></svg>
         </div>
         <h3 id="roomAgreementTitle">Room Privacy Settings</h3>
         <p class="agreement-sub">The host set these ground rules for this encrypted room:</p>
@@ -508,6 +705,22 @@
           <div class="shield-kpi"><strong id="shieldLocalCount">0</strong><span>Blocked local</span></div>
           <div class="shield-kpi"><strong id="shieldPeerCount">0</strong><span>Peer alerts</span></div>
           <div class="shield-kpi"><strong id="shieldVaultCount">0</strong><span>Vault RAM</span></div>
+        </div>
+        <div class="shield-controls-list">
+          <div class="theme-toggle-row" style="margin-bottom:8px">
+            <div class="toggle-meta">
+              <strong>Room Shield (synced)</strong>
+              <span>Watermark, anti-print, capture curtain &amp; peer alerts</span>
+            </div>
+            <button class="switch-btn" id="btnToggleRoomShield" type="button" aria-label="Toggle Room Shield" aria-pressed="true"></button>
+          </div>
+          <div class="theme-toggle-row" style="margin-bottom:10px">
+            <div class="toggle-meta">
+              <strong>Hold to Peek / Blur Shield</strong>
+              <span>Blur messages until pressed so OS screenshots see glass</span>
+            </div>
+            <button class="switch-btn" id="btnToggleBlurPeek" type="button" aria-label="Toggle Hold to Peek blur shield" aria-pressed="false"></button>
+          </div>
         </div>
         <div class="shield-rules-summary" id="shieldRulesSummary"></div>
         <ul class="shield-boundary-list">
@@ -532,12 +745,18 @@
         </div>
         <div class="vault-preview-tools">
           <div class="vault-zoom-group" id="vaultZoomGroup" hidden>
-            <button class="v4-bar-btn" id="vaultZoomOut" type="button" aria-label="Zoom out">-</button>
+            <button class="v4-bar-btn" id="vaultZoomOut" type="button" aria-label="Zoom out">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
             <span class="vault-zoom-val" id="vaultZoomVal">100%</span>
-            <button class="v4-bar-btn" id="vaultZoomIn" type="button" aria-label="Zoom in">+</button>
+            <button class="v4-bar-btn" id="vaultZoomIn" type="button" aria-label="Zoom in">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
           </div>
           <button class="v4-bar-btn" id="vaultPreviewAction" type="button" hidden></button>
-          <button class="v4-bar-btn" id="vaultPreviewClose" type="button" aria-label="Close preview">&times;</button>
+          <button class="v4-bar-btn" id="vaultPreviewClose" type="button" aria-label="Close preview">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
         </div>
       </div>
       <div class="vault-preview-stage" id="vaultPreviewStage"></div>
@@ -549,7 +768,9 @@
     <div class="drawer-sec">
       <div class="drawer-head">
         <h3>Session</h3>
-        <button class="theme-pop-close drawer-close" id="btnCloseDrawer" type="button" aria-label="Close session controls">&times;</button>
+        <button class="theme-pop-close drawer-close" id="btnCloseDrawer" type="button" aria-label="Close session controls">
+          <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
       <p id="drawerSuite">No session yet.</p>
       <div class="stack">
@@ -561,7 +782,7 @@
     </div>
 
     <div class="drawer-sec">
-      <h3>Theme Studio (14)</h3>
+      <h3>Theme Studio (15)</h3>
       <p>Memory-only appearance presets. Switching writes nothing to disk.</p>
       <div class="theme-tabs" role="tablist" aria-label="Drawer theme categories">
         <button class="theme-tab" type="button" role="tab" data-drawer-tab="animated" aria-selected="true">Animated</button>
@@ -569,16 +790,17 @@
         <button class="theme-tab" type="button" role="tab" data-drawer-tab="light" aria-selected="false">Light</button>
       </div>
       <div class="drawer-swatches" id="drawerSwatches" role="group" aria-label="Quick theme switcher">
-        <button class="drawer-swatch-btn" type="button" data-theme-pick="matrix-rain" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#3ee885"></span>Matrix Rain</button>
-        <button class="drawer-swatch-btn" type="button" data-theme-pick="demon-ember" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#e85634"></span>Demon Ember</button>
-        <button class="drawer-swatch-btn" type="button" data-theme-pick="water-breathing" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#2ec4d6"></span>Water Breathing</button>
-        <button class="drawer-swatch-btn" type="button" data-theme-pick="tactical-cs" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#dfa035"></span>Tactical Radar</button>
-        <button class="drawer-swatch-btn" type="button" data-theme-pick="blade-rain" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#e6a23c"></span>Blade Rain</button>
-        <button class="drawer-swatch-btn" type="button" data-theme-pick="nordic-aurora" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#4fd4e0"></span>Nordic Aurora</button>
-        <button class="drawer-swatch-btn" type="button" data-theme-pick="ocean-sonar" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#34d1bf"></span>Ocean Sonar</button>
-        <button class="drawer-swatch-btn" type="button" data-theme-pick="amber-crt" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#f0a830"></span>Amber CRT</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="matrix-rain" data-theme-cat="animated" aria-pressed="true"><span class="drawer-swatch-dot" style="background:#3ee885"></span>Matrix Rain</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="tetris-stage" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#4de2f2"></span>Tetris Stage</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="topo-contour" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#7ec8e3"></span>Topo Contour</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="cipher-hex" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#68d5c8"></span>Cipher Hex</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="aurora-silk" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#5ee0c6"></span>Aurora Silk</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="deep-orbit" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#9ec5fe"></span>Deep Orbit</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="noir-rain" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#8faec4"></span>Noir Rain</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="ember-drift" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#e88b4c"></span>Ember Drift</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="caustic-glass" data-theme-cat="animated" aria-pressed="false"><span class="drawer-swatch-dot" style="background:#49c5cf"></span>Caustic Glass</button>
 
-        <button class="drawer-swatch-btn" type="button" data-theme-pick="mineral-dusk" data-theme-cat="dark" aria-pressed="true" hidden><span class="drawer-swatch-dot" style="background:#6ad8b4"></span>Mineral Dusk</button>
+        <button class="drawer-swatch-btn" type="button" data-theme-pick="mineral-dusk" data-theme-cat="dark" aria-pressed="false" hidden><span class="drawer-swatch-dot" style="background:#6ad8b4"></span>Mineral Dusk</button>
         <button class="drawer-swatch-btn" type="button" data-theme-pick="monaco-espresso" data-theme-cat="dark" aria-pressed="false" hidden><span class="drawer-swatch-dot" style="background:#d4af72"></span>Monaco Espresso</button>
         <button class="drawer-swatch-btn" type="button" data-theme-pick="stealth-mono" data-theme-cat="dark" aria-pressed="false" hidden><span class="drawer-swatch-dot" style="background:#c5ced4"></span>Stealth Mono</button>
 
@@ -698,7 +920,7 @@ ps -o pid,rss,comm -C nginx</pre>
   <section class="room-privacy-curtain" id="roomPrivacyCurtain" aria-label="Room shield engaged" hidden>
     <div class="curtain-inner">
       <div class="curtain-emblem" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <svg class="ui-icon" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
       </div>
       <h2>Room Shield Engaged</h2>
       <p id="curtainReason">Focus left the encrypted room.</p>
