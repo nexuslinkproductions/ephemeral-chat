@@ -4187,6 +4187,10 @@ body.room-shield-active #chatInput {
                   <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h.01"/></svg>
                   <span class="btn-lbl">QR</span>
                 </button>
+                <button class="btn small" id="noteOpenLiveChatBtn" type="button" hidden>
+                  <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <span class="btn-lbl">Open Live Chat</span>
+                </button>
               </div>
               <div class="relay-qr-wrap" id="noteQrWrap" hidden>
                 <canvas id="noteQrCanvas" width="0" height="0" aria-label="Sealed note QR code"></canvas>
@@ -4683,10 +4687,10 @@ body.room-shield-active #chatInput {
       <div class="build-stamp">
         <div class="build-stamp-row">
           <span>Version <strong>v3.7.0</strong></span>
-          <span>Commit <strong>26ebe29</strong></span>
+          <span>Commit <strong>1bfe983</strong></span>
         </div>
         <div class="build-stamp-hash">
-          <code id="buildShaStamp" title="Deterministic source bundle SHA-256">c15e86c90d72b3f29cb174f0570966b108fd9c838f580642b1fbb7d096ee035c</code>
+          <code id="buildShaStamp" title="Deterministic source bundle SHA-256">a14a97f6a484a6d69229e63cefc603772d6096cf520dcdf335cf462942b054a5</code>
           <button class="btn ghost small" id="btnCopyBuildSha" type="button">Copy</button>
         </div>
       </div>
@@ -4694,7 +4698,7 @@ body.room-shield-active #chatInput {
 
     <div class="drawer-sec">
       <h3>Updates</h3>
-      <p>Version 3.7.0, build 26ebe29. Nothing is checked until you press the button. Pressing it shows your IP address to GitHub.</p>
+      <p>Version 3.7.0, build 1bfe983. Nothing is checked until you press the button. Pressing it shows your IP address to GitHub.</p>
       <div class="stack">
         <button class="btn" id="btnUpdate" type="button">Check for Updates</button>
       </div>
@@ -6775,8 +6779,8 @@ async function downloadVerified(update, fetchFn = fetch) {
 
 // Filled in by build-v3.mjs.
 const APP_VERSION = '3.7.0';
-const APP_COMMIT = '26ebe29';
-const APP_BUILD_SHA256 = 'c15e86c90d72b3f29cb174f0570966b108fd9c838f580642b1fbb7d096ee035c';
+const APP_COMMIT = '1bfe983';
+const APP_BUILD_SHA256 = 'a14a97f6a484a6d69229e63cefc603772d6096cf520dcdf335cf462942b054a5';
 const LAUNCHER_RAW = 'https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/';
 const DEFAULT_RELAY_URL = 'https://ephemeral-relay.aleksbusiness1.workers.dev';
 
