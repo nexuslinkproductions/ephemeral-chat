@@ -15,6 +15,10 @@
   const KEEPALIVE_MS = 20000;
   const PONG_TIMEOUT_MS = 12000;
   const MAX_BACKOFF_MS = 6000;
+  const PENDING_HOST_KEY = "eph_pending_host_v1";
+  const PENDING_HOST_TTL_MS = 5 * 60 * 1000;
+  const NOTE_POLL_MS = 3000;
+  const MAX_P1_RETRIES = 8;
 
   function makeClientId() {
     const b = new Uint8Array(8);
@@ -35,6 +39,8 @@
     pongTimer: 0,
     lastPongAt: 0,
     p1RetryTimer: 0,
+    p1RetryCount: 0,
+    hostReadyTimer: 0,
     p2Received: false,
     joinStallTimer: 0,
     iceRestartTimer: 0,
@@ -197,8 +203,39 @@
     if (st.pingTimer) { clearInterval(st.pingTimer); st.pingTimer = 0; }
     if (st.pongTimer) { clearTimeout(st.pongTimer); st.pongTimer = 0; }
     if (st.p1RetryTimer) { clearTimeout(st.p1RetryTimer); st.p1RetryTimer = 0; }
+    if (st.hostReadyTimer) { clearTimeout(st.hostReadyTimer); st.hostReadyTimer = 0; }
     if (st.joinStallTimer) { clearTimeout(st.joinStallTimer); st.joinStallTimer = 0; }
     if (st.iceRestartTimer) { clearTimeout(st.iceRestartTimer); st.iceRestartTimer = 0; }
+  }
+
+  function savePendingHost(codeClean, relayHttp) {
+    try {
+      sessionStorage.setItem(PENDING_HOST_KEY, JSON.stringify({
+        code: codeClean,
+        relay: relayHttp,
+        createdAt: Date.now()
+      }));
+    } catch (_) {}
+  }
+
+  function loadPendingHost() {
+    try {
+      const raw = sessionStorage.getItem(PENDING_HOST_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (!obj || typeof obj.code !== "string" || !obj.createdAt) return null;
+      if (Date.now() - Number(obj.createdAt) > PENDING_HOST_TTL_MS) {
+        sessionStorage.removeItem(PENDING_HOST_KEY);
+        return null;
+      }
+      return obj;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function clearPendingHost() {
+    try { sessionStorage.removeItem(PENDING_HOST_KEY); } catch (_) {}
   }
 
   function stopKeepalive() {
@@ -372,9 +409,10 @@
     }
   }
 
-  function cleanupTransport() {
+  function cleanupTransport(preservePendingHost) {
     st.explicitClose = true;
     clearTimers();
+    if (!preservePendingHost) clearPendingHost();
     try { if (st.dc) st.dc.close(); } catch (_) {}
     try { if (st.pc) st.pc.close(); } catch (_) {}
     try { if (st.ws) st.ws.close(); } catch (_) {}
@@ -383,6 +421,7 @@
     st.ws = null;
     st.wsReady = false;
     st.reconnectAttempts = 0;
+    st.p1RetryCount = 0;
     st.p2Received = false;
     st.pc = null;
     st.dc = null;
@@ -494,9 +533,10 @@
     }
   }
 
-  async function sendPeerP1(forceNew) {
+  async function sendPeerP1(forceNew, resetRetries) {
     if (!window.EPH_SPAKE2P || st.role !== "peer" || !st.codeClean || st.spakeConfirmed) return;
     if (st.p1RetryTimer) { clearTimeout(st.p1RetryTimer); st.p1RetryTimer = 0; }
+    if (resetRetries) st.p1RetryCount = 0;
     st.p2Received = false;
     if (forceNew || !st.spakeRole) {
       st.spakeRole = await window.EPH_SPAKE2P.startProver(st.codeClean, st.slot);
@@ -509,13 +549,16 @@
         false,
         true
       );
-      // Single deterministic retry reusing the same prover share so replay and retry stay idempotent.
-      st.p1RetryTimer = setTimeout(() => {
-        st.p1RetryTimer = 0;
-        if (!st.spakeConfirmed && !st.p2Received && st.wsReady && st.peerOnline) {
-          sendPeerP1(false);
-        }
-      }, 2500);
+      // Bounded deterministic retries reusing the exact same prover share (idempotent across wake/replay).
+      if (st.p1RetryCount < MAX_P1_RETRIES) {
+        st.p1RetryTimer = setTimeout(() => {
+          st.p1RetryTimer = 0;
+          if (!st.spakeConfirmed && !st.p2Received && st.wsReady && st.peerOnline) {
+            st.p1RetryCount += 1;
+            sendPeerP1(false, false);
+          }
+        }, 2500);
+      }
     }
   }
 
@@ -529,6 +572,7 @@
   }
 
   function sendLockOverRelay() {
+    clearPendingHost();
     st.locked = true;
     wsSend({ type: "lock", token: st.roomToken });
     if (st.relayHttp && st.slot) {
@@ -544,6 +588,7 @@
   }
 
   function sendNukeOverRelay() {
+    clearPendingHost();
     const slot = st.slot;
     const http = st.relayHttp;
     const tok = st.roomToken;
@@ -563,7 +608,9 @@
   }
 
   async function finalizeWithSessionKey(keys) {
+    clearPendingHost();
     if (st.p1RetryTimer) { clearTimeout(st.p1RetryTimer); st.p1RetryTimer = 0; }
+    if (st.hostReadyTimer) { clearTimeout(st.hostReadyTimer); st.hostReadyTimer = 0; }
     if (st.joinStallTimer) { clearTimeout(st.joinStallTimer); st.joinStallTimer = 0; }
     setJoinBtnState("Join Room", false);
     st.sessionKey = keys.sessionKey;
@@ -642,6 +689,15 @@
           true
         );
         await startSpakeRound();
+        if (st.peerOnline && !st.spakeConfirmed) {
+          if (st.hostReadyTimer) clearTimeout(st.hostReadyTimer);
+          st.hostReadyTimer = setTimeout(() => {
+            st.hostReadyTimer = 0;
+            if (!st.spakeConfirmed && st.wsReady && st.role === "host") {
+              wsSend({ type: "spake", step: "host-ready", payload: {} });
+            }
+          }, 800);
+        }
       } else {
         await startSpakeRound();
       }
@@ -652,10 +708,17 @@
       if (!st.spakeConfirmed) {
         if (st.role === "peer") {
           // Host just came online or returned from backgrounding; re-send the same p1 idempotently!
-          await sendPeerP1(false);
+          await sendPeerP1(false, true);
         } else {
           setStatus("Peer joined. Completing handshake...", false, true);
           if (!st.spakeRole) await startSpakeRound();
+          if (st.hostReadyTimer) clearTimeout(st.hostReadyTimer);
+          st.hostReadyTimer = setTimeout(() => {
+            st.hostReadyTimer = 0;
+            if (!st.spakeConfirmed && st.wsReady && st.role === "host") {
+              wsSend({ type: "spake", step: "host-ready", payload: {} });
+            }
+          }, 800);
         }
       } else if (st.role === "host" && !st.dcOpen) {
         maybeSendRtcOffer(Boolean(st.pc));
@@ -669,7 +732,12 @@
       }
     } else if (msg.type === "spake") {
       if (!window.EPH_SPAKE2P || st.spakeConfirmed) return;
+      if (msg.step === "host-ready" && st.role === "peer") {
+        await sendPeerP1(false, true);
+        return;
+      }
       if (msg.step === "p1" && st.role === "host") {
+        if (st.hostReadyTimer) { clearTimeout(st.hostReadyTimer); st.hostReadyTimer = 0; }
         try {
           const shareIn = String((msg.payload && msg.payload.share) || "");
           if (shareIn && shareIn === st._lastP1Share && st._lastP2Msg && st._hostKeysPending) {
@@ -884,6 +952,7 @@
       if (hostOut) hostOut.hidden = false;
       const qrWrap = $("relayQrWrap");
       if (qrWrap && !qrWrap.hidden) drawQrTo("relayQr", link);
+      savePendingHost(mat.clean, urls.http);
       setStatus("Connecting to zero-disk relay...", false, true);
       connectWs(urls, false);
     } catch (e) {
@@ -972,6 +1041,14 @@
     }
 
     if (!invite) {
+      // Recover pending host room if mobile OS discarded/reloaded the tab while sharing the link.
+      const pending = loadPendingHost();
+      if (pending && !st.slot && !st.spakeConfirmed && !(location.hash || "").startsWith("#note=")) {
+        if ($("relayUrl") && pending.relay) $("relayUrl").value = pending.relay;
+        if (window.__ephBridge) window.__ephBridge.setMode("relay");
+        await hostRoomV4(null, pending.code);
+        return;
+      }
       if (sig && window.__ephBridge && !(location.hash || "")) {
         window.__ephBridge.setMode("relay");
       }
@@ -1033,6 +1110,8 @@
   let noteSelectedTtl = 86400000;
   let noteAttachedFile = null;
   let activeRecipientNote = null;
+  let notePollTimer = 0;
+  let lastCreatedNoteRoomCode = "";
 
   function loadNoteCache() {
     try {
@@ -1172,13 +1251,35 @@
     }
   }
 
+  function syncNotePoller() {
+    const items = loadNoteCache();
+    const shouldPoll = items.some((n) => n.allowChatStart && n.roomCode && n.status !== "expired" && !(n.status === "chat_started" && n.chatAutoOpenedAt));
+    if (shouldPoll && !notePollTimer) {
+      notePollTimer = setInterval(() => {
+        if (document.visibilityState === "visible") {
+          refreshNoteCacheStatuses();
+        }
+      }, NOTE_POLL_MS);
+    } else if (!shouldPoll && notePollTimer) {
+      clearInterval(notePollTimer);
+      notePollTimer = 0;
+    }
+  }
+
   async function refreshNoteCacheStatuses() {
     const items = loadNoteCache();
-    if (!items.length) return;
+    if (!items.length) {
+      syncNotePoller();
+      return;
+    }
     const api = getNoteApiBase();
     let changed = false;
+    let autoOpenItem = null;
     for (const item of items) {
-      if (item.status === "read" || item.status === "expired") continue;
+      if (item.status === "expired") continue;
+      // Do NOT skip "read" notes when allowChatStart is enabled: recipient may click Reply in Live Chatroom after reading!
+      if (item.status === "read" && !item.allowChatStart) continue;
+      if (item.status === "chat_started" && item.chatAutoOpenedAt) continue;
       try {
         const res = await fetch(api + "/api/note/" + encodeURIComponent(item.noteId) + "/meta", { cache: "no-store" });
         if (res.status === 404) {
@@ -1189,6 +1290,11 @@
           if (data && data.status && data.status !== item.status) {
             item.status = data.status;
             changed = true;
+          }
+          if (data && data.status === "chat_started" && item.allowChatStart && item.roomCode && !item.chatAutoOpenedAt) {
+            item.chatAutoOpenedAt = Date.now();
+            changed = true;
+            if (!autoOpenItem) autoOpenItem = item;
           }
         }
       } catch (_) {}
@@ -1202,6 +1308,21 @@
       if (chip) {
         chip.className = "note-status-chip " + s.cls;
         chip.textContent = s.text;
+      }
+    }
+    syncNotePoller();
+
+    // Auto-open paired live chatroom for sender the moment recipient escalates from Sealed Note!
+    if (autoOpenItem) {
+      const curPhase = (window.__ephBridge && window.__ephBridge.getPhase) ? window.__ephBridge.getPhase() : "forge";
+      const alreadyHosting = st.role === "host" && st.codeClean === normalizeCode(autoOpenItem.roomCode) && (st.wsReady || st.spakeConfirmed);
+      if (curPhase === "forge" && !st.spakeConfirmed && !alreadyHosting) {
+        if (window.__ephBridge) {
+          window.__ephBridge.setPhase("forge");
+          window.__ephBridge.setMode("relay");
+          if (window.__ephBridge.toast) window.__ephBridge.toast("Recipient opened live chat for your note! Connecting...");
+        }
+        hostRoomV4(null, autoOpenItem.roomCode);
       }
     }
   }
@@ -1286,6 +1407,8 @@
       cache.unshift(entry);
       saveNoteCache(cache);
       renderNoteCache();
+      syncNotePoller();
+      lastCreatedNoteRoomCode = roomCode;
 
       const linkEl = $("noteCreatedLink");
       if (linkEl) linkEl.value = link;
@@ -1293,6 +1416,8 @@
       if (chip) { chip.className = "note-status-chip is-sealed"; chip.textContent = "Sealed"; }
       const expEl = $("noteCreatedExpiry");
       if (expEl) expEl.textContent = fmtRemaining(data.expiresAt);
+      const openLiveBtn = $("noteOpenLiveChatBtn");
+      if (openLiveBtn) openLiveBtn.hidden = !(allowChatStart && roomCode);
       const card = $("noteCreatedCard");
       if (card) card.hidden = false;
       const qrWrap = $("noteQrWrap");
@@ -1548,6 +1673,17 @@
     }
     const refreshBtn = $("noteRefreshCacheBtn");
     if (refreshBtn) refreshBtn.addEventListener("click", refreshNoteCacheStatuses);
+    const openLiveBtn = $("noteOpenLiveChatBtn");
+    if (openLiveBtn) {
+      openLiveBtn.addEventListener("click", () => {
+        if (!lastCreatedNoteRoomCode) return;
+        if (window.__ephBridge) {
+          window.__ephBridge.setPhase("forge");
+          window.__ephBridge.setMode("relay");
+        }
+        hostRoomV4(null, lastCreatedNoteRoomCode);
+      });
+    }
 
     const confirmReadBtn = $("noteConfirmReadBtn");
     if (confirmReadBtn) confirmReadBtn.addEventListener("click", confirmAndReadActiveNote);
@@ -1575,6 +1711,12 @@
     }
 
     renderNoteCache();
+    syncNotePoller();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") refreshNoteCacheStatuses();
+    });
+    window.addEventListener("pageshow", () => refreshNoteCacheStatuses());
+    window.addEventListener("focus", () => refreshNoteCacheStatuses());
     window.EPH_NOTE = {
       sealNote,
       openIncomingNote,

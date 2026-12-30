@@ -136,12 +136,15 @@ function safeWsSend(ws, str) {
   }
 }
 
+function newSubId() {
+  return newToken().slice(0, 16);
+}
+
 export class EphemeralRoomRelay extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     // STRICT RAM ONLY: never touches ctx.storage.
     this.rooms = new Map();
-    this.nextSubId = 1;
   }
 
   getRoomSockets(slot) {
@@ -151,6 +154,20 @@ export class EphemeralRoomRelay extends DurableObject {
       if (meta.room === slot) out.push({ ws, meta });
     }
     return out;
+  }
+
+  // Restore room tokens and pending peer p1 from live WebSocket attachments after DO hibernation.
+  hydrateRoomFromSockets(slot, room) {
+    for (const { meta } of this.getRoomSockets(slot)) {
+      if (meta.role === "host" && meta.token && !room.creatorToken) {
+        room.creatorToken = meta.token;
+      } else if (meta.role === "peer") {
+        if (meta.token && !room.peerToken) room.peerToken = meta.token;
+        if (meta.lastP1 && !room.lastPeerP1 && !room.spakeCompleted) {
+          room.lastPeerP1 = meta.lastP1;
+        }
+      }
+    }
   }
 
   sweepExpired() {
@@ -185,13 +202,14 @@ export class EphemeralRoomRelay extends DurableObject {
       this.rooms.set(slot, room);
     }
     room.lastActive = Date.now();
+    this.hydrateRoomFromSockets(slot, room);
     return room;
   }
 
-  sendToOthers(slot, senderSubId, payloadStr) {
+  sendToOthers(slot, senderWs, senderSubId, payloadStr) {
     let delivered = 0;
     for (const { ws, meta } of this.getRoomSockets(slot)) {
-      if (meta.subId !== senderSubId && safeWsSend(ws, payloadStr)) {
+      if (ws !== senderWs && (!senderSubId || meta.subId !== senderSubId) && safeWsSend(ws, payloadStr)) {
         delivered += 1;
       }
     }
@@ -225,9 +243,9 @@ export class EphemeralRoomRelay extends DurableObject {
       const pair = new WebSocketPair();
       const client = pair[0];
       const server = pair[1];
-      const subId = this.nextSubId++;
+      const subId = newSubId();
       this.ctx.acceptWebSocket(server);
-      server.serializeAttachment({ subId, room: "", role: "" });
+      server.serializeAttachment({ subId, room: "", role: "", clientId: "", token: "", lastP1: null });
       return new Response(null, { status: 101, webSocket: client });
     }
 
@@ -392,7 +410,8 @@ export class EphemeralRoomRelay extends DurableObject {
       return;
     }
     const msgType = typeof msg.type === "string" ? msg.type : "";
-    const meta = ws.deserializeAttachment() || { subId: this.nextSubId++, room: "", role: "" };
+    const meta = ws.deserializeAttachment() || { subId: newSubId(), room: "", role: "", clientId: "", token: "", lastP1: null };
+    if (!meta.subId) meta.subId = newSubId();
 
     if (msgType === "ping") {
       safeWsSend(ws, JSON.stringify({ type: "pong", ts: Math.floor(Date.now() / 1000) }));
@@ -416,12 +435,12 @@ export class EphemeralRoomRelay extends DurableObject {
         return;
       }
 
-      // Deduplicate stale zombie sockets strictly bound to the matching role + token (or same clientId).
-      const allOther = this.getRoomSockets(roomSlot).filter((s) => s.meta.subId !== meta.subId);
-      const roleTokenMatch = role === "host"
-        ? Boolean(resumeTok && room.creatorToken && ctEq(room.creatorToken, resumeTok))
-        : Boolean(resumeTok && room.peerToken && ctEq(room.peerToken, resumeTok));
-      if (resumeTok && !roleTokenMatch && (room.creatorToken || room.peerToken)) {
+      // Deduplicate stale zombie sockets strictly by role + token (or same clientId) AND ws identity.
+      const allOther = this.getRoomSockets(roomSlot).filter((s) => s.ws !== ws);
+      const expectedRoleTok = role === "host" ? room.creatorToken : room.peerToken;
+      const roleTokenMatch = Boolean(resumeTok && expectedRoleTok && ctEq(expectedRoleTok, resumeTok));
+      // Only reject if the SAME role's existing token is set and mismatches (never block hibernation wake!).
+      if (resumeTok && expectedRoleTok && !roleTokenMatch) {
         safeWsSend(ws, JSON.stringify({ type: "error", error: "unauthorized_resume" }));
         return;
       }
@@ -431,7 +450,7 @@ export class EphemeralRoomRelay extends DurableObject {
         const sameClient = Boolean(clientId && s.meta.clientId && s.meta.clientId === clientId && s.meta.role === role);
         const replaceSameRole = Boolean(validResume && s.meta.role === role);
         if (sameClient || replaceSameRole) {
-          s.ws.serializeAttachment({ subId: s.meta.subId, room: "", role: "", clientId: "" });
+          s.ws.serializeAttachment({ subId: s.meta.subId, room: "", role: "", clientId: "", token: "", lastP1: null });
           try { s.ws.close(1000, "replaced"); } catch (_) {}
         } else {
           existingSockets.push(s);
@@ -444,7 +463,7 @@ export class EphemeralRoomRelay extends DurableObject {
       }
 
       const hasOtherSameRole = existingSockets.some((s) => s.meta.role === role);
-      let issued = newToken();
+      let issued = resumeTok && !expectedRoleTok ? resumeTok : newToken();
       if (validResume) {
         issued = resumeTok;
       } else if (role === "host") {
@@ -453,7 +472,14 @@ export class EphemeralRoomRelay extends DurableObject {
         if (!hasOtherSameRole) room.peerToken = issued;
       }
 
-      ws.serializeAttachment({ subId: meta.subId, room: roomSlot, role, clientId });
+      ws.serializeAttachment({
+        subId: meta.subId,
+        room: roomSlot,
+        role,
+        clientId,
+        token: issued,
+        lastP1: role === "peer" ? (meta.lastP1 || null) : null
+      });
       const peersCount = existingSockets.length + 1;
       const peerPresent = existingSockets.some((s) => s.meta.role && s.meta.role !== role);
 
@@ -554,7 +580,7 @@ export class EphemeralRoomRelay extends DurableObject {
         role: myRole,
         envelope: checked.env
       });
-      this.sendToOthers(joinedRoom, meta.subId, push);
+      this.sendToOthers(joinedRoom, ws, meta.subId, push);
       return;
     }
 
@@ -566,7 +592,7 @@ export class EphemeralRoomRelay extends DurableObject {
         role: myRole,
         candidate: msg.candidate
       });
-      const delivered = this.sendToOthers(joinedRoom, meta.subId, push);
+      const delivered = this.sendToOthers(joinedRoom, ws, meta.subId, push);
       if (delivered === 0) {
         const q = myRole === "host" ? room.hostIce : room.peerIce;
         if (q.length < MAX_ICE_QUEUE) q.push(msg.candidate);
@@ -577,13 +603,19 @@ export class EphemeralRoomRelay extends DurableObject {
     if (msgType === "spake") {
       if (!msg.payload) return;
       const step = typeof msg.step === "string" ? msg.step : "p1";
+      const isHostReady = step === "host-ready";
       const isPeerP1 = step === "p1" && myRole === "peer";
       if (isPeerP1) {
-        room.lastPeerP1 = { step, payload: msg.payload, ts: Date.now() };
+        const p1Rec = { step, payload: msg.payload, ts: Date.now() };
+        room.lastPeerP1 = p1Rec;
         room.spakeCompleted = false;
+        ws.serializeAttachment({ ...meta, lastP1: p1Rec });
       } else if (step === "confirm") {
         room.spakeCompleted = true;
         room.lastPeerP1 = null;
+        for (const s of this.getRoomSockets(joinedRoom)) {
+          if (s.meta.lastP1) s.ws.serializeAttachment({ ...s.meta, lastP1: null });
+        }
       }
       const push = JSON.stringify({
         type: "spake",
@@ -592,9 +624,9 @@ export class EphemeralRoomRelay extends DurableObject {
         step,
         payload: msg.payload
       });
-      const delivered = this.sendToOthers(joinedRoom, meta.subId, push);
-      // Peer p1 is persisted strictly in room.lastPeerP1 to prevent duplicate replay on host resume.
-      if (!isPeerP1 && delivered === 0 && room.spakePending.length < MAX_SPAKE_QUEUE) {
+      const delivered = this.sendToOthers(joinedRoom, ws, meta.subId, push);
+      // Peer p1 is persisted strictly in room.lastPeerP1 + WS attachment; host-ready is ephemeral.
+      if (!isPeerP1 && !isHostReady && delivered === 0 && room.spakePending.length < MAX_SPAKE_QUEUE) {
         room.spakePending.push({ fromRole: myRole, step, payload: msg.payload });
       }
       return;
@@ -612,7 +644,7 @@ export class EphemeralRoomRelay extends DurableObject {
         role: myRole,
         envelope: checked.env
       });
-      this.sendToOthers(joinedRoom, meta.subId, push);
+      this.sendToOthers(joinedRoom, ws, meta.subId, push);
       return;
     }
 
@@ -623,7 +655,7 @@ export class EphemeralRoomRelay extends DurableObject {
         role: myRole,
         typing: Boolean(msg.typing)
       });
-      this.sendToOthers(joinedRoom, meta.subId, push);
+      this.sendToOthers(joinedRoom, ws, meta.subId, push);
       return;
     }
 
