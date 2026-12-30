@@ -78,6 +78,39 @@ const pendingTransfers = new Map();
 let sessionObjectUrls = [];
 const activeBurnTimers = new Set();
 
+// ---- v3.6.0 room rules, preview-only vault & shield state ----
+const DEFAULT_ROOM_RULES = {
+  previewOnly: true,
+  screenshotShield: 'alert',
+  defaultTtl: 0,
+  note: ''
+};
+const VALID_RULE_TTLS = new Set([0, 3, 10, 30, 60, 300]);
+const TEXT_PREVIEW_CAP = 500 * 1024;
+let activeRoomRules = { ...DEFAULT_ROOM_RULES };
+let roomRole = 'host'; // 'host' | 'peer'
+let awaitingRulesAgreement = false;
+let peerAgreedRules = false;
+let pendingRulesSend = false;
+let lastReceivedRoomRules = null;
+
+const fileVault = new Map();
+let activePreviewFileId = '';
+let activePreviewZoom = 1;
+let activePreviewTempUrls = [];
+let pendingBannerFileId = '';
+const dlRequestQueue = [];
+
+let shieldActive = false;
+let shieldHoldLocked = false;
+let shieldEventCount = 0;
+let peerAlertCount = 0;
+let lastCaptureAlertAt = 0;
+let lastLocalShieldAt = 0;
+let lastLocalShieldReason = '';
+let shieldEvents = [];
+let lastShieldWatermarkKey = '';
+
 // ---- replies, reactions & emoji picker state ----
 const QUICK_EMOJIS = ['👍', '❤️', '😂', '🔥', '👀'];
 const MORE_EMOJIS = ['🎉', '🙌', '🤝', '💯', '✨', '😎', '🤔', '😢', '👏', '🙏', '⚡', '🔒'];
@@ -118,12 +151,19 @@ function cacheEls() {
     'relayUrl', 'relayCreate', 'relayRoomCode', 'relayCopyCode', 'relayShareCode', 'relayInviteLink', 'relayCopyLink', 'relayShareLink',
     'relayHostOut', 'relayHostState', 'relayRoomIn', 'relayJoin', 'relayJoinState', 'relayQr', 'relayQrWrap', 'btnToggleRelayQr',
     'btnShowManualCode', 'btnShowManualCodeJoin', 'btnBackToLink',
+    'hostRulesPanel', 'hostRulesBadge', 'rulePreviewOnly', 'ruleScreenshotShield', 'ruleDefaultTtl', 'ruleHostNote',
     'btnDrawer', 'btnCloseDrawer', 'drawer', 'scrim', 'btnLock', 'btnBurn', 'btnPanic', 'drawerSuite', 'toast',
     'btnCamo', 'btnDrawerCamo', 'btnCamoResume', 'btnCamoWipe', 'themePopover', 'btnTheme',
     'drawerRelayUrl', 'btnApplyRelay', 'btnClearRelay', 'drawerRelayState', 'buildShaStamp', 'btnCopyBuildSha',
     'btnUpdate', 'updateState', 'updateResult', 'btnUpdateGet', 'updateCmd', 'updateCmdCopy',
     'v4LiveBar', 'v4PresenceDot', 'v4PresenceText', 'v4TransportTag',
+    'v4ShieldPill', 'v4ShieldLabel', 'roomWatermarkLayer', 'vaultWatermarkLayer',
+    'dlRequestBanner', 'dlRequestText', 'dlReqAllowBtn', 'dlReqDenyBtn', 'dlReqDismissBtn',
     'v4VerifyPill', 'v4VerifyLabel', 'safetyModal', 'safetyModalTitle', 'safetyModalDesc', 'safetySasGrid', 'safetyCopyBtn', 'safetyConfirmBtn', 'safetyCloseBtn',
+    'roomAgreementModal', 'roomAgreementList', 'roomAgreementNote', 'btnAgreeRules', 'btnDeclineRules',
+    'shieldModal', 'shieldLocalCount', 'shieldPeerCount', 'shieldVaultCount', 'shieldRulesSummary', 'shieldModalClose',
+    'vaultPreviewModal', 'vaultPreviewName', 'vaultPreviewType', 'vaultPreviewSize', 'vaultZoomGroup', 'vaultZoomOut', 'vaultZoomVal', 'vaultZoomIn', 'vaultPreviewAction', 'vaultPreviewClose', 'vaultPreviewStage', 'vaultPreviewFoot',
+    'roomPrivacyCurtain', 'curtainReason', 'btnCurtainReturn',
     'v4ToolsToggle', 'v4TtlPill', 'v4ToolsTray', 'v4TtlSelect',
     'v4QrBtn', 'v4QrBtnInline', 'v4LockBtn', 'v4LockBtnInline', 'v4NukeBtn',
     'v4NukeBanner', 'v4NukeText', 'v4NewRoomBtn',
@@ -181,11 +221,12 @@ function setPhase(p) {
     try { window.scrollTo(0, 0); } catch (_) {}
   }
   syncVisualViewport();
+  syncRoomShield();
   updateLiveChrome();
 }
 
 function isLiveReady() {
-  if (liveLocked || liveNuked) return false;
+  if (liveLocked || liveNuked || awaitingRulesAgreement) return false;
   if (v4Transport) return true;
   return Boolean(dc && dc.readyState === 'open' && ckS);
 }
@@ -234,6 +275,12 @@ function updateLiveChrome() {
     }
   }
   if (el.v4NukeBanner) el.v4NukeBanner.hidden = !liveNuked;
+  if (typeof document !== 'undefined' && document.body) {
+    document.body.classList.toggle('awaiting-agreement', awaitingRulesAgreement && phase === 'live' && !liveNuked);
+  }
+  if (el.v4ShieldLabel) {
+    el.v4ShieldLabel.textContent = shieldEventCount > 0 ? ('Protected ' + shieldEventCount) : 'Protected';
+  }
   updateSafetyPill();
 }
 
@@ -381,6 +428,9 @@ function bindChannel(ch) {
       sasOkSent = true;
       sendMsg({ t: 'sas-ok' }).catch(() => { sasOkSent = false; });
     }
+    if (unlocked && roomRole === 'host' && pendingRulesSend && ckS) {
+      sendHostRulesIfNeeded(false);
+    }
     updateLiveChrome();
     if (el.chatInput && !el.chatInput.disabled) el.chatInput.focus();
   };
@@ -486,7 +536,7 @@ function trackObjectUrl(url) {
   return url;
 }
 
-function scheduleBurn(div, ttlSec, labelEl, rawBufferRef, urlToRevoke) {
+function scheduleBurn(div, ttlSec, labelEl, rawBufferRef, urlToRevoke, vaultFileId) {
   if (!ttlSec || ttlSec <= 0) return;
   let rem = ttlSec;
   if (labelEl) labelEl.textContent = rem + 's';
@@ -495,8 +545,12 @@ function scheduleBurn(div, ttlSec, labelEl, rawBufferRef, urlToRevoke) {
     if (rem <= 0) {
       clearInterval(id);
       activeBurnTimers.delete(id);
-      try { if (rawBufferRef && rawBufferRef.fill) rawBufferRef.fill(0); } catch (_) {}
-      if (urlToRevoke) { try { URL.revokeObjectURL(urlToRevoke); } catch (_) {} }
+      if (vaultFileId) {
+        purgeVaultEntry(vaultFileId);
+      } else {
+        try { if (rawBufferRef && rawBufferRef.fill) rawBufferRef.fill(0); } catch (_) {}
+        if (urlToRevoke) { try { URL.revokeObjectURL(urlToRevoke); } catch (_) {} }
+      }
       div.textContent = '[burned after ' + ttlSec + 's]';
       div.classList.add('v4-msg-burned');
       div.dataset.burned = 'true';
@@ -678,72 +732,16 @@ function addBubble(opts) {
   }
 
   let objUrl = '';
-  if (opts.kind === 'voice') {
-    const wrapCard = document.createElement('div');
-    wrapCard.className = 'v4-voice-card';
-    const head = document.createElement('div');
-    head.className = 'v4-voice-head';
-    const lbl = document.createElement('span');
-    lbl.textContent = 'Voice note (' + fmtDur(opts.durationMs || 1000) + ')';
-    const mime = opts.mime || 'audio/wav';
-    const blob = new Blob([opts.bytes], { type: mime });
-    objUrl = trackObjectUrl(URL.createObjectURL(blob));
-    const saveLink = document.createElement('a');
-    saveLink.className = 'v4-file-link';
-    saveLink.href = objUrl;
-    saveLink.download = opts.fileName || ('voice-note.' + extForAudioMime(mime));
-    saveLink.textContent = 'Save';
-    saveLink.addEventListener('click', (e) => e.stopPropagation());
-    head.appendChild(lbl);
-    head.appendChild(saveLink);
-    wrapCard.appendChild(head);
-
-    const audio = document.createElement('audio');
-    audio.controls = true;
-    audio.setAttribute('playsinline', '');
-    audio.preload = 'metadata';
-    audio.src = objUrl;
-    audio.addEventListener('click', (e) => e.stopPropagation());
-    wrapCard.appendChild(audio);
-    div.appendChild(wrapCard);
-    scheduleBurn(div, opts.ttlSec || 0, ttlSpan, opts.bytes, objUrl);
-  } else if (opts.kind === 'file') {
-    const card = document.createElement('div');
-    card.className = 'v4-file-card';
-    const mime = opts.mime || 'application/octet-stream';
-    const blob = new Blob([opts.bytes], { type: mime });
-    objUrl = trackObjectUrl(URL.createObjectURL(blob));
-    const isSafeImage = /^image\/(png|jpeg|jpg|webp|gif|avif|bmp)$/i.test(mime);
-    if (isSafeImage) {
-      const img = document.createElement('img');
-      img.className = 'chat-img-preview';
-      img.src = objUrl;
-      img.alt = opts.fileName || 'Encrypted image';
-      img.loading = 'lazy';
-      card.appendChild(img);
-    }
-    const row = document.createElement('div');
-    row.className = 'v4-file-row';
-    const info = document.createElement('span');
-    info.className = 'v4-file-info';
-    info.textContent = (opts.fileName || 'file') + ' (' + fmtBytes(opts.bytes.length) + ')';
-    const a = document.createElement('a');
-    a.className = 'v4-file-link';
-    a.href = objUrl;
-    a.download = opts.fileName || 'file.bin';
-    a.textContent = 'Save';
-    a.addEventListener('click', (e) => e.stopPropagation());
-    row.appendChild(info);
-    row.appendChild(a);
-    card.appendChild(row);
-    div.appendChild(card);
-    scheduleBurn(div, opts.ttlSec || 0, ttlSpan, opts.bytes, objUrl);
+  if (opts.kind === 'voice' || opts.kind === 'file') {
+    const entry = registerVaultEntry(msgId, opts);
+    renderVaultBubble(div, entry);
+    scheduleBurn(div, opts.ttlSec || 0, ttlSpan, opts.bytes, '', entry.fileId);
   } else {
     const body = document.createElement('div');
     body.className = 'v4-msg-body';
     body.textContent = String(opts.text || '');
     div.appendChild(body);
-    scheduleBurn(div, opts.ttlSec || 0, ttlSpan, null, '');
+    scheduleBurn(div, opts.ttlSec || 0, ttlSpan, null, '', '');
   }
 
   const reactRow = document.createElement('div');
@@ -815,7 +813,7 @@ function addBubble(opts) {
   };
   actHint.addEventListener('click', toggleQuick);
   div.addEventListener('click', (e) => {
-    if (e.target && e.target.closest && e.target.closest('a, audio, .msg-reply-quote, .msg-act-hint')) return;
+    if (e.target && e.target.closest && e.target.closest('a, audio, video, button, canvas, .vault-media-shell, .vault-req-bar, .msg-reply-quote, .msg-act-hint')) return;
     toggleQuick(e);
   });
 
@@ -952,6 +950,22 @@ function handleLiveObj(obj, meta) {
     applyLiveLock(false);
   } else if (obj.t === 'nuke') {
     applyLiveBurn('Peer burned the room', false);
+  } else if (obj.t === 'room-rules') {
+    handleIncomingRoomRules(obj.rules);
+  } else if (obj.t === 'rules-agreed') {
+    addSys('Peer agreed to room settings and joined.');
+    toast('Peer agreed to room settings.');
+  } else if (obj.t === 'rules-declined') {
+    addSys('Invited peer declined room settings and left.');
+    toast('Peer declined room settings and left.');
+  } else if (obj.t === 'dl-req') {
+    handleIncomingDlReq(obj);
+  } else if (obj.t === 'dl-res') {
+    handleIncomingDlRes(obj);
+  } else if (obj.t === 'dl-used') {
+    handleIncomingDlUsed(obj);
+  } else if (obj.t === 'capture-alert') {
+    handleIncomingCaptureAlert(obj);
   }
 }
 
@@ -973,10 +987,14 @@ function maybeUnlock() {
   liveNuked = false;
   peerOnline = Boolean(dc && dc.readyState === 'open');
   transportLabel = 'P2P Direct';
+  enterRoomWithRole(role === 'offer' ? 'host' : 'peer');
   setPhase('live');
   for (const t of pendingFrames) addBubble({ mine: false, kind: 'text', text: t, ttlSec: 0 });
   pendingFrames = [];
   updateLiveChrome();
+  if (roomRole === 'host') {
+    sendHostRulesIfNeeded(false);
+  }
   if (el.chatInput && !el.chatInput.disabled) el.chatInput.focus();
 }
 
@@ -1348,10 +1366,1074 @@ function toggleVoiceRecording() {
   else startVoiceRecording();
 }
 
+// ---- v3.6.0 room rules, peer agreement, preview-only vault & shield ----
+function getShortSid() {
+  if (sasText) return sasText.replace(/\s+/g, '').slice(0, 6).toUpperCase();
+  if (sid) return sid.slice(0, 6).toUpperCase();
+  return 'LIVE';
+}
+
+function sanitizeRoomRules(raw) {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const ttlNum = Number(r.defaultTtl);
+  return {
+    previewOnly: r.previewOnly !== undefined ? Boolean(r.previewOnly) : true,
+    screenshotShield: r.screenshotShield === 'silent' ? 'silent' : 'alert',
+    defaultTtl: VALID_RULE_TTLS.has(ttlNum) ? ttlNum : 0,
+    note: String(r.note || '').replace(/\s+/g, ' ').trim().slice(0, 160)
+  };
+}
+
+function readHostRoomRules() {
+  return sanitizeRoomRules({
+    previewOnly: el.rulePreviewOnly ? el.rulePreviewOnly.checked : true,
+    screenshotShield: el.ruleScreenshotShield ? el.ruleScreenshotShield.value : 'alert',
+    defaultTtl: el.ruleDefaultTtl ? Number(el.ruleDefaultTtl.value) : 0,
+    note: el.ruleHostNote ? el.ruleHostNote.value : ''
+  });
+}
+
+function fmtTtlShort(sec) {
+  const s = Number(sec) || 0;
+  if (s <= 0) return 'Off';
+  return s >= 60 ? (s / 60) + 'm' : s + 's';
+}
+
+function updateHostRulesBadge() {
+  if (!el.hostRulesBadge) return;
+  const r = readHostRoomRules();
+  const parts = [
+    r.previewOnly ? 'Preview-only' : 'Direct save',
+    r.screenshotShield === 'alert' ? 'Alert' : 'Silent'
+  ];
+  if (r.defaultTtl > 0) parts.push(fmtTtlShort(r.defaultTtl));
+  el.hostRulesBadge.textContent = parts.join(' \u00b7 ');
+}
+
+function syncHostRulesVisibility() {
+  if (!el.hostRulesPanel) return;
+  const activeTab = document.querySelector('.mode-tab[aria-selected="true"]');
+  const m = activeTab ? activeTab.dataset.mode : 'relay';
+  const show = m === 'relay' || (m === 'direct' && role_ui === 'host');
+  el.hostRulesPanel.hidden = !show;
+}
+
+function syncTtlSelectToValue(ttl) {
+  activeTtl = VALID_RULE_TTLS.has(Number(ttl)) ? Number(ttl) : 0;
+  if (el.v4TtlSelect) el.v4TtlSelect.value = String(activeTtl);
+}
+
+function enterRoomWithRole(nextRole) {
+  roomRole = nextRole === 'peer' ? 'peer' : 'host';
+  if (roomRole === 'host') {
+    activeRoomRules = readHostRoomRules();
+    syncTtlSelectToValue(activeRoomRules.defaultTtl);
+    awaitingRulesAgreement = false;
+    peerAgreedRules = true;
+    pendingRulesSend = true;
+  } else {
+    activeRoomRules = lastReceivedRoomRules ? { ...lastReceivedRoomRules } : { ...DEFAULT_ROOM_RULES };
+    syncTtlSelectToValue(activeRoomRules.defaultTtl);
+    peerAgreedRules = false;
+    awaitingRulesAgreement = true;
+    pendingRulesSend = false;
+    openRoomAgreementModal(activeRoomRules);
+  }
+}
+
+function sendHostRulesIfNeeded(force) {
+  if (roomRole !== 'host') return;
+  if (!force && !pendingRulesSend) return;
+  if (liveLocked || liveNuked) return;
+  const canSend = v4Transport ? Boolean(peerOnline) : Boolean(dc && dc.readyState === 'open' && ckS);
+  if (!canSend) {
+    pendingRulesSend = true;
+    return;
+  }
+  pendingRulesSend = false;
+  sendLiveObj({ t: 'room-rules', rules: { ...activeRoomRules } }, 1, 0).catch(() => {
+    pendingRulesSend = true;
+  });
+}
+
+function renderRulesItemsInto(listEl, rules) {
+  if (!listEl) return;
+  listEl.textContent = '';
+  const items = [
+    {
+      text: rules.previewOnly
+        ? 'Files & media are preview-only (downloads need sender approval)'
+        : 'Direct file saving allowed',
+      muted: !rules.previewOnly
+    },
+    {
+      text: rules.screenshotShield === 'alert'
+        ? 'Room screenshot shield & capture alerts active'
+        : 'Room screenshot shield active (silent mode)',
+      muted: false
+    },
+    {
+      text: 'Default auto-burn: ' + fmtTtlShort(rules.defaultTtl),
+      muted: rules.defaultTtl === 0
+    }
+  ];
+  for (const item of items) {
+    const li = document.createElement('li');
+    if (item.muted) li.className = 'is-muted';
+    li.textContent = item.text;
+    listEl.appendChild(li);
+  }
+}
+
+function openRoomAgreementModal(rules) {
+  if (!el.roomAgreementModal) return;
+  renderRulesItemsInto(el.roomAgreementList, rules);
+  if (el.roomAgreementNote) {
+    if (rules.note) {
+      el.roomAgreementNote.textContent = '"' + rules.note + '"';
+      el.roomAgreementNote.hidden = false;
+    } else {
+      el.roomAgreementNote.textContent = '';
+      el.roomAgreementNote.hidden = true;
+    }
+  }
+  el.roomAgreementModal.hidden = false;
+}
+
+function handleIncomingRoomRules(rawRules) {
+  const next = sanitizeRoomRules(rawRules);
+  lastReceivedRoomRules = { ...next };
+  activeRoomRules = next;
+  syncTtlSelectToValue(next.defaultTtl);
+  if (roomRole === 'peer' && !peerAgreedRules) {
+    awaitingRulesAgreement = true;
+    openRoomAgreementModal(activeRoomRules);
+    updateLiveChrome();
+  } else {
+    updateLiveChrome();
+    addSys('Host updated room settings.');
+  }
+}
+
+function agreeRoomRules() {
+  awaitingRulesAgreement = false;
+  peerAgreedRules = true;
+  syncTtlSelectToValue(activeRoomRules.defaultTtl);
+  if (el.roomAgreementModal) el.roomAgreementModal.hidden = true;
+  updateLiveChrome();
+  sendLiveObj({ t: 'rules-agreed' }, 1, 0).catch(() => {});
+  if (el.chatInput && !el.chatInput.disabled) el.chatInput.focus();
+}
+
+async function declineRoomRules() {
+  const sendP = sendLiveObj({ t: 'rules-declined' }, 1, 0).catch(() => {});
+  if (el.roomAgreementModal) el.roomAgreementModal.hidden = true;
+  awaitingRulesAgreement = false;
+  await Promise.race([sendP, new Promise((r) => setTimeout(r, 250))]);
+  resetSession('You declined the room settings and left.');
+}
+
+// ---- v3.6.0 Preview-Only RAM File Vault ----
+function classifyVaultType(mime, name) {
+  const m = String(mime || '').toLowerCase();
+  const n = String(name || '').toLowerCase();
+  if (/^image\/(png|jpeg|jpg|webp|gif|avif|bmp)$/i.test(m)) return 'image';
+  if (/^video\/(mp4|webm|ogg|quicktime)$/i.test(m)) return 'video';
+  if (/^audio\//i.test(m)) return 'audio';
+  if (m === 'application/pdf' || /\.pdf$/.test(n)) return 'pdf';
+  if (
+    m === 'image/svg+xml' ||
+    /^(text\/|application\/(json|xml|javascript|x-javascript|x-yaml|yaml|csv|markdown))/i.test(m) ||
+    /\.(md|markdown|csv|txt|log|json|xml|ya?ml|js|mjs|ts|py|rs|css|html?|svg|ini|toml|conf|sh)$/.test(n)
+  ) {
+    return 'text';
+  }
+  return 'binary';
+}
+
+function registerVaultEntry(fileId, opts) {
+  const mime = opts.mime || (opts.kind === 'voice' ? 'audio/wav' : 'application/octet-stream');
+  const name = opts.fileName || (opts.kind === 'voice' ? ('voice-note.' + extForAudioMime(mime)) : 'file.bin');
+  const previewType = opts.kind === 'voice' ? 'audio' : classifyVaultType(mime, name);
+  const entry = {
+    fileId,
+    mine: Boolean(opts.mine),
+    name,
+    mime,
+    kind: opts.kind === 'voice' ? 'voice' : 'file',
+    previewType,
+    bytes: opts.bytes,
+    durationMs: Number(opts.durationMs || 0),
+    downloadState: 'locked', // locked | requested | approved | denied | consumed
+    previewUrls: new Set(),
+    burned: false,
+    uiRefs: {}
+  };
+  fileVault.set(fileId, entry);
+  return entry;
+}
+
+function createVaultBlobUrl(entry, forModal) {
+  const url = URL.createObjectURL(new Blob([entry.bytes], { type: entry.mime }));
+  entry.previewUrls.add(url);
+  if (forModal) activePreviewTempUrls.push(url);
+  else trackObjectUrl(url);
+  return url;
+}
+
+function drawWatermarkOnCanvas(ctx, width, height) {
+  const wm = 'EPHEMERAL \u00b7 PREVIEW \u00b7 ' + getShortSid();
+  const fontSize = Math.max(10, Math.min(18, Math.round(Math.min(width, height) / 18)));
+  ctx.save();
+  ctx.font = '600 ' + fontSize + 'px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.translate(width / 2, height / 2);
+  ctx.rotate(-28 * Math.PI / 180);
+  const stepX = Math.max(160, wm.length * fontSize * 0.78);
+  const stepY = Math.max(70, fontSize * 4.2);
+  const span = Math.max(width, height) * 1.4;
+  for (let y = -span; y <= span; y += stepY) {
+    for (let x = -span; x <= span; x += stepX) {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+      ctx.fillText(wm, x + 1, y + 1);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+      ctx.fillText(wm, x, y);
+    }
+  }
+  ctx.restore();
+}
+
+async function renderWatermarkedCanvas(canvas, bytes, mime, maxDim, applyWatermark) {
+  const tmpUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const im = new Image();
+      const to = setTimeout(() => reject(new Error('img_timeout')), 5000);
+      im.onload = () => { clearTimeout(to); resolve(im); };
+      im.onerror = () => { clearTimeout(to); reject(new Error('img_decode')); };
+      im.src = tmpUrl;
+    });
+    const natW = img.naturalWidth || 1;
+    const natH = img.naturalHeight || 1;
+    const scale = Math.min(1, maxDim / Math.max(natW, natH));
+    const w = Math.max(1, Math.round(natW * scale));
+    const h = Math.max(1, Math.round(natH * scale));
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    if (applyWatermark) drawWatermarkOnCanvas(ctx, w, h);
+  } catch (_) {
+    // Silent fallback if browser cannot decode format
+  } finally {
+    try { URL.revokeObjectURL(tmpUrl); } catch (_) {}
+  }
+}
+
+function blockMediaCaptureEvents(node) {
+  node.addEventListener('contextmenu', (e) => { e.preventDefault(); });
+  node.addEventListener('dragstart', (e) => { e.preventDefault(); });
+}
+
+function triggerEphemeralDownload(entry) {
+  if (!entry || entry.burned || !entry.bytes) return;
+  const blobUrl = URL.createObjectURL(new Blob([entry.bytes], { type: entry.mime }));
+  const a = document.createElement('a');
+  a.href = blobUrl;
+  a.download = entry.name || 'file.bin';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => { try { URL.revokeObjectURL(blobUrl); } catch (_) {} }, 1500);
+  if (activeRoomRules.previewOnly && !entry.mine) {
+    entry.downloadState = 'consumed';
+    syncVaultUi(entry);
+    sendLiveObj({ t: 'dl-used', fileId: entry.fileId, name: entry.name }, 1, 0).catch(() => {});
+    toast('One-time download complete.');
+  }
+}
+
+function buildTypePillLabel(entry) {
+  if (entry.kind === 'voice') return 'VOICE';
+  if (entry.previewType === 'image') return 'IMAGE';
+  if (entry.previewType === 'video') return 'VIDEO';
+  if (entry.previewType === 'audio') return 'AUDIO';
+  if (entry.previewType === 'pdf') return 'PDF';
+  if (entry.previewType === 'text') return 'DOC';
+  const ext = (entry.name.split('.').pop() || '').toUpperCase().slice(0, 6);
+  return ext && ext !== entry.name.toUpperCase() ? ext : 'FILE';
+}
+
+function canOpenVaultPreview(entry) {
+  return entry.previewType === 'image' ||
+    entry.previewType === 'video' ||
+    entry.previewType === 'audio' ||
+    entry.previewType === 'text' ||
+    entry.previewType === 'pdf';
+}
+
+function renderVaultBubble(div, entry) {
+  const previewOnly = activeRoomRules.previewOnly;
+  const card = document.createElement('div');
+  card.className = entry.kind === 'voice' ? 'v4-voice-card' : 'v4-file-card';
+
+  if (entry.previewType === 'image') {
+    const shell = document.createElement('div');
+    shell.className = 'vault-media-shell';
+    const canvas = document.createElement('canvas');
+    canvas.className = 'vault-img-canvas';
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', entry.name || 'Encrypted image preview');
+    blockMediaCaptureEvents(canvas);
+    canvas.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openVaultPreview(entry.fileId);
+    });
+    shell.appendChild(canvas);
+    card.appendChild(shell);
+    renderWatermarkedCanvas(canvas, entry.bytes, entry.mime, 480, previewOnly);
+  } else if (entry.previewType === 'video') {
+    const shell = document.createElement('div');
+    shell.className = 'vault-media-shell';
+    const video = document.createElement('video');
+    video.className = 'vault-inline-video';
+    video.controls = true;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('preload', 'metadata');
+    if (previewOnly) {
+      video.setAttribute('controlsList', 'nodownload noplaybackrate noremoteplayback');
+      video.setAttribute('disablePictureInPicture', '');
+    }
+    video.src = createVaultBlobUrl(entry, false);
+    blockMediaCaptureEvents(video);
+    video.addEventListener('click', (e) => e.stopPropagation());
+    shell.appendChild(video);
+    if (previewOnly) {
+      const wm = document.createElement('div');
+      wm.className = 'vault-video-wm';
+      const span = document.createElement('span');
+      span.textContent = 'EPHEMERAL \u00b7 PREVIEW \u00b7 ' + getShortSid();
+      wm.appendChild(span);
+      shell.appendChild(wm);
+    }
+    card.appendChild(shell);
+  } else if (entry.previewType === 'audio') {
+    const head = document.createElement('div');
+    head.className = 'v4-voice-head';
+    const lbl = document.createElement('span');
+    lbl.textContent = entry.kind === 'voice'
+      ? ('Voice note (' + fmtDur(entry.durationMs || 1000) + ')')
+      : entry.name;
+    head.appendChild(lbl);
+    card.appendChild(head);
+
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.setAttribute('playsinline', '');
+    audio.preload = 'metadata';
+    if (previewOnly) {
+      audio.setAttribute('controlsList', 'nodownload noplaybackrate');
+    }
+    audio.src = createVaultBlobUrl(entry, false);
+    blockMediaCaptureEvents(audio);
+    audio.addEventListener('click', (e) => e.stopPropagation());
+    card.appendChild(audio);
+  } else {
+    const docCard = document.createElement('div');
+    docCard.className = 'vault-doc-card';
+    const pill = document.createElement('span');
+    pill.className = 'vault-doc-pill';
+    pill.textContent = buildTypePillLabel(entry);
+    const meta = document.createElement('div');
+    meta.className = 'vault-doc-meta';
+    const title = document.createElement('strong');
+    title.textContent = entry.name;
+    const sub = document.createElement('span');
+    const modeLabel = previewOnly ? 'Preview Only' : 'Direct Save';
+    const kindLabel = entry.previewType === 'pdf'
+      ? 'PDF Document'
+      : (entry.previewType === 'text' ? 'Document' : 'Protected');
+    sub.textContent = kindLabel + ' \u00b7 ' + modeLabel + ' \u00b7 ' + fmtBytes(entry.bytes.length);
+    meta.appendChild(title);
+    meta.appendChild(sub);
+    docCard.appendChild(pill);
+    docCard.appendChild(meta);
+    card.appendChild(docCard);
+  }
+
+  // Info row for image / video
+  if (entry.previewType === 'image' || entry.previewType === 'video') {
+    const infoRow = document.createElement('div');
+    infoRow.className = 'v4-file-row';
+    const info = document.createElement('span');
+    info.className = 'v4-file-info';
+    info.textContent = entry.name + ' (' + fmtBytes(entry.bytes.length) + ')';
+    infoRow.appendChild(info);
+    if (previewOnly && !entry.mine) {
+      const badge = document.createElement('span');
+      badge.className = 'vault-badge';
+      badge.textContent = 'Preview Only';
+      infoRow.appendChild(badge);
+    }
+    card.appendChild(infoRow);
+  }
+
+  // Action row (Preview + Permission/Download button)
+  const actRow = document.createElement('div');
+  actRow.className = 'vault-actions-row';
+
+  if (canOpenVaultPreview(entry)) {
+    const previewBtn = document.createElement('button');
+    previewBtn.type = 'button';
+    previewBtn.className = 'vault-act-btn';
+    previewBtn.textContent = 'Preview';
+    previewBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openVaultPreview(entry.fileId);
+    });
+    actRow.appendChild(previewBtn);
+  }
+
+  const dlBtn = document.createElement('button');
+  dlBtn.type = 'button';
+  dlBtn.className = 'vault-act-btn';
+  entry.uiRefs.dlBtn = dlBtn;
+  dlBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    onVaultActionClick(entry);
+  });
+  actRow.appendChild(dlBtn);
+
+  const statusBadge = document.createElement('span');
+  statusBadge.className = 'vault-badge';
+  statusBadge.hidden = true;
+  entry.uiRefs.statusBadge = statusBadge;
+  actRow.appendChild(statusBadge);
+
+  card.appendChild(actRow);
+
+  // Sender inline permission request bar
+  if (entry.mine) {
+    const reqBar = document.createElement('div');
+    reqBar.className = 'vault-req-bar';
+    reqBar.hidden = true;
+    const reqLabel = document.createElement('strong');
+    reqLabel.textContent = 'Peer requests 1x download for ' + entry.name;
+    const btnGrp = document.createElement('div');
+    btnGrp.className = 'vault-actions-row';
+    const allowBtn = document.createElement('button');
+    allowBtn.type = 'button';
+    allowBtn.className = 'vault-act-btn is-approved';
+    allowBtn.textContent = 'Allow Once';
+    allowBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sendDownloadDecision(entry.fileId, 'allow');
+    });
+    const denyBtn = document.createElement('button');
+    denyBtn.type = 'button';
+    denyBtn.className = 'vault-act-btn is-danger';
+    denyBtn.textContent = 'Deny';
+    denyBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sendDownloadDecision(entry.fileId, 'deny');
+    });
+    btnGrp.appendChild(allowBtn);
+    btnGrp.appendChild(denyBtn);
+    reqBar.appendChild(reqLabel);
+    reqBar.appendChild(btnGrp);
+    entry.uiRefs.reqBar = reqBar;
+    card.appendChild(reqBar);
+  }
+
+  div.appendChild(card);
+  syncVaultUi(entry);
+}
+
+function onVaultActionClick(entry) {
+  if (!entry || entry.burned) return;
+  if (!activeRoomRules.previewOnly) {
+    triggerEphemeralDownload(entry);
+    return;
+  }
+  if (entry.mine) {
+    if (entry.downloadState === 'approved') {
+      sendDownloadDecision(entry.fileId, 'revoke');
+    } else if (entry.downloadState !== 'consumed') {
+      sendDownloadDecision(entry.fileId, 'allow');
+    }
+    return;
+  }
+  // Receiver in preview-only mode
+  if (entry.downloadState === 'approved') {
+    triggerEphemeralDownload(entry);
+  } else if (entry.downloadState === 'locked' || entry.downloadState === 'denied') {
+    entry.downloadState = 'requested';
+    syncVaultUi(entry);
+    sendLiveObj({ t: 'dl-req', fileId: entry.fileId, name: entry.name }, 1, 0).catch(() => {
+      entry.downloadState = 'locked';
+      syncVaultUi(entry);
+      toast('Could not send download request.');
+    });
+    toast('Download request sent to sender.');
+  }
+}
+
+function syncVaultUi(entry) {
+  if (!entry || entry.burned) return;
+  const { dlBtn, statusBadge, reqBar } = entry.uiRefs || {};
+  const previewOnly = activeRoomRules.previewOnly;
+
+  if (dlBtn) {
+    dlBtn.classList.remove('is-approved', 'is-danger');
+    dlBtn.disabled = false;
+    dlBtn.hidden = false;
+
+    if (!previewOnly) {
+      dlBtn.textContent = 'Download';
+    } else if (entry.mine) {
+      if (entry.downloadState === 'approved') {
+        dlBtn.textContent = 'Revoke';
+        dlBtn.classList.add('is-danger');
+      } else if (entry.downloadState === 'consumed') {
+        dlBtn.hidden = true;
+      } else if (entry.downloadState === 'requested') {
+        dlBtn.hidden = true;
+      } else {
+        dlBtn.textContent = 'Allow 1x Download';
+      }
+    } else {
+      if (entry.downloadState === 'locked') {
+        dlBtn.textContent = 'Request Download';
+      } else if (entry.downloadState === 'requested') {
+        dlBtn.textContent = 'Requested...';
+        dlBtn.disabled = true;
+      } else if (entry.downloadState === 'approved') {
+        dlBtn.textContent = 'Download (1x Approved)';
+        dlBtn.classList.add('is-approved');
+      } else if (entry.downloadState === 'denied') {
+        dlBtn.textContent = 'Request Again';
+      } else if (entry.downloadState === 'consumed') {
+        dlBtn.textContent = 'Downloaded (1x used)';
+        dlBtn.disabled = true;
+      }
+    }
+  }
+
+  if (statusBadge) {
+    statusBadge.className = 'vault-badge';
+    if (previewOnly && entry.mine) {
+      if (entry.downloadState === 'approved') {
+        statusBadge.textContent = '1x Download Granted';
+        statusBadge.classList.add('is-approved');
+        statusBadge.hidden = false;
+      } else if (entry.downloadState === 'denied') {
+        statusBadge.textContent = 'Download Denied';
+        statusBadge.classList.add('is-denied');
+        statusBadge.hidden = false;
+      } else if (entry.downloadState === 'consumed') {
+        statusBadge.textContent = 'Peer downloaded (1x used)';
+        statusBadge.classList.add('is-approved');
+        statusBadge.hidden = false;
+      } else {
+        statusBadge.hidden = true;
+      }
+    } else if (previewOnly && !entry.mine) {
+      if (entry.downloadState === 'denied') {
+        statusBadge.textContent = 'Download declined';
+        statusBadge.classList.add('is-denied');
+        statusBadge.hidden = false;
+      } else {
+        statusBadge.hidden = true;
+      }
+    } else {
+      statusBadge.hidden = true;
+    }
+  }
+
+  if (reqBar) {
+    reqBar.hidden = !(previewOnly && entry.mine && entry.downloadState === 'requested');
+  }
+
+  if (activePreviewFileId === entry.fileId) {
+    syncPreviewModalAction(entry);
+  }
+}
+
+function syncPreviewModalAction(entry) {
+  if (!el.vaultPreviewAction) return;
+  if (!entry || entry.burned) {
+    el.vaultPreviewAction.hidden = true;
+    return;
+  }
+  el.vaultPreviewAction.hidden = false;
+  el.vaultPreviewAction.classList.remove('is-approved', 'is-danger');
+  el.vaultPreviewAction.disabled = false;
+  if (!activeRoomRules.previewOnly) {
+    el.vaultPreviewAction.textContent = 'Download';
+  } else if (entry.mine) {
+    if (entry.downloadState === 'approved') {
+      el.vaultPreviewAction.textContent = 'Revoke 1x';
+      el.vaultPreviewAction.classList.add('is-danger');
+    } else if (entry.downloadState === 'consumed') {
+      el.vaultPreviewAction.textContent = '1x Used';
+      el.vaultPreviewAction.disabled = true;
+    } else {
+      el.vaultPreviewAction.textContent = 'Allow 1x Download';
+    }
+  } else {
+    if (entry.downloadState === 'locked' || entry.downloadState === 'denied') {
+      el.vaultPreviewAction.textContent = 'Request Download';
+    } else if (entry.downloadState === 'requested') {
+      el.vaultPreviewAction.textContent = 'Requested...';
+      el.vaultPreviewAction.disabled = true;
+    } else if (entry.downloadState === 'approved') {
+      el.vaultPreviewAction.textContent = 'Download (1x Approved)';
+      el.vaultPreviewAction.classList.add('is-approved');
+    } else if (entry.downloadState === 'consumed') {
+      el.vaultPreviewAction.textContent = 'Downloaded (1x used)';
+      el.vaultPreviewAction.disabled = true;
+    }
+  }
+}
+
+function showNextDlBanner() {
+  if (!el.dlRequestBanner || !el.dlRequestText) return;
+  while (dlRequestQueue.length > 0) {
+    const fid = dlRequestQueue[0];
+    const entry = fileVault.get(fid);
+    if (entry && !entry.burned && entry.mine && entry.downloadState === 'requested') {
+      pendingBannerFileId = fid;
+      el.dlRequestText.textContent = 'Peer requests 1x download for ' + entry.name;
+      el.dlRequestBanner.hidden = false;
+      return;
+    }
+    dlRequestQueue.shift();
+  }
+  pendingBannerFileId = '';
+  el.dlRequestBanner.hidden = true;
+}
+
+function dismissDlBanner(fileId) {
+  for (let i = dlRequestQueue.length - 1; i >= 0; i--) {
+    if (!fileId || dlRequestQueue[i] === fileId) dlRequestQueue.splice(i, 1);
+  }
+  if (!fileId || pendingBannerFileId === fileId) showNextDlBanner();
+}
+
+function handleIncomingDlReq(obj) {
+  const fileId = String(obj.fileId || '');
+  const entry = fileVault.get(fileId);
+  if (!entry || entry.burned || !entry.mine) {
+    addSys('Peer requested download for an unavailable file.');
+    return;
+  }
+  entry.downloadState = 'requested';
+  syncVaultUi(entry);
+  if (!dlRequestQueue.includes(fileId)) dlRequestQueue.push(fileId);
+  showNextDlBanner();
+  addSys('Peer requested 1x download for ' + entry.name + '.');
+  toast('Download request for ' + entry.name);
+}
+
+function sendDownloadDecision(fileId, decision) {
+  const entry = fileVault.get(fileId);
+  if (!entry || entry.burned || !entry.mine) return;
+  if (decision === 'allow') {
+    entry.downloadState = 'approved';
+    sendLiveObj({ t: 'dl-res', fileId, decision: 'allow', mode: 'once' }, 1, 0).catch(() => {});
+    addSys('Granted 1x download for ' + entry.name + '.');
+  } else if (decision === 'deny') {
+    entry.downloadState = 'denied';
+    sendLiveObj({ t: 'dl-res', fileId, decision: 'deny' }, 1, 0).catch(() => {});
+    addSys('Denied download request for ' + entry.name + '.');
+  } else if (decision === 'revoke') {
+    entry.downloadState = 'denied';
+    sendLiveObj({ t: 'dl-res', fileId, decision: 'revoke' }, 1, 0).catch(() => {});
+    addSys('Revoked download permission for ' + entry.name + '.');
+  }
+  dismissDlBanner(fileId);
+  syncVaultUi(entry);
+}
+
+function handleIncomingDlRes(obj) {
+  const fileId = String(obj.fileId || '');
+  const decision = String(obj.decision || '');
+  const entry = fileVault.get(fileId);
+  if (!entry || entry.burned || entry.mine) return;
+  if (decision === 'allow') {
+    entry.downloadState = 'approved';
+    toast('Sender approved 1x download for ' + entry.name + '.');
+  } else if (decision === 'deny') {
+    entry.downloadState = 'denied';
+    toast('Download declined for ' + entry.name + '.');
+  } else if (decision === 'revoke') {
+    entry.downloadState = 'denied';
+    toast('Download permission revoked for ' + entry.name + '.');
+  }
+  syncVaultUi(entry);
+}
+
+function handleIncomingDlUsed(obj) {
+  const fileId = String(obj.fileId || '');
+  const entry = fileVault.get(fileId);
+  const name = entry ? entry.name : String(obj.name || 'file');
+  if (entry && entry.mine) {
+    entry.downloadState = 'consumed';
+    syncVaultUi(entry);
+  }
+  addSys('Peer used 1x download permission for ' + name + '.');
+}
+
+function clearPreviewTempUrls(entry) {
+  for (const u of activePreviewTempUrls) {
+    try { URL.revokeObjectURL(u); } catch (_) {}
+    if (entry && entry.previewUrls) entry.previewUrls.delete(u);
+  }
+  activePreviewTempUrls = [];
+}
+
+function applyPreviewCanvasZoom() {
+  if (!el.vaultPreviewStage) return;
+  const c = el.vaultPreviewStage.querySelector('.vault-stage-canvas');
+  if (c && c.dataset.baseW) {
+    c.style.width = Math.round(Number(c.dataset.baseW) * activePreviewZoom) + 'px';
+    c.style.height = 'auto';
+  }
+  if (el.vaultZoomVal) el.vaultZoomVal.textContent = Math.round(activePreviewZoom * 100) + '%';
+}
+
+function openVaultPreview(fileId) {
+  const entry = fileVault.get(fileId);
+  if (!entry || entry.burned || !el.vaultPreviewModal || !el.vaultPreviewStage) return;
+  closeVaultPreview();
+  activePreviewFileId = fileId;
+  activePreviewZoom = 1;
+  refreshWatermarkLayers();
+
+  if (el.vaultPreviewName) el.vaultPreviewName.textContent = entry.name;
+  if (el.vaultPreviewType) el.vaultPreviewType.textContent = buildTypePillLabel(entry);
+  if (el.vaultPreviewSize) el.vaultPreviewSize.textContent = fmtBytes(entry.bytes.length);
+  if (el.vaultZoomGroup) el.vaultZoomGroup.hidden = entry.previewType !== 'image';
+  if (el.vaultPreviewFoot) { el.vaultPreviewFoot.hidden = true; el.vaultPreviewFoot.textContent = ''; }
+  el.vaultPreviewStage.textContent = '';
+
+  const previewOnly = activeRoomRules.previewOnly;
+
+  if (entry.previewType === 'image') {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'vault-stage-canvas';
+    blockMediaCaptureEvents(canvas);
+    el.vaultPreviewStage.appendChild(canvas);
+    renderWatermarkedCanvas(canvas, entry.bytes, entry.mime, 1600, previewOnly).then(() => {
+      const fitW = Math.min(canvas.width, Math.max(240, window.innerWidth - 48));
+      canvas.dataset.baseW = String(fitW);
+      applyPreviewCanvasZoom();
+    });
+  } else if (entry.previewType === 'video') {
+    const wrap = document.createElement('div');
+    wrap.className = 'vault-media-shell';
+    wrap.style.maxWidth = '100%';
+    wrap.style.maxHeight = '100%';
+    const video = document.createElement('video');
+    video.className = 'vault-stage-video';
+    video.controls = true;
+    video.setAttribute('playsinline', '');
+    if (previewOnly) {
+      video.setAttribute('controlsList', 'nodownload noplaybackrate noremoteplayback');
+      video.setAttribute('disablePictureInPicture', '');
+    }
+    video.src = createVaultBlobUrl(entry, true);
+    blockMediaCaptureEvents(video);
+    wrap.appendChild(video);
+    if (previewOnly) {
+      const wm = document.createElement('div');
+      wm.className = 'vault-video-wm';
+      const span = document.createElement('span');
+      span.textContent = 'EPHEMERAL \u00b7 PREVIEW \u00b7 ' + getShortSid();
+      wm.appendChild(span);
+      wrap.appendChild(wm);
+    }
+    el.vaultPreviewStage.appendChild(wrap);
+  } else if (entry.previewType === 'audio') {
+    const box = document.createElement('div');
+    box.className = 'vault-stage-audio-box';
+    const title = document.createElement('strong');
+    title.textContent = entry.name;
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.setAttribute('playsinline', '');
+    if (previewOnly) audio.setAttribute('controlsList', 'nodownload noplaybackrate');
+    audio.src = createVaultBlobUrl(entry, true);
+    blockMediaCaptureEvents(audio);
+    box.appendChild(title);
+    box.appendChild(audio);
+    el.vaultPreviewStage.appendChild(box);
+  } else if (entry.previewType === 'text') {
+    const truncated = entry.bytes.length > TEXT_PREVIEW_CAP;
+    const slice = truncated ? entry.bytes.subarray(0, TEXT_PREVIEW_CAP) : entry.bytes;
+    const pre = document.createElement('pre');
+    pre.className = 'vault-text-pane';
+    pre.textContent = TD.decode(slice);
+    blockMediaCaptureEvents(pre);
+    el.vaultPreviewStage.appendChild(pre);
+    if (truncated && el.vaultPreviewFoot) {
+      el.vaultPreviewFoot.textContent = 'Showing first 500 KB of ' + fmtBytes(entry.bytes.length) + ' (read-only plain text preview).';
+      el.vaultPreviewFoot.hidden = false;
+    }
+  } else if (entry.previewType === 'pdf') {
+    const wrap = document.createElement('div');
+    wrap.className = 'vault-pdf-wrap';
+    const iframe = document.createElement('iframe');
+    iframe.className = 'vault-pdf-frame';
+    iframe.title = entry.name;
+    iframe.setAttribute('referrerpolicy', 'no-referrer');
+    iframe.src = createVaultBlobUrl(entry, true) + '#toolbar=0&navpanes=0';
+    wrap.appendChild(iframe);
+    if (previewOnly) {
+      const wm = document.createElement('div');
+      wm.className = 'vault-video-wm';
+      const span = document.createElement('span');
+      span.textContent = 'EPHEMERAL \u00b7 PREVIEW \u00b7 ' + getShortSid();
+      wm.appendChild(span);
+      wrap.appendChild(wm);
+    }
+    el.vaultPreviewStage.appendChild(wrap);
+    if (el.vaultPreviewFoot) {
+      el.vaultPreviewFoot.textContent = 'Mobile browsers with limited inline PDF support can request a 1x download from the sender.';
+      el.vaultPreviewFoot.hidden = false;
+    }
+  }
+
+  syncPreviewModalAction(entry);
+  el.vaultPreviewModal.hidden = false;
+}
+
+function closeVaultPreview() {
+  if (!el.vaultPreviewModal) return;
+  const entry = activePreviewFileId ? fileVault.get(activePreviewFileId) : null;
+  if (el.vaultPreviewStage) {
+    el.vaultPreviewStage.querySelectorAll('video, audio').forEach((m) => {
+      try { m.pause(); m.removeAttribute('src'); m.load(); } catch (_) {}
+    });
+    el.vaultPreviewStage.textContent = '';
+  }
+  clearPreviewTempUrls(entry);
+  activePreviewFileId = '';
+  el.vaultPreviewModal.hidden = true;
+}
+
+function purgeVaultEntry(fileId) {
+  const entry = fileVault.get(fileId);
+  if (!entry || entry.burned) return;
+  entry.burned = true;
+  if (activePreviewFileId === fileId) closeVaultPreview();
+  try { if (entry.bytes && entry.bytes.fill) entry.bytes.fill(0); } catch (_) {}
+  for (const u of entry.previewUrls) {
+    try { URL.revokeObjectURL(u); } catch (_) {}
+  }
+  entry.previewUrls.clear();
+  fileVault.delete(fileId);
+  dismissDlBanner(fileId);
+}
+
+// ---- v3.6.0 Room-Scoped Screenshot Protection Shield ----
+function buildWatermarkDataUri(label) {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="140">' +
+    '<text x="130" y="70" transform="rotate(-24 130 70)" text-anchor="middle" ' +
+    'font-family="monospace" font-size="11" font-weight="700" fill="#9fb0c2" letter-spacing="1.2">' +
+    label + '</text></svg>';
+  return 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+}
+
+function refreshWatermarkLayers() {
+  const label = 'EPHEMERAL \u00b7 ' + getShortSid();
+  if (label === lastShieldWatermarkKey) return;
+  lastShieldWatermarkKey = label;
+  const bg = buildWatermarkDataUri(label);
+  if (el.roomWatermarkLayer) el.roomWatermarkLayer.style.backgroundImage = bg;
+  if (el.vaultWatermarkLayer) el.vaultWatermarkLayer.style.backgroundImage = bg;
+}
+
+function pauseActiveRoomMedia() {
+  document.querySelectorAll('#stageLive video, #stageLive audio, #vaultPreviewModal video, #vaultPreviewModal audio').forEach((m) => {
+    try { m.pause(); } catch (_) {}
+  });
+}
+
+function showPrivacyCurtain(reason, holdLock) {
+  if (!shieldActive || !el.roomPrivacyCurtain) return;
+  pauseActiveRoomMedia();
+  if (holdLock) shieldHoldLocked = true;
+  if (el.curtainReason) el.curtainReason.textContent = reason || 'Focus left the encrypted room.';
+  if (el.btnCurtainReturn) el.btnCurtainReturn.hidden = !shieldHoldLocked;
+  el.roomPrivacyCurtain.hidden = false;
+}
+
+function hidePrivacyCurtain(force) {
+  if (!el.roomPrivacyCurtain) return;
+  if (shieldHoldLocked && !force) return;
+  if (force) shieldHoldLocked = false;
+  el.roomPrivacyCurtain.hidden = true;
+  if (el.btnCurtainReturn) el.btnCurtainReturn.hidden = true;
+}
+
+function recordShieldEvent(reason) {
+  shieldEventCount += 1;
+  shieldEvents.push({ ts: Date.now(), reason });
+  if (shieldEvents.length > 20) shieldEvents.shift();
+  updateLiveChrome();
+}
+
+function engageCaptureDefense(reason, eventType) {
+  if (!shieldActive) return;
+  const now = Date.now();
+  const isDupKeyup = eventType === 'keyup' && reason === lastLocalShieldReason && (now - lastLocalShieldAt < 600);
+  showPrivacyCurtain('Protected: ' + reason, true);
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText('').catch(() => {});
+    }
+  } catch (_) {}
+  if (!isDupKeyup) {
+    lastLocalShieldAt = now;
+    lastLocalShieldReason = reason;
+    recordShieldEvent(reason);
+    toast('Capture or save shortcut blocked.');
+  }
+  if (activeRoomRules.screenshotShield === 'alert' && (now - lastCaptureAlertAt > 2500)) {
+    lastCaptureAlertAt = now;
+    if (isLiveReady()) {
+      sendLiveObj({ t: 'capture-alert', reason }, 1, 0).catch(() => {});
+    }
+  }
+}
+
+function handleIncomingCaptureAlert(obj) {
+  const reason = String((obj && obj.reason) || 'capture shortcut').slice(0, 64);
+  peerAlertCount += 1;
+  addSys('Security alert: Peer triggered a screenshot or save shortcut (' + reason + ').');
+  toast('Security alert: Peer triggered ' + reason + '.');
+}
+
+function detectCaptureShortcut(e) {
+  if (e.key === 'PrintScreen' || e.code === 'PrintScreen') return 'PrintScreen';
+  const k = String(e.key || '').toLowerCase();
+  if (e.metaKey && e.shiftKey && ['3', '4', '5', '6'].includes(k)) return 'Meta+Shift+' + k;
+  if (e.metaKey && e.shiftKey && k === 's') return 'Meta+Shift+S';
+  if (e.ctrlKey && e.shiftKey && k === 's') return 'Ctrl+Shift+S';
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && k === 'p') return 'Print';
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && k === 's') return 'Save';
+  return '';
+}
+
+function onShieldVisibility() {
+  if (!shieldActive) return;
+  if (document.hidden) showPrivacyCurtain('Tab hidden or switched away.', false);
+  else hidePrivacyCurtain(false);
+}
+
+function onShieldBlur() {
+  if (!shieldActive) return;
+  showPrivacyCurtain('Window lost focus.', false);
+}
+
+function onShieldFocus() {
+  if (!shieldActive) return;
+  if (!document.hidden) hidePrivacyCurtain(false);
+}
+
+function onShieldPageHide() {
+  if (!shieldActive) return;
+  showPrivacyCurtain('Page hidden.', false);
+}
+
+function onShieldKeyEvent(e) {
+  if (!shieldActive) return;
+  const reason = detectCaptureShortcut(e);
+  if (!reason) return;
+  e.preventDefault();
+  e.stopPropagation();
+  engageCaptureDefense(reason, e.type);
+}
+
+function isProtectedSurfaceTarget(target) {
+  if (!target || !target.closest) return false;
+  if (target.closest('#chatInput')) return false;
+  return Boolean(target.closest('#stageLive') || target.closest('#vaultPreviewModal'));
+}
+
+function onShieldContextMenu(e) {
+  if (!shieldActive) return;
+  if (isProtectedSurfaceTarget(e.target)) e.preventDefault();
+}
+
+function onShieldDragStart(e) {
+  if (!shieldActive) return;
+  if (isProtectedSurfaceTarget(e.target)) e.preventDefault();
+}
+
+function syncRoomShield() {
+  if (typeof document === 'undefined' || !document.body) return;
+  const shouldBeActive = phase === 'live' && !liveNuked;
+  if (shouldBeActive) {
+    lastShieldWatermarkKey = '';
+    refreshWatermarkLayers();
+  }
+  if (shouldBeActive === shieldActive) return;
+  shieldActive = shouldBeActive;
+  document.body.classList.toggle('room-shield-active', shieldActive);
+  if (shieldActive) {
+    document.addEventListener('visibilitychange', onShieldVisibility);
+    window.addEventListener('blur', onShieldBlur);
+    window.addEventListener('focus', onShieldFocus);
+    window.addEventListener('pagehide', onShieldPageHide);
+    document.addEventListener('keydown', onShieldKeyEvent, true);
+    document.addEventListener('keyup', onShieldKeyEvent, true);
+    document.addEventListener('contextmenu', onShieldContextMenu, true);
+    document.addEventListener('dragstart', onShieldDragStart, true);
+  } else {
+    document.removeEventListener('visibilitychange', onShieldVisibility);
+    window.removeEventListener('blur', onShieldBlur);
+    window.removeEventListener('focus', onShieldFocus);
+    window.removeEventListener('pagehide', onShieldPageHide);
+    document.removeEventListener('keydown', onShieldKeyEvent, true);
+    document.removeEventListener('keyup', onShieldKeyEvent, true);
+    document.removeEventListener('contextmenu', onShieldContextMenu, true);
+    document.removeEventListener('dragstart', onShieldDragStart, true);
+    hidePrivacyCurtain(true);
+    if (el.shieldModal) el.shieldModal.hidden = true;
+    closeVaultPreview();
+  }
+}
+
+function openShieldModal() {
+  if (!el.shieldModal) return;
+  if (el.shieldLocalCount) el.shieldLocalCount.textContent = String(shieldEventCount);
+  if (el.shieldPeerCount) el.shieldPeerCount.textContent = String(peerAlertCount);
+  if (el.shieldVaultCount) el.shieldVaultCount.textContent = String(fileVault.size);
+  if (el.shieldRulesSummary) {
+    const lines = [
+      'Vault: ' + (activeRoomRules.previewOnly ? 'Preview-only (1x request)' : 'Direct download allowed'),
+      'Shield: ' + (activeRoomRules.screenshotShield === 'alert' ? 'Curtain + peer alert' : 'Curtain (silent)'),
+      'Auto-burn: ' + fmtTtlShort(activeRoomRules.defaultTtl)
+    ];
+    if (activeRoomRules.note) lines.push('Note: ' + activeRoomRules.note);
+    el.shieldRulesSummary.textContent = lines.join('\n');
+    el.shieldRulesSummary.style.whiteSpace = 'pre-wrap';
+  }
+  el.shieldModal.hidden = false;
+}
+
 // ---- direct flow ----
 async function createInvite() {
   try {
     v4Transport = null;
+    role = 'offer';
     ended = false;
     liveLocked = false;
     liveNuked = false;
@@ -1402,6 +2484,7 @@ async function acceptReply() {
 async function createReply() {
   try {
     v4Transport = null;
+    role = 'join';
     ended = false;
     liveLocked = false;
     liveNuked = false;
@@ -1452,6 +2535,7 @@ function resolveRelayUrl() {
 async function relayCreate() {
   try {
     v4Transport = null;
+    role = 'offer';
     ended = false;
     liveLocked = false;
     liveNuked = false;
@@ -1529,6 +2613,7 @@ function stopPoll() {
 async function relayJoin() {
   try {
     v4Transport = null;
+    role = 'join';
     relayUrl = resolveRelayUrl();
     const mat = await roomKeymat(el.relayRoomIn.value);
     relaySlot = mat.slot;
@@ -1542,6 +2627,7 @@ async function relayJoin() {
 }
 
 async function relayJoinBySlot() {
+  role = 'join';
   ended = false;
   liveLocked = false;
   liveNuked = false;
@@ -1574,6 +2660,7 @@ async function relayJoinBySlot() {
 async function autoJoinFromEnv(env) {
   try {
     v4Transport = null;
+    role = 'join';
     ended = false;
     setMode('direct');
     setRole('join');
@@ -1632,6 +2719,14 @@ function applyLiveLock(byMe) {
 }
 
 function wipeVolatileMedia() {
+  closeVaultPreview();
+  for (const id of Array.from(fileVault.keys())) {
+    purgeVaultEntry(id);
+  }
+  fileVault.clear();
+  dlRequestQueue.length = 0;
+  pendingBannerFileId = '';
+  if (el.dlRequestBanner) el.dlRequestBanner.hidden = true;
   activeBurnTimers.forEach((id) => clearInterval(id));
   activeBurnTimers.clear();
   sessionObjectUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch (_) {} });
@@ -1670,6 +2765,10 @@ function applyLiveBurn(reason, notifyPeer) {
   if (el.emojiPickerBar) el.emojiPickerBar.hidden = true;
   if (el.btnEmojiPicker) el.btnEmojiPicker.setAttribute('aria-expanded', 'false');
   if (el.safetyModal) el.safetyModal.hidden = true;
+  if (el.roomAgreementModal) el.roomAgreementModal.hidden = true;
+  if (el.shieldModal) el.shieldModal.hidden = true;
+  awaitingRulesAgreement = false;
+  lastReceivedRoomRules = null;
   if (el.chatInput) {
     el.chatInput.value = '';
     el.chatInput.style.height = '';
@@ -1680,6 +2779,7 @@ function applyLiveBurn(reason, notifyPeer) {
     el.v4NukeText.textContent = 'ROOM BURNED (' + reason + '). All keys, messages, and media wiped from RAM.';
   }
   if (phase !== 'live') setPhase('live');
+  syncRoomShield();
   updateLiveChrome();
   toast('Room burned. Volatile memory wiped.');
 
@@ -1738,6 +2838,20 @@ function resetSession(note) {
   rk = null; ckS = null; ckR = null;
   nS = 0; nR = 0; sendDir = 0; recvDir = 1;
   sasText = ''; localConfirmed = false; peerConfirmed = false; sasOkSent = false; unlocked = false;
+  activeRoomRules = { ...DEFAULT_ROOM_RULES };
+  roomRole = 'host';
+  awaitingRulesAgreement = false;
+  peerAgreedRules = false;
+  pendingRulesSend = false;
+  lastReceivedRoomRules = null;
+  shieldHoldLocked = false;
+  shieldEventCount = 0;
+  peerAlertCount = 0;
+  lastCaptureAlertAt = 0;
+  lastLocalShieldAt = 0;
+  lastLocalShieldReason = '';
+  shieldEvents = [];
+  syncTtlSelectToValue(0);
   pendingFrames = []; relaySlot = ''; relayWrapBytes = null; relayClean = ''; relayToken = '';
   lastOfferCode = ''; lastAnswerCode = ''; lastDirectLink = '';
   v3SendChain = Promise.resolve();
@@ -1750,6 +2864,8 @@ function resetSession(note) {
   if (el.emojiPickerBar) el.emojiPickerBar.hidden = true;
   if (el.btnEmojiPicker) el.btnEmojiPicker.setAttribute('aria-expanded', 'false');
   if (el.safetyModal) el.safetyModal.hidden = true;
+  if (el.roomAgreementModal) el.roomAgreementModal.hidden = true;
+  if (el.shieldModal) el.shieldModal.hidden = true;
   if (el.relayQrWrap) el.relayQrWrap.hidden = true;
   if (el.btnToggleRelayQr) {
     el.btnToggleRelayQr.setAttribute('aria-expanded', 'false');
@@ -1776,6 +2892,7 @@ function resetSession(note) {
   if (el.btnLock) el.btnLock.disabled = true;
   if (el.btnBurn) el.btnBurn.disabled = true;
   setPhase('forge');
+  syncHostRulesVisibility();
   if (note) toast(note);
 }
 
@@ -1879,6 +2996,7 @@ function setMode(mode) {
   document.querySelectorAll('.mode-pane').forEach((p) => {
     p.dataset.active = p.dataset.pane === m ? 'true' : 'false';
   });
+  syncHostRulesVisibility();
 }
 
 function setRole(r) {
@@ -1890,6 +3008,7 @@ function setRole(r) {
   const jp = document.getElementById('joinPane');
   if (hp) hp.hidden = r !== 'host';
   if (jp) jp.hidden = r !== 'join';
+  syncHostRulesVisibility();
 }
 
 function setRRole(r) {
@@ -2046,6 +3165,63 @@ function wireEvents() {
   if (el.btnShowManualCode) el.btnShowManualCode.addEventListener('click', () => setMode('direct'));
   if (el.btnShowManualCodeJoin) el.btnShowManualCodeJoin.addEventListener('click', () => setMode('direct'));
   if (el.btnBackToLink) el.btnBackToLink.addEventListener('click', () => setMode('relay'));
+
+  // Host Room Rules panel live badge
+  for (const rEl of [el.rulePreviewOnly, el.ruleScreenshotShield, el.ruleDefaultTtl, el.ruleHostNote]) {
+    if (rEl) {
+      rEl.addEventListener('change', updateHostRulesBadge);
+      rEl.addEventListener('input', updateHostRulesBadge);
+    }
+  }
+
+  // Peer Room Privacy Agreement modal
+  if (el.btnAgreeRules) el.btnAgreeRules.addEventListener('click', agreeRoomRules);
+  if (el.btnDeclineRules) el.btnDeclineRules.addEventListener('click', declineRoomRules);
+
+  // Room Screenshot Shield pill & modal + Privacy Curtain return button
+  if (el.v4ShieldPill) el.v4ShieldPill.addEventListener('click', openShieldModal);
+  if (el.shieldModalClose) el.shieldModalClose.addEventListener('click', () => { if (el.shieldModal) el.shieldModal.hidden = true; });
+  if (el.shieldModal) {
+    el.shieldModal.addEventListener('click', (e) => { if (e.target === el.shieldModal) el.shieldModal.hidden = true; });
+  }
+  if (el.btnCurtainReturn) el.btnCurtainReturn.addEventListener('click', () => hidePrivacyCurtain(true));
+
+  // Download Request top banner actions
+  if (el.dlReqAllowBtn) {
+    el.dlReqAllowBtn.addEventListener('click', () => {
+      if (pendingBannerFileId) sendDownloadDecision(pendingBannerFileId, 'allow');
+    });
+  }
+  if (el.dlReqDenyBtn) {
+    el.dlReqDenyBtn.addEventListener('click', () => {
+      if (pendingBannerFileId) sendDownloadDecision(pendingBannerFileId, 'deny');
+    });
+  }
+  if (el.dlReqDismissBtn) {
+    el.dlReqDismissBtn.addEventListener('click', () => dismissDlBanner(pendingBannerFileId));
+  }
+
+  // Protected File Vault Preview Modal controls
+  if (el.vaultPreviewClose) el.vaultPreviewClose.addEventListener('click', closeVaultPreview);
+  if (el.vaultZoomIn) {
+    el.vaultZoomIn.addEventListener('click', () => {
+      activePreviewZoom = Math.min(3, Math.round((activePreviewZoom + 0.25) * 100) / 100);
+      applyPreviewCanvasZoom();
+    });
+  }
+  if (el.vaultZoomOut) {
+    el.vaultZoomOut.addEventListener('click', () => {
+      activePreviewZoom = Math.max(0.5, Math.round((activePreviewZoom - 0.25) * 100) / 100);
+      applyPreviewCanvasZoom();
+    });
+  }
+  if (el.vaultPreviewAction) {
+    el.vaultPreviewAction.addEventListener('click', () => {
+      if (!activePreviewFileId) return;
+      const entry = fileVault.get(activePreviewFileId);
+      if (entry) onVaultActionClick(entry);
+    });
+  }
 
   // Compact Safety Number Modal & Pill
   if (el.v4VerifyPill) el.v4VerifyPill.addEventListener('click', openSafetyModal);
@@ -2219,12 +3395,23 @@ function wireEvents() {
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    if (el.vaultPreviewModal && !el.vaultPreviewModal.hidden) {
+      closeVaultPreview();
+      return;
+    }
+    if (el.shieldModal && !el.shieldModal.hidden) {
+      el.shieldModal.hidden = true;
+      return;
+    }
     if (el.safetyModal && !el.safetyModal.hidden) {
       el.safetyModal.hidden = true;
       return;
     }
     if (el.v4QrModal && !el.v4QrModal.hidden) {
       el.v4QrModal.hidden = true;
+      return;
+    }
+    if (el.roomAgreementModal && !el.roomAgreementModal.hidden) {
       return;
     }
     const now = Date.now();
@@ -2471,16 +3658,26 @@ window.__ephBridge = {
         sasText = await sasFrom(th);
       } catch (_) {}
     }
+    const r = String(adapter.role || '').toLowerCase();
+    const isPeer = r === 'peer' || r === 'b' || r === 'join';
+    enterRoomWithRole(isPeer ? 'peer' : 'host');
     setPhase('live');
     updateLiveChrome();
+    if (!isPeer) {
+      sendHostRulesIfNeeded(false);
+    }
     if (el.chatInput && !el.chatInput.disabled) el.chatInput.focus();
   },
   updateV4Status(patch) {
     if (!v4Transport) return;
+    const wasOnline = peerOnline;
     if (patch.peerOnline !== undefined) peerOnline = Boolean(patch.peerOnline);
     if (patch.peerTyping !== undefined) peerTyping = Boolean(patch.peerTyping);
     if (patch.transportLabel !== undefined) transportLabel = String(patch.transportLabel);
     if (patch.locked) liveLocked = true;
+    if (!wasOnline && peerOnline && roomRole === 'host' && pendingRulesSend) {
+      sendHostRulesIfNeeded(false);
+    }
     updateLiveChrome();
   },
   receiveV4Obj(obj, meta) {
@@ -2499,7 +3696,17 @@ window.__ephBridge = {
   setRRole,
   getPhase: () => phase,
   isV4Active: () => Boolean(v4Transport),
-  getActiveTtl: () => activeTtl
+  getActiveTtl: () => activeTtl,
+  getRoomRules: () => ({ ...activeRoomRules }),
+  isShieldActive: () => shieldActive,
+  getVaultCount: () => fileVault.size,
+  isAwaitingAgreement: () => awaitingRulesAgreement,
+  getShieldTelemetry: () => ({
+    active: shieldActive,
+    holdLocked: shieldHoldLocked,
+    eventCount: shieldEventCount,
+    peerAlerts: peerAlertCount
+  })
 };
 
 // ---- updates (only ever started by a click) ----
@@ -2581,6 +3788,8 @@ async function boot() {
     el.relayUrl.value = (qs.get('signal') || qs.get('relay') || DEFAULT_RELAY_URL).trim();
   }
   if (el.buildShaStamp) el.buildShaStamp.textContent = APP_BUILD_SHA256;
+  updateHostRulesBadge();
+  syncHostRulesVisibility();
   setPhase('forge');
   syncVisualViewport();
   if (el.btnLock) el.btnLock.disabled = true;

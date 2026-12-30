@@ -14,7 +14,7 @@ const out = join(here, 'output', 'ephemeral-chat-v3.html');
 const manifest = join(here, 'output', 'latest.json');
 const webDir = join(root, 'website');
 
-const VERSION = '3.5.0';
+const VERSION = '3.6.0';
 
 // Commit of the last change to the app sources. Committing the built output does not move it, so a
 // rebuild stays byte identical. '+dirty' marks a build from uncommitted sources.

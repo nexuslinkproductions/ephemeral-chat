@@ -284,6 +284,45 @@
               </div>
             </div>
           </div>
+
+          <details class="host-rules-panel" id="hostRulesPanel">
+            <summary class="host-rules-summary">
+              <span class="host-rules-title">Room Permissions &amp; Rules</span>
+              <span class="host-rules-badge" id="hostRulesBadge">Preview-only · Alert</span>
+            </summary>
+            <div class="host-rules-body">
+              <label class="rule-toggle-row" for="rulePreviewOnly">
+                <span class="rule-toggle-copy">
+                  <strong>Preview-only files</strong>
+                  <span>Peer must request sender approval before saving</span>
+                </span>
+                <input type="checkbox" id="rulePreviewOnly" checked>
+              </label>
+              <div class="rule-grid-2">
+                <label class="rule-field" for="ruleScreenshotShield">
+                  <span>Screenshot shield</span>
+                  <select id="ruleScreenshotShield">
+                    <option value="alert" selected>Room shield + alert peer</option>
+                    <option value="silent">Room shield (silent)</option>
+                  </select>
+                </label>
+                <label class="rule-field" for="ruleDefaultTtl">
+                  <span>Default auto-burn</span>
+                  <select id="ruleDefaultTtl">
+                    <option value="0" selected>Off</option>
+                    <option value="10">10s</option>
+                    <option value="30">30s</option>
+                    <option value="60">60s</option>
+                    <option value="300">5m</option>
+                  </select>
+                </label>
+              </div>
+              <label class="rule-field" for="ruleHostNote">
+                <span>Optional room note</span>
+                <input id="ruleHostNote" type="text" maxlength="160" autocomplete="off" placeholder="Optional room note, e.g. Confidential draft, keep inside this room.">
+              </label>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -315,6 +354,7 @@
     <!-- Stage 3: Live Encrypted Room -->
     <section class="stage" id="stageLive" data-stage="live" hidden>
       <div class="live-wrap">
+        <div class="room-watermark-layer" id="roomWatermarkLayer" aria-hidden="true"></div>
         <div class="v4-live-bar" id="v4LiveBar">
           <div class="v4-live-left">
             <span class="v4-presence">
@@ -322,6 +362,10 @@
               <span id="v4PresenceText">Waiting for peer</span>
             </span>
             <span class="v4-transport-tag" id="v4TransportTag">Idle</span>
+            <button class="shield-pill" id="v4ShieldPill" type="button" title="Room shield and privacy rules">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12.5l1.8 1.8 3.6-4.2"/></svg>
+              <span id="v4ShieldLabel">Protected</span>
+            </button>
             <button class="verify-pill" id="v4VerifyPill" type="button" title="Compare 60-digit safety number" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12.5l1.8 1.8 3.6-4.2"/></svg>
               <span id="v4VerifyLabel">Unverified</span>
@@ -332,6 +376,15 @@
             <button class="v4-bar-btn v4-desktop-only" id="v4QrBtnInline" type="button" title="Device QR or session fingerprint">QR</button>
             <button class="v4-bar-btn v4-desktop-only" id="v4LockBtnInline" type="button">Lock</button>
             <button class="v4-bar-btn nuke" id="v4NukeBtn" type="button">Burn</button>
+          </div>
+        </div>
+
+        <div class="dl-request-banner" id="dlRequestBanner" hidden role="alert">
+          <span class="dl-request-text" id="dlRequestText"></span>
+          <div class="dl-request-actions">
+            <button class="btn primary small" id="dlReqAllowBtn" type="button">Allow Once</button>
+            <button class="btn danger small" id="dlReqDenyBtn" type="button">Deny</button>
+            <button class="dl-req-dismiss" id="dlReqDismissBtn" type="button" aria-label="Dismiss">&times;</button>
           </div>
         </div>
 
@@ -400,7 +453,9 @@
       </div>
     </section>
 
-    <div class="v4-drop-overlay" id="v4DropOverlay" hidden>Drop photo or file to encrypt and send in RAM</div>
+  </main>
+
+  <div class="v4-drop-overlay" id="v4DropOverlay" hidden>Drop photo or file to encrypt and send in RAM</div>
     <div class="v4-qr-modal" id="v4QrModal" hidden role="dialog" aria-label="Room link and fingerprint">
       <div class="v4-qr-box">
         <h3 id="v4QrTitle">Transfer Room to Device</h3>
@@ -426,7 +481,68 @@
         </div>
       </div>
     </div>
-  </main>
+
+    <!-- Peer Room Privacy Agreement Modal -->
+    <div class="v4-qr-modal room-agreement-modal" id="roomAgreementModal" hidden role="dialog" aria-modal="true" aria-labelledby="roomAgreementTitle">
+      <div class="v4-qr-box room-agreement-box">
+        <div class="agreement-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12.5l1.8 1.8 3.6-4.2"/></svg>
+        </div>
+        <h3 id="roomAgreementTitle">Room Privacy Settings</h3>
+        <p class="agreement-sub">The host set these ground rules for this encrypted room:</p>
+        <ul class="agreement-list" id="roomAgreementList"></ul>
+        <blockquote class="agreement-note" id="roomAgreementNote" hidden></blockquote>
+        <div class="agreement-actions">
+          <button class="btn primary" id="btnAgreeRules" type="button">Agree &amp; Enter Room</button>
+          <button class="btn ghost" id="btnDeclineRules" type="button">Decline &amp; Leave</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Room Shield Status & Honest Boundaries Modal -->
+    <div class="v4-qr-modal" id="shieldModal" hidden role="dialog" aria-modal="true" aria-labelledby="shieldModalTitle">
+      <div class="v4-qr-box shield-modal-box">
+        <h3 id="shieldModalTitle">Room Screenshot Shield</h3>
+        <p class="shield-modal-sub">Active only inside this live encrypted room. Disabled on landing and setup screens.</p>
+        <div class="shield-telemetry-grid">
+          <div class="shield-kpi"><strong id="shieldLocalCount">0</strong><span>Blocked local</span></div>
+          <div class="shield-kpi"><strong id="shieldPeerCount">0</strong><span>Peer alerts</span></div>
+          <div class="shield-kpi"><strong id="shieldVaultCount">0</strong><span>Vault RAM</span></div>
+        </div>
+        <div class="shield-rules-summary" id="shieldRulesSummary"></div>
+        <ul class="shield-boundary-list">
+          <li>Instant 0ms obsidian curtain on tab switch, blur, or page hide.</li>
+          <li>Intercepts screenshot and save shortcuts, blanks clipboard best-effort, and alerts peer when enabled.</li>
+          <li>Blocks printing, context menu, drag-save, text selection on media/chat, and renders images on watermarked canvas.</li>
+          <li>Preview-only vault requires explicit sender approval for one-time downloads.</li>
+          <li>Honest limit: browsers cannot stop external physical cameras or OS kernel-level screen capture (those require native window flags).</li>
+        </ul>
+        <button class="btn primary small" id="shieldModalClose" type="button">Close</button>
+      </div>
+    </div>
+
+    <!-- Protected RAM File Vault Preview Modal -->
+    <div class="vault-preview-modal" id="vaultPreviewModal" hidden role="dialog" aria-modal="true" aria-labelledby="vaultPreviewName">
+      <div class="room-watermark-layer" id="vaultWatermarkLayer" aria-hidden="true"></div>
+      <div class="vault-preview-bar">
+        <div class="vault-preview-meta">
+          <strong id="vaultPreviewName">Preview</strong>
+          <span class="vault-preview-pill" id="vaultPreviewType">FILE</span>
+          <span class="vault-preview-size" id="vaultPreviewSize">0 B</span>
+        </div>
+        <div class="vault-preview-tools">
+          <div class="vault-zoom-group" id="vaultZoomGroup" hidden>
+            <button class="v4-bar-btn" id="vaultZoomOut" type="button" aria-label="Zoom out">-</button>
+            <span class="vault-zoom-val" id="vaultZoomVal">100%</span>
+            <button class="v4-bar-btn" id="vaultZoomIn" type="button" aria-label="Zoom in">+</button>
+          </div>
+          <button class="v4-bar-btn" id="vaultPreviewAction" type="button" hidden></button>
+          <button class="v4-bar-btn" id="vaultPreviewClose" type="button" aria-label="Close preview">&times;</button>
+        </div>
+      </div>
+      <div class="vault-preview-stage" id="vaultPreviewStage"></div>
+      <div class="vault-preview-foot" id="vaultPreviewFoot" hidden></div>
+    </div>
 
   <div class="scrim" id="scrim"></div>
   <aside class="drawer" id="drawer" aria-label="Session controls" aria-hidden="true">
@@ -577,6 +693,21 @@ ps -o pid,rss,comm -C nginx</pre>
       </footer>
     </div>
   </section>
+
+  <!-- Room-Scoped Obsidian Privacy Curtain (0ms snap on blur/switch/shortcut) -->
+  <section class="room-privacy-curtain" id="roomPrivacyCurtain" aria-label="Room shield engaged" hidden>
+    <div class="curtain-inner">
+      <div class="curtain-emblem" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </div>
+      <h2>Room Shield Engaged</h2>
+      <p id="curtainReason">Focus left the encrypted room.</p>
+      <button class="btn primary" id="btnCurtainReturn" type="button" hidden>Tap to Return to Room</button>
+    </div>
+  </section>
+
+  <!-- Print Redacted Notice (visible only in @media print when room shield is active) -->
+  <div class="print-redacted-notice" aria-hidden="true">EPHEMERAL ROOM PROTECTED: PRINTING DISABLED</div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

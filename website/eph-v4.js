@@ -324,6 +324,7 @@
     st.offerSent = false;
     st.answerSent = false;
     st._hostKeysPending = null;
+    st._lastEncryptedLink = "";
     st.sendChain = Promise.resolve();
   }
 
@@ -429,6 +430,7 @@
     if (window.__ephBridge) {
       await window.__ephBridge.attachV4Transport({
         mode: "v4",
+        role: st.role,
         peerOnline: true,
         sasHex: keys.sasHex,
         transportLabel: st.dcOpen ? "P2P Direct" : "E2EE Relay",
@@ -437,7 +439,12 @@
         nuke: sendNukeOverRelay,
         onTyping: (typing) => wsSend({ type: "presence", typing: Boolean(typing) }),
         getShareInfo: () => ({ link: buildShareLink(), code: fmtCode(st.codeClean) }),
-        reset: cleanupTransport
+        reset: () => {
+          st.nuked = false;
+          st.locked = false;
+          st._lastEncryptedLink = "";
+          cleanupTransport();
+        }
       });
       window.__ephBridge.addSys("Encrypted room live. Tap the shield badge above to compare safety digits.");
     }
