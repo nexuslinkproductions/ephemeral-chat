@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src https: http: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; frame-src blob:; object-src blob:; connect-src https: http: blob:; base-uri 'none'; form-action 'none'">
 <meta http-equiv="Cache-Control" content="no-store">
 <meta name="color-scheme" content="dark light">
 <meta name="referrer" content="no-referrer">
@@ -3961,7 +3961,7 @@ body.room-shield-active #chatInput {
       <div class="build-stamp">
         <div class="build-stamp-row">
           <span>Version <strong>v3.6.0</strong></span>
-          <span>Commit <strong>f1ebed4</strong></span>
+          <span>Commit <strong>236476b</strong></span>
         </div>
         <div class="build-stamp-hash">
           <code id="buildShaStamp" title="Deterministic source bundle SHA-256">b3ab4dac96bc07439834ac2c46025a90e71472c448cdbe0420db537ff7523238</code>
@@ -3972,7 +3972,7 @@ body.room-shield-active #chatInput {
 
     <div class="drawer-sec">
       <h3>Updates</h3>
-      <p>Version 3.6.0, build f1ebed4. Nothing is checked until you press the button. Pressing it shows your IP address to GitHub.</p>
+      <p>Version 3.6.0, build 236476b. Nothing is checked until you press the button. Pressing it shows your IP address to GitHub.</p>
       <div class="stack">
         <button class="btn" id="btnUpdate" type="button">Check for Updates</button>
       </div>
@@ -5893,7 +5893,7 @@ async function downloadVerified(update, fetchFn = fetch) {
 
 // Filled in by build-v3.mjs.
 const APP_VERSION = '3.6.0';
-const APP_COMMIT = 'f1ebed4';
+const APP_COMMIT = '236476b';
 const APP_BUILD_SHA256 = 'b3ab4dac96bc07439834ac2c46025a90e71472c448cdbe0420db537ff7523238';
 const LAUNCHER_RAW = 'https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/';
 const DEFAULT_RELAY_URL = 'https://ephemeral-relay.aleksbusiness1.workers.dev';
