@@ -703,8 +703,13 @@
     <!-- Room Shield Status & Honest Boundaries Modal -->
     <div class="v4-qr-modal" id="shieldModal" hidden role="dialog" aria-modal="true" aria-labelledby="shieldModalTitle">
       <div class="v4-qr-box shield-modal-box">
-        <h3 id="shieldModalTitle">Room Screenshot Shield</h3>
-        <p class="shield-modal-sub">Active only inside this live encrypted room. Disabled on landing and setup screens.</p>
+        <div class="shield-modal-head">
+          <h3 id="shieldModalTitle">Room Screenshot Shield</h3>
+          <button class="theme-pop-close drawer-close" id="shieldModalCloseTop" type="button" aria-label="Close Room Shield">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <p class="shield-modal-sub">Auto-blurs messages &amp; media so OS screenshots capture frosted glass + watermark. Hold any bubble to peek.</p>
         <div class="shield-telemetry-grid">
           <div class="shield-kpi"><strong id="shieldLocalCount">0</strong><span>Blocked local</span></div>
           <div class="shield-kpi"><strong id="shieldPeerCount">0</strong><span>Peer alerts</span></div>
@@ -721,9 +726,9 @@
           <div class="theme-toggle-row" style="margin-bottom:10px">
             <div class="toggle-meta">
               <strong>Hold to Peek / Blur Shield</strong>
-              <span>Blur messages until pressed so OS screenshots see glass</span>
+              <span>Auto-blurs messages &amp; media until held. Tap &middot;&middot;&middot; to reply or react.</span>
             </div>
-            <button class="switch-btn" id="btnToggleBlurPeek" type="button" aria-label="Toggle Hold to Peek blur shield" aria-pressed="false"></button>
+            <button class="switch-btn" id="btnToggleBlurPeek" type="button" aria-label="Toggle Hold to Peek blur shield" aria-pressed="true"></button>
           </div>
         </div>
         <div class="shield-rules-summary" id="shieldRulesSummary"></div>
@@ -769,13 +774,13 @@
 
   <div class="scrim" id="scrim"></div>
   <aside class="drawer" id="drawer" aria-label="Session controls" aria-hidden="true">
+    <div class="drawer-head">
+      <h3>Session</h3>
+      <button class="theme-pop-close drawer-close" id="btnCloseDrawer" type="button" aria-label="Close session controls">
+        <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
     <div class="drawer-sec">
-      <div class="drawer-head">
-        <h3>Session</h3>
-        <button class="theme-pop-close drawer-close" id="btnCloseDrawer" type="button" aria-label="Close session controls">
-          <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
       <p id="drawerSuite">No session yet.</p>
       <div class="stack">
         <button class="btn" id="btnLock" type="button" disabled>Lock room</button>

@@ -111,8 +111,9 @@ const dlRequestQueue = [];
 
 let shieldActive = false;
 let shieldEnabled = true;
-let blurPeekEnabled = false;
+let blurPeekEnabled = true;
 let shieldHoldLocked = false;
+const activePeekPointers = new Set();
 let shieldEventCount = 0;
 let peerAlertCount = 0;
 let lastCaptureAlertAt = 0;
@@ -180,7 +181,7 @@ function cacheEls() {
     'dlRequestBanner', 'dlRequestText', 'dlReqAllowBtn', 'dlReqDenyBtn', 'dlReqDismissBtn',
     'v4VerifyPill', 'v4VerifyLabel', 'safetyModal', 'safetyModalTitle', 'safetyModalDesc', 'safetySasGrid', 'safetyCopyBtn', 'safetyConfirmBtn', 'safetyCloseBtn',
     'roomAgreementModal', 'roomAgreementList', 'roomAgreementNote', 'btnAgreeRules', 'btnDeclineRules',
-    'shieldModal', 'shieldLocalCount', 'shieldPeerCount', 'shieldVaultCount', 'shieldRulesSummary', 'shieldModalClose', 'btnToggleRoomShield', 'btnToggleBlurPeek',
+    'shieldModal', 'shieldLocalCount', 'shieldPeerCount', 'shieldVaultCount', 'shieldRulesSummary', 'shieldModalClose', 'shieldModalCloseTop', 'btnToggleRoomShield', 'btnToggleBlurPeek',
     'vaultPreviewModal', 'vaultPreviewName', 'vaultPreviewType', 'vaultPreviewSize', 'vaultZoomGroup', 'vaultZoomOut', 'vaultZoomVal', 'vaultZoomIn', 'vaultPreviewAction', 'vaultPreviewClose', 'vaultPreviewStage', 'vaultPreviewFoot',
     'roomPrivacyCurtain', 'curtainReason', 'btnCurtainReturn',
     'v4ToolsToggle', 'v4TtlPill', 'v4ToolsTray', 'v4TtlSelect',
@@ -875,8 +876,8 @@ function addBubble(opts) {
 
   const moreBtn = document.createElement('button');
   moreBtn.type = 'button';
-  moreBtn.className = 'quick-emoji-btn';
-  moreBtn.textContent = '+';
+  moreBtn.className = 'quick-more-btn';
+  moreBtn.innerHTML = '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   moreBtn.setAttribute('aria-label', 'More emojis');
   moreBtn.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -897,17 +898,42 @@ function addBubble(opts) {
   };
   actHint.addEventListener('click', toggleQuick);
   div.addEventListener('click', (e) => {
+    // When Hold-to-Peek blur is armed, tapping a bubble never opens the react bar.
+    if (blurPeekEnabled && shieldActive && shieldEnabled) return;
     if (e.target && e.target.closest && e.target.closest('a, audio, video, button, canvas, .vault-media-shell, .vault-req-bar, .msg-reply-quote, .msg-act-hint')) return;
     toggleQuick(e);
   });
 
-  // Hold-to-Peek reveal handlers when Blur Shield is enabled
-  const startPeek = () => { if (blurPeekEnabled) wrap.classList.add('is-peeking'); };
-  const stopPeek = () => { wrap.classList.remove('is-peeking'); };
+  // Single-message Hold-to-Peek reveal handlers when Blur Shield is armed
+  const startPeek = (e) => {
+    if (!blurPeekEnabled || !shieldActive || !shieldEnabled) return;
+    if (e && e.target && e.target.closest && e.target.closest('.msg-act-hint, button, a, .react-pill, .msg-reply-quote, .msg-quick-bar, .quick-more-strip')) return;
+    if (e && e.touches && e.touches.length > 1) {
+      clearAllPeeks();
+      return;
+    }
+    if (e && e.pointerId != null) {
+      if (activePeekPointers.size > 0 && !activePeekPointers.has(e.pointerId)) {
+        clearAllPeeks();
+        return;
+      }
+      activePeekPointers.add(e.pointerId);
+    }
+    document.querySelectorAll('.msg-wrap.is-peeking').forEach((n) => {
+      if (n !== wrap) n.classList.remove('is-peeking');
+    });
+    wrap.classList.add('is-peeking');
+  };
+  const stopPeek = (e) => {
+    if (e && e.pointerId != null) activePeekPointers.delete(e.pointerId);
+    wrap.classList.remove('is-peeking');
+  };
   wrap.addEventListener('pointerdown', startPeek);
   wrap.addEventListener('pointerup', stopPeek);
   wrap.addEventListener('pointercancel', stopPeek);
   wrap.addEventListener('pointerleave', stopPeek);
+  wrap.addEventListener('touchend', stopPeek, { passive: true });
+  wrap.addEventListener('touchcancel', stopPeek, { passive: true });
 
   wrap.appendChild(div);
   wrap.appendChild(reactRow);
@@ -2564,12 +2590,24 @@ function buildWatermarkDataUri(label) {
 }
 
 function refreshWatermarkLayers() {
-  const label = 'EPHEMERAL \u00b7 ' + getShortSid();
+  const d = new Date();
+  const hhmm = String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+  const label = 'EPHEMERAL \u00b7 ' + getShortSid() + ' \u00b7 ' + hhmm + 'Z';
   if (label === lastShieldWatermarkKey) return;
   lastShieldWatermarkKey = label;
   const bg = buildWatermarkDataUri(label);
   if (el.roomWatermarkLayer) el.roomWatermarkLayer.style.backgroundImage = bg;
   if (el.vaultWatermarkLayer) el.vaultWatermarkLayer.style.backgroundImage = bg;
+}
+
+function clearAllPeeks() {
+  activePeekPointers.clear();
+  if (typeof document === 'undefined') return;
+  document.querySelectorAll('.msg-wrap.is-peeking').forEach((n) => n.classList.remove('is-peeking'));
+}
+
+function onPeekTouchStartGuard(e) {
+  if (e && e.touches && e.touches.length > 1) clearAllPeeks();
 }
 
 function pauseActiveRoomMedia() {
@@ -2632,6 +2670,8 @@ function handleIncomingShieldState(obj) {
   if (typeof obj.enabled === 'boolean') shieldEnabled = obj.enabled;
   if (obj.mode === 'silent' || obj.mode === 'alert') activeRoomRules.screenshotShield = obj.mode;
   if (typeof obj.blurPeek === 'boolean') blurPeekEnabled = obj.blurPeek;
+  else if (typeof obj.enabled === 'boolean') blurPeekEnabled = obj.enabled;
+  if (!shieldEnabled || !blurPeekEnabled) clearAllPeeks();
   refreshWatermarkLayers();
   updateLiveChrome();
   addSys('Room shield ' + (shieldEnabled ? 'armed' : 'disarmed') + (blurPeekEnabled ? ' (Hold to Peek blur ON)' : '') + '.');
@@ -2639,14 +2679,21 @@ function handleIncomingShieldState(obj) {
 
 function toggleRoomShieldLive() {
   shieldEnabled = !shieldEnabled;
+  if (shieldEnabled) {
+    blurPeekEnabled = true;
+  } else {
+    blurPeekEnabled = false;
+    clearAllPeeks();
+  }
   refreshWatermarkLayers();
   updateLiveChrome();
   sendShieldStateSync();
-  addSys('Room shield ' + (shieldEnabled ? 'armed' : 'disarmed') + ' on both devices.');
+  addSys('Room shield ' + (shieldEnabled ? 'armed (Hold to Peek blur ON)' : 'disarmed') + ' on both devices.');
 }
 
 function toggleBlurPeekLive() {
   blurPeekEnabled = !blurPeekEnabled;
+  if (!blurPeekEnabled) clearAllPeeks();
   updateLiveChrome();
   sendShieldStateSync();
   addSys('Hold to Peek blur shield ' + (blurPeekEnabled ? 'enabled' : 'disabled') + '.');
@@ -2654,6 +2701,7 @@ function toggleBlurPeekLive() {
 
 function engageCaptureDefense(reason, eventType) {
   if (!shieldActive || !shieldEnabled) return;
+  clearAllPeeks();
   const now = Date.now();
   const isDupKeyup = eventType === 'keyup' && reason === lastLocalShieldReason && (now - lastLocalShieldAt < 600);
   showPrivacyCurtain('Protected: ' + reason, true);
@@ -2708,6 +2756,7 @@ function detectCaptureShortcut(e) {
 function onShieldVisibility() {
   if (!shieldActive || !shieldEnabled) return;
   if (document.hidden) {
+    clearAllPeeks();
     if (isShieldSuppressed()) return;
     showPrivacyCurtain('Tab hidden or switched away.', false);
     const now = Date.now();
@@ -2729,6 +2778,7 @@ function onShieldVisibility() {
 
 function onShieldBlur() {
   if (!shieldActive || !shieldEnabled) return;
+  clearAllPeeks();
   // Never falsely blank the screen on mobile keyboards, autocomplete bars, or share sheets.
   if (isShieldSuppressed() || isTouchMobile()) return;
   const active = document.activeElement;
@@ -2744,16 +2794,19 @@ function onShieldFocus() {
 
 function onShieldPageHide() {
   if (!shieldActive || !shieldEnabled) return;
+  clearAllPeeks();
   showPrivacyCurtain('Page hidden.', false);
 }
 
 function onShieldBeforePrint() {
   if (!shieldActive || !shieldEnabled) return;
+  clearAllPeeks();
   engageCaptureDefense('Print', 'beforeprint');
 }
 
 function onShieldKeyEvent(e) {
   if (!shieldActive || !shieldEnabled) return;
+  clearAllPeeks();
   const reason = detectCaptureShortcut(e);
   if (!reason) return;
   e.preventDefault();
@@ -2786,7 +2839,8 @@ function syncRoomShield() {
   }
   if (shouldBeActive === shieldActive) return;
   shieldActive = shouldBeActive;
-  document.body.classList.toggle('room-shield-active', shieldActive);
+  document.body.classList.toggle('room-shield-active', shieldActive && shieldEnabled);
+  document.body.classList.toggle('shield-blur-peek', shieldActive && blurPeekEnabled);
   if (shieldActive) {
     document.addEventListener('visibilitychange', onShieldVisibility);
     window.addEventListener('blur', onShieldBlur);
@@ -2797,7 +2851,12 @@ function syncRoomShield() {
     document.addEventListener('keyup', onShieldKeyEvent, true);
     document.addEventListener('contextmenu', onShieldContextMenu, true);
     document.addEventListener('dragstart', onShieldDragStart, true);
+    window.addEventListener('pointerup', clearAllPeeks, true);
+    window.addEventListener('pointercancel', clearAllPeeks, true);
+    window.addEventListener('touchcancel', clearAllPeeks, true);
+    document.addEventListener('touchstart', onPeekTouchStartGuard, true);
   } else {
+    clearAllPeeks();
     document.removeEventListener('visibilitychange', onShieldVisibility);
     window.removeEventListener('blur', onShieldBlur);
     window.removeEventListener('focus', onShieldFocus);
@@ -2807,6 +2866,10 @@ function syncRoomShield() {
     document.removeEventListener('keyup', onShieldKeyEvent, true);
     document.removeEventListener('contextmenu', onShieldContextMenu, true);
     document.removeEventListener('dragstart', onShieldDragStart, true);
+    window.removeEventListener('pointerup', clearAllPeeks, true);
+    window.removeEventListener('pointercancel', clearAllPeeks, true);
+    window.removeEventListener('touchcancel', clearAllPeeks, true);
+    document.removeEventListener('touchstart', onPeekTouchStartGuard, true);
     hidePrivacyCurtain(true);
     if (el.shieldModal) el.shieldModal.hidden = true;
     closeVaultPreview();
@@ -3248,6 +3311,9 @@ function resetSession(note) {
   peerAgreedRules = false;
   pendingRulesSend = false;
   lastReceivedRoomRules = null;
+  shieldEnabled = true;
+  blurPeekEnabled = true;
+  clearAllPeeks();
   shieldHoldLocked = false;
   shieldEventCount = 0;
   peerAlertCount = 0;
@@ -3639,6 +3705,7 @@ function wireEvents() {
   if (el.btnToggleRoomShield) el.btnToggleRoomShield.addEventListener('click', toggleRoomShieldLive);
   if (el.btnToggleBlurPeek) el.btnToggleBlurPeek.addEventListener('click', toggleBlurPeekLive);
   if (el.shieldModalClose) el.shieldModalClose.addEventListener('click', () => { if (el.shieldModal) el.shieldModal.hidden = true; });
+  if (el.shieldModalCloseTop) el.shieldModalCloseTop.addEventListener('click', () => { if (el.shieldModal) el.shieldModal.hidden = true; });
   if (el.shieldModal) {
     el.shieldModal.addEventListener('click', (e) => { if (e.target === el.shieldModal) el.shieldModal.hidden = true; });
   }
