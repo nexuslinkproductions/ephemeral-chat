@@ -5,19 +5,20 @@ url: "https://ephemeral.nexuslink.gg/security/"
 canonical: "https://ephemeral.nexuslink.gg/security/"
 language: "en"
 datePublished: "2026-12-27"
-dateModified: "2026-12-27"
+dateModified: "2026-12-30"
 ---
 
 # X25519 Zero-Trace Browser Encryption & Private Browser Messaging
 
 Ephemeral Chat is a zero-trace browser chat engineered for private browser messaging strictly in volatile tab RAM. Cryptographic keys are never exportable, server transcripts do not exist, and closing the tab clears session memory completely.
 
-- [Launch Private Room](https://ephemeral.nexuslink.gg/app.html)
+- [Launch Private Room](https://ephemeral.nexuslink.gg/app)
+- [Preview-Only Vault & Shield](https://ephemeral.nexuslink.gg/preview-only-vault/)
 - [Ephemeral Chat Home](https://ephemeral.nexuslink.gg/)
 - [Burn-After-Reading Guide](https://ephemeral.nexuslink.gg/burn-after-reading/)
 - [GitHub Source](https://github.com/nexuslinkproductions/ephemeral-chat)
 
-## Six Cryptographic Layers for X25519 & Zero-Trace Browser Chat
+## Six Cryptographic Layers for X25519 Private Browser Messaging & Zero-Trace Chat
 
 1. **Non-Extractable Web Crypto Keys**: `X25519`, ECDH `P-256` fallback, `HKDF`, `HMAC`, and `AES-GCM` keys are generated with `extractable: false`, keeping raw private key material sealed inside the browser cryptographic boundary.
 2. **X25519 ECDH + AES-256-GCM**: Fresh per-room key agreement expands through HKDF-SHA-256 to seal messages, voice notes, and file chunks with authenticated AES-256-GCM directly peer-to-peer.
@@ -26,7 +27,7 @@ Ephemeral Chat is a zero-trace browser chat engineered for private browser messa
 5. **EXIF-Stripped WebP & RAM Playback**: Images re-encode through a browser canvas to WebP pixels only, stripping EXIF, GPS, XMP, and ICC metadata before encryption. Video plays from in-memory `blob:` URLs revoked on wipe.
 6. **Volatile Memory & Mutual Burn**: Zero accounts, zero server transcripts, zero cookies, zero `localStorage`, zero `IndexedDB`, and zero service workers. Triggering Mutual Burn clears the DOM first, revokes blob URLs, and zeroes volatile session state.
 
-## Measured Architecture Summary (v3.3.0)
+## Measured Architecture Summary (v3.6.0)
 
 | Layer | Implementation | Operational Property |
 |---|---|---|
@@ -36,7 +37,8 @@ Ephemeral Chat is a zero-trace browser chat engineered for private browser messa
 | Signaling Relay | Rust `relay-rs` (120 s RAM TTL) | Opaque blobs only, WebSocket push, Trickle ICE, ephemeral TURN |
 | Packet Framing | 8,310 B SIMD128 `eph_frame.wasm` | Blood v0.0.22 WASM module with transparent JS fallback |
 | Peer Verification | 60-digit SAS (1:1 and Groups) | Spoken or out-of-band check detects middleman keys |
-| Media Sanitization | Canvas WebP Re-encode | Strips EXIF, GPS, XMP, and ICC before encryption |
+| Media Sanitization & Vault | EXIF Strip + Watermarked Canvas + 1x Gate | Preview-only by default; recipients request 1x sender approval over E2EE |
+| Live-Room Shield & Rules | 0ms Blur Curtain + Capture Alerts + Host Terms | Active strictly in live rooms (never on site/lobby); honest browser-vs-OS limits shown |
 | Persistence | 0 Bytes on Disk | No accounts, server transcripts, cookies, or service workers |
 
 ## Publisher & Ecosystem

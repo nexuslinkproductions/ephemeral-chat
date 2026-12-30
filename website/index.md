@@ -1,22 +1,30 @@
 ---
-title: "Ephemeral Chat | Zero-Trace Disposable Encrypted Browser Chat"
-description: "Ephemeral Chat: disposable encrypted browser chat in volatile RAM with X25519, AES-256-GCM, zero accounts, 60-digit verification, and burn after reading."
+title: "Ephemeral Chat | Zero-Trace Disposable Encrypted Browser Chat & Preview-Only Vault"
+description: "Ephemeral Chat v3.6: disposable encrypted browser chat in volatile RAM with preview-only file vault, 1x download approval, room screenshot shield, host rules, and X25519 + AES-256-GCM."
 url: "https://ephemeral.nexuslink.gg/"
 canonical: "https://ephemeral.nexuslink.gg/"
 language: "en"
 datePublished: "2026-12-01"
-dateModified: "2026-12-27"
+dateModified: "2026-12-30"
 ---
 
 # Ephemeral Chat: Private Rooms That Never Touch Disk
 
 Open a disposable encrypted chat or temporary private chat room straight in browser RAM. Use encrypted chat without signup, verify 60 digits over X25519 browser encryption, send private browser messaging or anonymous encrypted voice chat, and trigger instant burn after reading on exit.
 
-- [Launch Private Room](https://ephemeral.nexuslink.gg/app.html)
+- [Launch Private Room](https://ephemeral.nexuslink.gg/app)
+- [Preview-Only Vault & Room Shield Guide](https://ephemeral.nexuslink.gg/preview-only-vault/)
 - [Security Architecture (X25519 & SPAKE2+)](https://ephemeral.nexuslink.gg/security/)
 - [Burn-After-Reading Guide](https://ephemeral.nexuslink.gg/burn-after-reading/)
-- [Download Offline HTML](https://ephemeral.nexuslink.gg/app.html)
+- [Download Offline HTML](https://ephemeral.nexuslink.gg/ephemeral-chat-v3.bin)
 - [GitHub Source](https://github.com/nexuslinkproductions/ephemeral-chat)
+
+## Preview-Only File Vault, Live-Room Shield & Host Rules (v3.6.0)
+
+- **Preview-Only RAM File Vault**: Images draw on watermarked `<canvas>` (zero draggable blobs), videos and voice notes hide download/PiP controls, text/Markdown/code renders non-selectable in RAM, and PDFs open in a sandboxed viewer.
+- **1x P2P Download Approval Gate**: Recipients tap Request Download (`dl-req`). Senders choose Allow Once, Deny, or Revoke, and receive an audit line (`dl-used`) once the one-time download completes.
+- **Room-Scoped Screenshot Shield**: Active only inside live rooms (zero effect on the marketing website or lobby) with instant 0ms blur/tab-switch curtain, capture shortcut intercept, encrypted peer alerts, and print redaction.
+- **Pre-Launch Host Room Rules**: Hosts configure preview-only mode, shield alerts, default auto-burn timer, and an optional 160-character note before sharing the link; invited peers gently review and click Agree & Enter Room or Decline & Leave.
 
 ## How a Private Session Works
 
@@ -52,7 +60,7 @@ Preview eight animated canvas worlds, three architectural dark studios, three da
 
 ## Platforms & SHA-256 Verified Auto-Update
 
-- **Web Browser (Instant RAM)**: Launch [app.html](https://ephemeral.nexuslink.gg/app.html) immediately in Chromium desktop/mobile or modern WebCrypto/WebRTC browsers.
+- **Web Browser (Instant RAM)**: Launch [Ephemeral App](https://ephemeral.nexuslink.gg/app) immediately in Chromium desktop/mobile or modern WebCrypto/WebRTC browsers.
 - **MacOS & Linux**: Run `./scripts/launch-and-update.sh` to verify the `latest.json` SHA-256 against `main` and launch an extension-free Chromium app window.
 - **Windows**: Run `.\scripts\launch-and-update.ps1` (or `install-windows.ps1`) to sync the SHA-256 verified single-file app and open an isolated window.
 - **Mobile Browser & Offline HTML**: Save `ephemeral-chat-v3.html` once for portable or air-gapped handshakes.
@@ -64,7 +72,7 @@ Preview eight animated canvas worlds, three architectural dark studios, three da
 
 - [Request Sovereign Group Preview](https://nexuslink.gg/contact/)
 
-## Technical Specifications (v3.3.0, Updated 2026-12-25)
+## Technical Specifications (v3.6.0, Updated 2026-12-30)
 
 | Specification | Measured Value | Verification Basis |
 |---|---|---|
@@ -74,7 +82,8 @@ Preview eight animated canvas worlds, three architectural dark studios, three da
 | Relay Memory Retention | 120 s RAM TTL (0 B Disk) | Rust relay-rs WebSocket signaling with Trickle ICE |
 | WASM Packet Framing | 8,310 Bytes (SIMD128) | Blood v0.0.22 eph_frame.wasm with transparent JS fallback |
 | Group Mesh Capacity | 2 to 16 Peers (0 Servers) | Direct browser-to-browser WebRTC full-mesh transport |
-| Release & Update Check | v3.3.0 (2026-12-25) | SHA-256 digest verified against commit-pinned latest.json |
+| File Vault & Room Shield | Preview-Only RAM + 1x Approval | Watermarked canvas images, nodownload video/docs, 0ms live-room curtain, pre-room host rules |
+| Release & Update Check | v3.6.0 (2026-12-30) | SHA-256 digest verified against commit-pinned latest.json |
 
 ## Security Comparison
 
@@ -109,9 +118,9 @@ Built by [Nexus Link](https://nexuslink.gg/) in Gozo, Malta.
       "description": "Single-file peer-to-peer WebCrypto messenger that runs strictly in browser RAM with 60-digit verification, fourteen built-in themes, Panic Camouflage, zero accounts, and zero disk writes.",
       "applicationCategory": "CommunicationApplication",
       "operatingSystem": "MacOS, Windows, Linux, Web",
-      "softwareVersion": "3.3.0",
+      "softwareVersion": "3.6.0",
       "datePublished": "2026-12-01",
-      "dateModified": "2026-12-25",
+      "dateModified": "2026-12-30",
       "softwareRequirements": "Chromium desktop or mobile browser, or modern WebCrypto and WebRTC browser",
       "isAccessibleForFree": true,
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },

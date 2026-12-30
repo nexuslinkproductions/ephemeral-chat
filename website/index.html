@@ -6,19 +6,19 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://nexus-pulse-murex.vercel.app; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark light">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Ephemeral Chat: disposable encrypted browser chat in volatile RAM with X25519, AES-256-GCM, zero accounts, 60-digit verification, and burn after reading.">
-<title>Ephemeral Chat | Zero-Trace Disposable Encrypted Browser Chat</title>
+<meta name="description" content="Ephemeral Chat v3.6: disposable encrypted browser chat in volatile RAM with preview-only file vault, 1x download approval, room screenshot shield, host rules, and X25519 + AES-256-GCM.">
+<title>Ephemeral Chat | Zero-Trace Disposable Encrypted Browser Chat &amp; Preview-Only Vault</title>
 <link rel="canonical" href="https://ephemeral.nexuslink.gg/">
-<link rel="alternate" type="text/markdown" href="./index.md">
+<link rel="alternate" type="text/markdown" href="/index.md">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ephemeral Chat">
-<meta property="og:title" content="Ephemeral Chat | Zero-Trace Disposable Encrypted Browser Chat">
-<meta property="og:description" content="No-account private browser messaging and self-destructing chat rooms in RAM with X25519 + AES-256-GCM, 60-digit verification, and instant mutual burn.">
+<meta property="og:title" content="Ephemeral Chat | Zero-Trace Disposable Encrypted Browser Chat &amp; Preview-Only Vault">
+<meta property="og:description" content="No-account private browser rooms in RAM with X25519 + AES-256-GCM, preview-only file vault, 1x download approval, live-room screenshot shield, and host privacy terms.">
 <meta property="og:url" content="https://ephemeral.nexuslink.gg/">
 <meta property="og:image" content="https://ephemeral.nexuslink.gg/img/live-proof-poster.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Ephemeral Chat | Zero-Trace Disposable Encrypted Browser Chat">
-<meta name="twitter:description" content="Browser-RAM encrypted rooms with 60-digit verification, zero accounts, and instant mutual burn.">
+<meta name="twitter:title" content="Ephemeral Chat | Zero-Trace Disposable Encrypted Browser Chat &amp; Preview-Only Vault">
+<meta name="twitter:description" content="Browser-RAM encrypted rooms with preview-only file vault, 1x download permission requests, live-room screenshot shield, and instant mutual burn.">
 <meta name="twitter:image" content="https://ephemeral.nexuslink.gg/img/live-proof-poster.webp">
 <script type="application/ld+json">
 {
@@ -28,11 +28,11 @@
       "@type": "WebPage",
       "@id": "https://ephemeral.nexuslink.gg/#webpage",
       "url": "https://ephemeral.nexuslink.gg/",
-      "name": "Ephemeral Chat | Zero-Trace Disposable Encrypted Browser Chat",
-      "description": "Ephemeral Chat: disposable encrypted browser chat in volatile RAM with X25519, AES-256-GCM, zero accounts, 60-digit verification, and burn after reading.",
+      "name": "Ephemeral Chat | Zero-Trace Disposable Encrypted Browser Chat & Preview-Only Vault",
+      "description": "Ephemeral Chat v3.6: disposable encrypted browser chat in volatile RAM with preview-only file vault, 1x download approval, room screenshot shield, host rules, and X25519 + AES-256-GCM.",
       "inLanguage": "en",
       "datePublished": "2026-12-01",
-      "dateModified": "2026-12-27",
+      "dateModified": "2026-12-30",
       "isPartOf": { "@id": "https://ephemeral.nexuslink.gg/#website" },
       "about": { "@id": "https://ephemeral.nexuslink.gg/#app" },
       "publisher": { "@id": "https://nexuslink.gg/#organization" }
@@ -54,9 +54,9 @@
       "disambiguatingDescription": "Ephemeral Chat is a zero-trace disposable encrypted browser chat and voice room engineered by Nexus Link in Gozo, Malta using volatile tab memory and X25519 + AES-256-GCM.",
       "applicationCategory": "CommunicationApplication",
       "operatingSystem": "MacOS, Windows, Linux, Web",
-      "softwareVersion": "3.3.0",
+      "softwareVersion": "3.6.0",
       "datePublished": "2026-12-01",
-      "dateModified": "2026-12-27",
+      "dateModified": "2026-12-30",
       "softwareRequirements": "Chromium desktop or mobile browser, or modern browser with WebCrypto and WebRTC",
       "isAccessibleForFree": true,
       "offers": {
@@ -67,12 +67,14 @@
       "featureList": [
         "WebCrypto X25519 key agreement with P-256 fallback",
         "AES-256-GCM authenticated encryption in browser RAM (0 bytes on disk)",
-        "60-digit safety code verification",
+        "Preview-only RAM file vault for images (watermarked canvas), videos, voice notes, PDFs, and documents",
+        "Peer-to-peer 1x download permission request and sender approval gate (Allow Once, Deny, Revoke, download audit)",
+        "Room-scoped screenshot protection shield with 0ms blur curtain, shortcut intercept, peer tamper alerts, and print redaction",
+        "Pre-launch host room rules and gentle peer privacy agreement modal before entering the room",
+        "60-digit safety code verification and P-256 SPAKE2+ 6-character pairing via zero-disk Rust relay-rs (120s RAM TTL)",
         "Direct WebRTC peer-to-peer encrypted transport for 2 to 16 peers",
-        "P-256 SPAKE2+ 6-character pairing via zero-disk Rust relay-rs (120s RAM TTL)",
         "8,310-byte Blood v0.0.22 SIMD128 WebAssembly framing module (eph_frame.wasm) with JS fallback",
-        "Fourteen built-in self-contained themes and Esc x2 Panic Camouflage",
-        "SHA-256 verified opt-in updates and MacOS, Windows, and Linux launchers"
+        "Fourteen built-in self-contained themes, Esc x2 Panic Camouflage, and SHA-256 verified updates"
       ],
       "sameAs": [
         "https://github.com/nexuslinkproductions/ephemeral-chat"
@@ -126,6 +128,22 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Zero bytes. As a zero-trace browser chat and self-destructing chat room, Ephemeral Chat avoids cookies, localStorage, IndexedDB, and service workers. Closing the browser tab or clicking Burn Room wipes volatile session memory immediately."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does preview-only file sharing and 1x download permission work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "By default in Ephemeral Chat v3.6, every image, video, voice note, PDF, and document opens strictly inside a volatile RAM preview viewer with zero Save buttons. Images render on a watermarked canvas and videos disable download controls. Recipients can tap Request Download to send an encrypted permission prompt to the sender, who can choose Allow Once, Deny, or Revoke, and receives an audit line when the one-time download is used."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does screenshot protection affect the website or only active chat rooms?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The screenshot protection shield activates strictly inside an active encrypted room and never runs on the public marketing website, lobby, or after room burn. Inside a live room it snaps an instant obsidian privacy curtain on tab switch or window blur, intercepts capture shortcuts, notifies the peer when capture alerts are enabled, blocks print and context-menu saving, and transparently notes that physical cameras or OS kernel recorders require native window flags."
           }
         },
         {
@@ -215,6 +233,7 @@
 
     <nav class="nav-links" id="primaryNav" aria-label="Primary">
       <a href="#how-it-works">How It Works</a>
+      <a href="#vault-shield">Vault &amp; Shield</a>
       <a href="#themes">Themes</a>
       <a href="#platforms">Platforms</a>
       <a href="#sovereign">Sovereign Groups</a>
@@ -227,7 +246,7 @@
         <span class="mode-sep" aria-hidden="true">|</span>
         <span class="mode-seg mode-seg-light">Light</span>
       </button>
-      <a class="btn btn-primary btn-sm" href="./app.html" data-pulse-goal="launch_room_nav">Launch Private Room</a>
+      <a class="btn btn-primary btn-sm" href="/app" data-pulse-goal="launch_room_nav">Launch Private Room</a>
       <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle Menu">
         <span class="nav-toggle-bar"></span>
         <span class="nav-toggle-bar"></span>
@@ -242,9 +261,9 @@
     <div class="container hero-grid">
       <div class="hero-copy">
         <h1 id="hero-title"><span class="hero-kicker">Ephemeral Chat</span><span class="sr-only">: </span>Private Rooms That <span class="tone-sand">Never Touch Disk</span></h1>
-        <p class="hero-sub">Open an end-to-end encrypted room in browser RAM. Verify 60 digits, create zero accounts, and burn every key on exit.</p>
+        <p class="hero-sub">Open an end-to-end encrypted room in browser RAM. Share preview-only files with 1x sender download approval, live-room screenshot shielding, pre-launch host privacy rules, and zero accounts.</p>
         <div class="hero-cta-row">
-          <a class="btn btn-primary" href="./app.html" data-pulse-goal="launch_room_hero">Launch Private Room</a>
+          <a class="btn btn-primary" href="/app" data-pulse-goal="launch_room_hero">Launch Private Room</a>
           <a class="btn btn-secondary" href="#platforms" data-pulse-goal="jump_platforms_hero">Download for MacOS, Windows &amp; Linux</a>
         </div>
         <dl class="hero-stats" aria-label="Core Guarantees">
@@ -396,6 +415,94 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
 
   <canvas class="px-scroll-bridge" data-from="bg-alt" data-to="bg" data-accent="sand" aria-hidden="true"></canvas>
 
+  <section class="section" id="vault-shield" aria-labelledby="vault-shield-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2 id="vault-shield-title" data-cipher-heading>Preview-Only File Vault, <span class="tone-sand">Live-Room Shield &amp; Host Rules</span></h2>
+        <p class="section-lead">New in v3.6.0: every shared image, video, voice note, PDF, and document stays view-only in RAM until the sender grants a one-time download. Screenshot protection runs strictly inside live rooms without touching this website.</p>
+        <div class="deep-links-row">
+          <a href="/preview-only-vault/" data-pulse-goal="nav_vault_guide">Read Preview-Only Vault &amp; Room Shield Guide</a>
+          <a href="/app" data-pulse-goal="launch_room_vault_section">Try v3.6.0 in Live Room</a>
+        </div>
+      </div>
+
+      <div class="vault-showcase-grid" data-reveal>
+        <div class="vault-feature-stack">
+          <article class="truth-card vault-feature-card">
+            <span class="vault-pill-tag">Preview-Only RAM Vault</span>
+            <h3>Images, Videos, Voice Notes &amp; Docs Never Auto-Save</h3>
+            <p>Photos paint onto a watermarked <code>&lt;canvas&gt;</code> with zero draggable blob images. Videos and voice notes hide native download and Picture-in-Picture controls, text/Markdown/code opens non-selectable in RAM, and PDFs open inside a sandboxed viewer.</p>
+          </article>
+          <article class="truth-card vault-feature-card">
+            <span class="vault-pill-tag">1x Sender Permission Gate</span>
+            <h3>Request Download &rarr; Allow Once &rarr; Audited</h3>
+            <p>Recipients tap <strong>Request Download</strong> over the encrypted channel. The sender gets an instant inline bar to <strong>Allow Once</strong>, <strong>Deny</strong>, or <strong>Revoke</strong>. Once used, the temporary export locks immediately and notifies the sender.</p>
+          </article>
+          <article class="truth-card vault-feature-card">
+            <span class="vault-pill-tag">Room-Scoped Shield Only</span>
+            <h3>0ms Privacy Curtain &amp; Peer Capture Alerts</h3>
+            <p>Engages only inside an active live room, never on this site or setup screen. Tab blur, app switching, or capture shortcuts (<code>PrintScreen</code>, <code>Cmd+Shift+4</code>, <code>Win+Shift+S</code>) snap an opaque obsidian curtain, block printing, and alert your peer.</p>
+          </article>
+          <article class="truth-card vault-feature-card">
+            <span class="vault-pill-tag">Pre-Launch Host Terms</span>
+            <h3>Set Room Rules Before Sharing the Link</h3>
+            <p>Before creating a room, the host picks preview-only mode, shield alert level, default auto-burn timer, and an optional 160-character room note. Invited peers gently review the rules and choose <strong>Agree &amp; Enter Room</strong> or <strong>Decline &amp; Leave</strong>.</p>
+          </article>
+        </div>
+
+        <div class="vault-sandbox cinema-aperture" id="vaultSandbox" aria-label="Interactive v3.6.0 Preview-Only Vault and Shield Demo">
+          <div class="vault-sandbox-head">
+            <div>
+              <span class="vault-sandbox-kicker">Interactive v3.6.0 Flow</span>
+              <h3>Test Download Approval &amp; Room Curtain</h3>
+            </div>
+            <span class="vault-shield-badge" id="vaultDemoBadge">Shield Ready</span>
+          </div>
+
+          <div class="vault-sandbox-rules">
+            <span class="vault-rule-chip">Preview-only: ON</span>
+            <span class="vault-rule-chip">Shield: Alert Peer</span>
+            <span class="vault-rule-chip">Auto-burn: 30s</span>
+          </div>
+
+          <div class="vault-sandbox-stage" id="vaultDemoStage">
+            <div class="vault-demo-file">
+              <div class="vault-demo-thumb" aria-hidden="true">
+                <span>EPHEMERAL &middot; PREVIEW &middot; 09490B</span>
+              </div>
+              <div class="vault-demo-meta">
+                <strong>board-deck-q1.pdf</strong>
+                <span id="vaultDemoState">Locked in RAM &middot; Preview only</span>
+              </div>
+            </div>
+
+            <div class="vault-demo-controls" id="vaultDemoControls">
+              <button type="button" class="btn btn-primary btn-sm" id="vaultDemoReqBtn" data-pulse-goal="demo_vault_request">1. Peer: Request Download</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="vaultDemoApproveBtn" data-pulse-goal="demo_vault_approve" hidden>2. Host: Allow Once</button>
+              <button type="button" class="btn btn-primary btn-sm" id="vaultDemoUseBtn" data-pulse-goal="demo_vault_use" hidden>3. Peer: Use 1x Download</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="vaultDemoResetBtn" hidden>Reset Flow</button>
+            </div>
+
+            <p class="vault-demo-audit" id="vaultDemoAudit" aria-live="polite">Default state: zero Save links exist. Every file stays in volatile RAM until approved or burned.</p>
+
+            <div class="vault-demo-curtain" id="vaultDemoCurtain" hidden>
+              <strong>Room Shield Engaged (0ms)</strong>
+              <span>Simulated blur / PrintScreen inside live room. Website outside stays untouched.</span>
+              <button type="button" class="btn btn-primary btn-sm" id="vaultDemoResumeBtn">Return to Demo Room</button>
+            </div>
+          </div>
+
+          <div class="vault-sandbox-foot">
+            <button type="button" class="btn btn-secondary btn-sm" id="vaultDemoCurtainBtn" data-pulse-goal="demo_shield_curtain">Simulate Live-Room Privacy Curtain</button>
+            <a class="theme-strip-link" href="/preview-only-vault/" data-pulse-goal="demo_vault_read_more">Full Technical Breakdown &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <canvas class="px-scroll-bridge" data-from="bg" data-to="bg" data-accent="mint" aria-hidden="true"></canvas>
+
   <section class="section section-themes" id="themes" aria-labelledby="themes-title">
     <div class="container">
       <div class="theme-strip cinema-aperture" data-reveal>
@@ -426,7 +533,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
             <span class="theme-strip-active">Active in Hero: <strong id="themeActiveName">Mineral Dusk</strong></span>
             <div class="theme-strip-links">
               <a class="theme-strip-link" href="#hero" data-pulse-goal="theme_preview_hero">Preview in Hero ↑</a>
-              <a class="theme-strip-link" href="./app.html" data-pulse-goal="theme_theater_launch">Launch App</a>
+              <a class="theme-strip-link" href="/app" data-pulse-goal="theme_theater_launch">Launch App</a>
             </div>
           </div>
         </div>
@@ -491,14 +598,14 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
                 <p>Zero install required. Primary tested target is Chromium desktop and mobile (Chrome, Brave, Edge, Chromium), alongside modern browsers supporting WebCrypto and WebRTC.</p>
               </div>
               <div class="panel-actions">
-                <a class="btn btn-primary" href="./app.html" data-pulse-goal="platform_web_launch">Launch Private Room</a>
-                <a class="btn btn-secondary" href="./ephemeral-chat-v3.bin" download="ephemeral-chat-v3.html" data-pulse-goal="platform_web_download">Download HTML File</a>
+                <a class="btn btn-primary" href="/app" data-pulse-goal="platform_web_launch">Launch Private Room</a>
+                <a class="btn btn-secondary" href="/ephemeral-chat-v3.bin" download="ephemeral-chat-v3.html" data-pulse-goal="platform_web_download">Download HTML File</a>
               </div>
             </div>
             <div class="cmd-box">
               <div class="cmd-head">
                 <span>Single-File Verification Flow</span>
-                <button type="button" class="copy-btn" data-copy-target="cmd-web">Copy Command</button>
+                <button type="button" class="copy-btn" data-copy-target="cmd-web" data-pulse-goal="copy_cmd_web">Copy Command</button>
               </div>
               <pre><code id="cmd-web">shasum -a 256 ephemeral-chat-v3.html</code></pre>
             </div>
@@ -511,14 +618,14 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
                 <p>Syncs the single-file app with main, verifies its SHA-256 against latest.json, and opens an isolated Chromium app window with extensions disabled.</p>
               </div>
               <div class="panel-actions">
-                <a class="btn btn-primary" href="./ephemeral-chat-v3.bin" download="ephemeral-chat-v3.html" data-pulse-goal="platform_macos_download">Download Single-File HTML</a>
-                <a class="btn btn-secondary" href="./app.html" data-pulse-goal="platform_macos_launch">Open in Browser Now</a>
+                <a class="btn btn-primary" href="/ephemeral-chat-v3.bin" download="ephemeral-chat-v3.html" data-pulse-goal="platform_macos_download">Download Single-File HTML</a>
+                <a class="btn btn-secondary" href="/app" data-pulse-goal="platform_macos_launch">Open in Browser Now</a>
               </div>
             </div>
             <div class="cmd-box">
               <div class="cmd-head">
                 <span>MacOS Verified Launcher (./scripts/launch-and-update.sh)</span>
-                <button type="button" class="copy-btn" data-copy-target="cmd-macos">Copy Command</button>
+                <button type="button" class="copy-btn" data-copy-target="cmd-macos" data-pulse-goal="copy_cmd_macos">Copy Command</button>
               </div>
               <pre><code id="cmd-macos">d="$HOME/.local/share/ephemeral-chat"; mkdir -p "$d" &amp;&amp; curl -fsSL -o "$d/launch-and-update.sh" https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/scripts/launch-and-update.sh &amp;&amp; bash "$d/launch-and-update.sh"</code></pre>
             </div>
@@ -531,14 +638,14 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
                 <p>Installs the launcher with a desktop and Start menu shortcut, checks latest.json SHA-256 at launch, and opens Chrome or Edge with extensions off.</p>
               </div>
               <div class="panel-actions">
-                <a class="btn btn-primary" href="./ephemeral-chat-v3.bin" download="ephemeral-chat-v3.html" data-pulse-goal="platform_win_download">Download Single-File HTML</a>
-                <a class="btn btn-secondary" href="./app.html" data-pulse-goal="platform_win_launch">Open in Browser Now</a>
+                <a class="btn btn-primary" href="/ephemeral-chat-v3.bin" download="ephemeral-chat-v3.html" data-pulse-goal="platform_win_download">Download Single-File HTML</a>
+                <a class="btn btn-secondary" href="/app" data-pulse-goal="platform_win_launch">Open in Browser Now</a>
               </div>
             </div>
             <div class="cmd-box">
               <div class="cmd-head">
                 <span>Windows Verified Installer &amp; Launcher (.\scripts\launch-and-update.ps1)</span>
-                <button type="button" class="copy-btn" data-copy-target="cmd-windows">Copy Command</button>
+                <button type="button" class="copy-btn" data-copy-target="cmd-windows" data-pulse-goal="copy_cmd_windows">Copy Command</button>
               </div>
               <pre><code id="cmd-windows">irm https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/03-build/output/icon/install-windows.ps1 | iex</code></pre>
             </div>
@@ -551,14 +658,14 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
                 <p>Stores the verified HTML in XDG_DATA_HOME, swaps updates atomically after SHA-256 verification, and launches Chromium with --disable-extensions.</p>
               </div>
               <div class="panel-actions">
-                <a class="btn btn-primary" href="./ephemeral-chat-v3.bin" download="ephemeral-chat-v3.html" data-pulse-goal="platform_linux_download">Download Single-File HTML</a>
-                <a class="btn btn-secondary" href="./app.html" data-pulse-goal="platform_linux_launch">Open in Browser Now</a>
+                <a class="btn btn-primary" href="/ephemeral-chat-v3.bin" download="ephemeral-chat-v3.html" data-pulse-goal="platform_linux_download">Download Single-File HTML</a>
+                <a class="btn btn-secondary" href="/app" data-pulse-goal="platform_linux_launch">Open in Browser Now</a>
               </div>
             </div>
             <div class="cmd-box">
               <div class="cmd-head">
                 <span>Linux Verified Launcher (./scripts/launch-and-update.sh)</span>
-                <button type="button" class="copy-btn" data-copy-target="cmd-linux">Copy Command</button>
+                <button type="button" class="copy-btn" data-copy-target="cmd-linux" data-pulse-goal="copy_cmd_linux">Copy Command</button>
               </div>
               <pre><code id="cmd-linux">d="$HOME/.local/share/ephemeral-chat"; mkdir -p "$d" &amp;&amp; curl -fsSL -o "$d/launch-and-update.sh" https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/scripts/launch-and-update.sh &amp;&amp; bash "$d/launch-and-update.sh"</code></pre>
             </div>
@@ -571,14 +678,14 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
                 <p>Run directly in mobile Chromium or modern WebCrypto/WebRTC browsers, or carry ephemeral-chat-v3.html on an encrypted USB drive for offline rooms.</p>
               </div>
               <div class="panel-actions">
-                <a class="btn btn-primary" href="./app.html" data-pulse-goal="platform_mobile_launch">Launch Mobile Room</a>
-                <a class="btn btn-secondary" href="./ephemeral-chat-v3.bin" download="ephemeral-chat-v3.html" data-pulse-goal="platform_mobile_download">Save Offline HTML</a>
+                <a class="btn btn-primary" href="/app" data-pulse-goal="platform_mobile_launch">Launch Mobile Room</a>
+                <a class="btn btn-secondary" href="/ephemeral-chat-v3.bin" download="ephemeral-chat-v3.html" data-pulse-goal="platform_mobile_download">Save Offline HTML</a>
               </div>
             </div>
             <div class="cmd-box">
               <div class="cmd-head">
                 <span>Skip Network Sync Completely (Offline Mode)</span>
-                <button type="button" class="copy-btn" data-copy-target="cmd-mobile">Copy Command</button>
+                <button type="button" class="copy-btn" data-copy-target="cmd-mobile" data-pulse-goal="copy_cmd_mobile">Copy Command</button>
               </div>
               <pre><code id="cmd-mobile">EPHEMERAL_OFFLINE=1 ./scripts/launch-and-update.sh</code></pre>
             </div>
@@ -707,10 +814,11 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
     <div class="container">
       <div class="section-head" data-reveal>
         <h2 id="security-title" data-cipher-heading>Honest Security Proof in Your Browser</h2>
-        <p class="section-lead">Ephemeral Chat v3.3.0 writes 0 bytes to disk, derives 256-bit X25519 + AES-256-GCM keys in browser RAM, pairs over a 120s Rust blind relay or 6-character P-256 SPAKE2+ code, and uses an 8,310-byte WebAssembly framing module (updated 2026-12-25).</p>
+        <p class="section-lead">Ephemeral Chat v3.6.0 writes 0 bytes to disk, derives 256-bit X25519 + AES-256-GCM keys in browser RAM, enforces a preview-only RAM file vault with 1x sender download approval and live-room screenshot shielding, pairs over a 120s Rust blind relay or 6-character P-256 SPAKE2+ code, and uses an 8,310-byte WebAssembly framing module (updated 2026-12-30).</p>
         <div class="deep-links-row">
-          <a href="/security/">X25519 Security Architecture</a>
-          <a href="/burn-after-reading/">Burn-After-Reading Guide</a>
+          <a href="/security/" data-pulse-goal="nav_security_guide">X25519 Security Architecture</a>
+          <a href="/burn-after-reading/" data-pulse-goal="nav_burn_guide">Burn-After-Reading Guide</a>
+          <a href="/preview-only-vault/" data-pulse-goal="nav_vault_guide_sec">Preview-Only Vault &amp; Shield Guide</a>
         </div>
       </div>
 
@@ -755,8 +863,13 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
               <td>Direct browser-to-browser WebRTC full-mesh transport</td>
             </tr>
             <tr>
+              <th scope="row">File Vault &amp; Room Shield</th>
+              <td class="col-featured">Preview-Only RAM + 1x Approval</td>
+              <td>Watermarked canvas images, nodownload video/docs, 0ms live-room curtain, pre-room host rules</td>
+            </tr>
+            <tr>
               <th scope="row">Release &amp; Update Check</th>
-              <td class="col-featured">v3.3.0 (2026-12-25)</td>
+              <td class="col-featured">v3.6.0 (2026-12-30)</td>
               <td>SHA-256 digest verified against commit-pinned latest.json</td>
             </tr>
           </tbody>
@@ -807,6 +920,22 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
               <td>Queued until delivery</td>
               <td>Server routing graph</td>
               <td>Server account graph</td>
+            </tr>
+            <tr>
+              <th scope="row">Preview-Only File Vault &amp; 1x Approval</th>
+              <td class="col-featured">Default on (Allow Once / Revoke)</td>
+              <td>View-once media only</td>
+              <td>Direct download</td>
+              <td>View-once media only</td>
+              <td>Channel restrict save</td>
+            </tr>
+            <tr>
+              <th scope="row">Live-Room Shield &amp; Host Terms</th>
+              <td class="col-featured">0ms curtain + peer alerts + rules</td>
+              <td>App screen lock</td>
+              <td>App screen lock</td>
+              <td>View-once block</td>
+              <td>Secret chat alert</td>
             </tr>
             <tr>
               <th scope="row">Instant Mutual Burn</th>
@@ -877,6 +1006,14 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
             <p>Zero bytes. As a zero-trace browser chat and self-destructing chat room, Ephemeral Chat avoids cookies, localStorage, IndexedDB, and service workers. Closing the browser tab or clicking Burn Room wipes volatile session memory immediately.</p>
           </details>
           <details class="faq-item">
+            <summary>How does preview-only file sharing and 1x download permission work?</summary>
+            <p>By default in Ephemeral Chat v3.6, every image, video, voice note, PDF, and document opens strictly inside a volatile RAM preview viewer with zero Save buttons. Images render on a watermarked canvas and videos disable download controls. Recipients can tap Request Download to send an encrypted permission prompt to the sender, who can choose Allow Once, Deny, or Revoke, and receives an audit line when the one-time download is used.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does screenshot protection affect the website or only active chat rooms?</summary>
+            <p>The screenshot protection shield activates strictly inside an active encrypted room and never runs on the public marketing website, lobby, or after room burn. Inside a live room it snaps an instant obsidian privacy curtain on tab switch or window blur, intercepts capture shortcuts, notifies the peer when capture alerts are enabled, blocks print and context-menu saving, and transparently notes that physical cameras or OS kernel recorders require native window flags.</p>
+          </details>
+          <details class="faq-item">
             <summary>How do verified updates work with zero idle telemetry?</summary>
             <p>Inside the app, nothing calls out while idle. Clicking Check for Updates fetches latest.json pinned to one commit on main, checks the SHA-256 digest in RAM, and downloads the new HTML. The desktop launchers run the same SHA-256 check on launch unless EPHEMERAL_OFFLINE=1 is set.</p>
           </details>
@@ -892,11 +1029,12 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
   <div class="chapter-dock-panel" id="chapterDockPanel">
     <button type="button" class="dock-jump" data-dock-jump="hero" data-dock-name="Hero" aria-current="true">Hero</button>
     <button type="button" class="dock-jump" data-dock-jump="how-it-works" data-dock-name="Lifecycle" aria-current="false">Volatile Lifecycle</button>
+    <button type="button" class="dock-jump" data-dock-jump="vault-shield" data-dock-name="Vault &amp; Shield" aria-current="false">Vault &amp; Shield</button>
     <button type="button" class="dock-jump" data-dock-jump="themes" data-dock-name="Themes" aria-current="false">Themes &amp; Panic</button>
     <button type="button" class="dock-jump" data-dock-jump="platforms" data-dock-name="Platforms" aria-current="false">Platforms</button>
     <button type="button" class="dock-jump" data-dock-jump="sovereign" data-dock-name="P2P Mesh" aria-current="false">Sovereign Mesh</button>
     <button type="button" class="dock-jump" data-dock-jump="security" data-dock-name="Security" aria-current="false">Security Proof</button>
-    <a class="btn btn-primary btn-sm dock-launch" href="./app.html" data-pulse-goal="launch_room_dock">Launch Room</a>
+    <a class="btn btn-primary btn-sm dock-launch" href="/app" data-pulse-goal="launch_room_dock">Launch Room</a>
   </div>
   <div class="chapter-dock-pill">
     <span class="dock-ram"><span class="dock-dot" aria-hidden="true"></span>0 Bytes Written</span>
@@ -929,12 +1067,13 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
     <div class="footer-col">
       <h4>Product</h4>
       <ul>
-        <li><a href="./app.html">Launch Private Room</a></li>
-        <li><a href="/security/">Security Architecture</a></li>
-        <li><a href="/burn-after-reading/">Burn After Reading</a></li>
-        <li><a href="./app.html" download="ephemeral-chat-v3.html">Download Offline HTML</a></li>
+        <li><a href="/app" data-pulse-goal="footer_launch_room">Launch Private Room</a></li>
+        <li><a href="/preview-only-vault/" data-pulse-goal="footer_vault_guide">Preview-Only Vault &amp; Shield</a></li>
+        <li><a href="/security/" data-pulse-goal="footer_security_guide">Security Architecture</a></li>
+        <li><a href="/burn-after-reading/" data-pulse-goal="footer_burn_guide">Burn After Reading</a></li>
+        <li><a href="/ephemeral-chat-v3.bin" download="ephemeral-chat-v3.html" data-pulse-goal="footer_offline_download">Download Offline HTML</a></li>
         <li><a href="https://github.com/nexuslinkproductions/ephemeral-chat" rel="noopener">GitHub Repository</a></li>
-        <li><a href="./llms.txt">AI Summary (llms.txt)</a></li>
+        <li><a href="/llms.txt">AI Summary (llms.txt)</a></li>
       </ul>
     </div>
 
@@ -958,7 +1097,7 @@ FRAME_BUF   : [WIPED] 0 B localStorage | 0 B IndexedDB</pre>
   </div>
 
   <div class="container footer-bottom">
-    <span>Ephemeral Chat v3.3.0 by Nexus Link (Gozo, Malta) | Updated 2026-12-27</span>
+    <span>Ephemeral Chat v3.6.0 by Nexus Link (Gozo, Malta) | Updated 2026-12-30</span>
     <span>Zero Accounts. Zero Cookies. Zero Disk Writes.</span>
   </div>
 </footer>

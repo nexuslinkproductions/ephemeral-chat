@@ -1,15 +1,24 @@
-# Ephemeral Chat v3: Full Technical and Product Digest
+# Ephemeral Chat v3.6.0: Full Technical and Product Digest
 
 Canonical URL: https://ephemeral.nexuslink.gg/
+Preview-Only Vault & Shield: https://ephemeral.nexuslink.gg/preview-only-vault/ (Markdown: https://ephemeral.nexuslink.gg/preview-only-vault/index.md)
 Security Architecture: https://ephemeral.nexuslink.gg/security/ (Markdown: https://ephemeral.nexuslink.gg/security/index.md)
 Burn After Reading Guide: https://ephemeral.nexuslink.gg/burn-after-reading/ (Markdown: https://ephemeral.nexuslink.gg/burn-after-reading/index.md)
-Live App: https://ephemeral.nexuslink.gg/app.html
+Live App: https://ephemeral.nexuslink.gg/app
+Offline Single-File HTML: https://ephemeral.nexuslink.gg/ephemeral-chat-v3.bin
 Source Code: https://github.com/nexuslinkproductions/ephemeral-chat
 Publisher: Nexus Link (https://nexuslink.gg/)
 
 ## Overview
 
-Ephemeral Chat v3 is a single-file, zero-trace disposable encrypted browser chat and temporary private chat room built by Nexus Link in Gozo, Malta. Every session runs strictly inside browser RAM for private browser messaging, one-time secret chat rooms, encrypted chat without signup, anonymous encrypted voice chat, and burn after reading with no accounts, no phone numbers, no database, and no persistent browser storage.
+Ephemeral Chat v3.6.0 (updated 2026-12-30) is a single-file, zero-trace disposable encrypted browser chat, preview-only file vault, and temporary private chat room built by Nexus Link in Gozo, Malta. Every session runs strictly inside browser RAM for private browser messaging, view-only encrypted file sharing, 1x sender-approved downloads, room-scoped screenshot protection, pre-launch host privacy rules, anonymous encrypted voice chat, and burn after reading with no accounts, no phone numbers, no database, and no persistent browser storage.
+
+## Preview-Only File Vault, 1x Download Approval, Live-Room Shield & Host Rules (v3.6.0)
+
+- Preview-Only RAM File Vault: Images strip EXIF and draw onto a watermarked `<canvas>` (zero draggable `<img src="blob:">`), videos and voice notes enforce `nodownload` and disable Picture-in-Picture, text/Markdown/JSON/CSV/code opens non-selectable in RAM, and PDFs open in a sandboxed viewer. All buffers are zeroed on TTL or room burn.
+- 1x P2P Download Permission Gate: Recipients tap Request Download (`dl-req`). Senders get an inline Allow Once / Deny / Revoke prompt. Approved one-time downloads revoke their transient blob URL immediately after save and send a `dl-used` audit confirmation to the sender.
+- Room-Scoped Screenshot Protection Shield: Engages solely inside live encrypted rooms (`phase === 'live' && !liveNuked`) with zero impact on the marketing website or setup lobby. Instant 0ms obsidian curtain on window blur, tab switch, or capture shortcuts (`PrintScreen`, `Cmd+Shift+3/4/5/6`, `Win+Shift+S`, `Ctrl/Cmd+P`, `Ctrl/Cmd+S`), throttled encrypted peer alerts (`capture-alert`), `@media print` total redaction, contextmenu/drag/long-press blocks, and transparent browser-vs-native limits.
+- Pre-Launch Host Room Privacy Rules: Hosts configure preview-only mode, shield alert mode, default auto-burn timer, and an optional 160-character note before generating the room invite. Invited peers see a calm Room Privacy Settings modal and choose Agree & Enter Room (`rules-agreed`) or Decline & Leave (`rules-declined`).
 
 ## How a Session Works
 

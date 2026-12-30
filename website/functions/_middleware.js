@@ -6,7 +6,10 @@ const MARKDOWN_ROUTES = new Map([
   ["/security/index.html", { mdPath: "/security/index.md", canonical: "https://ephemeral.nexuslink.gg/security/" }],
   ["/burn-after-reading", { mdPath: "/burn-after-reading/index.md", canonical: "https://ephemeral.nexuslink.gg/burn-after-reading/" }],
   ["/burn-after-reading/", { mdPath: "/burn-after-reading/index.md", canonical: "https://ephemeral.nexuslink.gg/burn-after-reading/" }],
-  ["/burn-after-reading/index.html", { mdPath: "/burn-after-reading/index.md", canonical: "https://ephemeral.nexuslink.gg/burn-after-reading/" }]
+  ["/burn-after-reading/index.html", { mdPath: "/burn-after-reading/index.md", canonical: "https://ephemeral.nexuslink.gg/burn-after-reading/" }],
+  ["/preview-only-vault", { mdPath: "/preview-only-vault/index.md", canonical: "https://ephemeral.nexuslink.gg/preview-only-vault/" }],
+  ["/preview-only-vault/", { mdPath: "/preview-only-vault/index.md", canonical: "https://ephemeral.nexuslink.gg/preview-only-vault/" }],
+  ["/preview-only-vault/index.html", { mdPath: "/preview-only-vault/index.md", canonical: "https://ephemeral.nexuslink.gg/preview-only-vault/" }]
 ]);
 
 export async function onRequest(context) {

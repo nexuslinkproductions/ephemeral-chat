@@ -54,8 +54,8 @@ const body = readFileSync(join(src, 'shell.html'), 'utf8');
 const js = modules.map((f) => stripModule(readFileSync(join(src, f), 'utf8'))).join('\n\n');
 const BUILD_SHA256 = createHash('sha256').update(VERSION + '\n' + css + '\n' + body + '\n' + js).digest('hex');
 
-const standaloneCsp = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src https: http: blob:; base-uri 'none'; form-action 'none'";
-const webAppCsp = "default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https: http: ws: wss: blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+const standaloneCsp = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; frame-src blob:; object-src blob:; connect-src https: http: blob:; base-uri 'none'; form-action 'none'";
+const webAppCsp = "default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; frame-src blob:; object-src blob:; connect-src 'self' https: http: ws: wss: blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'";
 
 function renderHtml(isWebApp) {
   const csp = isWebApp ? webAppCsp : standaloneCsp;

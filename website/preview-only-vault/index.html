@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://nexus-pulse-murex.vercel.app; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Preview-only encrypted file sharing and anti-screenshot private chat room in browser RAM. Share view-only images, videos, PDFs, and docs with 1x sender download approval and host room rules.">
+<title>Preview-Only Encrypted File Sharing &amp; Anti-Screenshot Private Chat Room | Ephemeral Chat</title>
+<link rel="canonical" href="https://ephemeral.nexuslink.gg/preview-only-vault/">
+<link rel="alternate" type="text/markdown" href="/preview-only-vault/index.md">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ephemeral Chat">
+<meta property="og:title" content="Preview-Only Encrypted File Sharing &amp; Anti-Screenshot Private Chat Room | Ephemeral Chat">
+<meta property="og:description" content="View-only encrypted file transfer in browser RAM: watermarked canvas images, nodownload video/audio, 1x P2P download approval, live-room screenshot shield, and pre-launch host terms.">
+<meta property="og:url" content="https://ephemeral.nexuslink.gg/preview-only-vault/">
+<meta property="og:image" content="https://ephemeral.nexuslink.gg/img/live-proof-poster.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Preview-Only Encrypted File Sharing &amp; Anti-Screenshot Private Chat Room | Ephemeral Chat">
+<meta name="twitter:description" content="Preview-only RAM file vault with 1x download permission requests, live-room screenshot protection shield, and pre-launch host rules.">
+<meta name="twitter:image" content="https://ephemeral.nexuslink.gg/img/live-proof-poster.webp">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://ephemeral.nexuslink.gg/preview-only-vault/#webpage",
+      "url": "https://ephemeral.nexuslink.gg/preview-only-vault/",
+      "name": "Preview-Only Encrypted File Sharing & Anti-Screenshot Private Chat Room | Ephemeral Chat",
+      "description": "Preview-only encrypted file sharing and anti-screenshot private chat room in browser RAM. Share view-only images, videos, PDFs, and docs with 1x sender download approval and host room rules.",
+      "inLanguage": "en",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "isPartOf": { "@id": "https://ephemeral.nexuslink.gg/#website" },
+      "about": { "@id": "https://ephemeral.nexuslink.gg/#app" },
+      "breadcrumb": { "@id": "https://ephemeral.nexuslink.gg/preview-only-vault/#breadcrumb" },
+      "publisher": { "@id": "https://nexuslink.gg/#organization" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://ephemeral.nexuslink.gg/preview-only-vault/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Ephemeral Chat",
+          "item": "https://ephemeral.nexuslink.gg/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Preview-Only Vault & Shield",
+          "item": "https://ephemeral.nexuslink.gg/preview-only-vault/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://ephemeral.nexuslink.gg/preview-only-vault/#article",
+      "headline": "Preview-Only Encrypted File Sharing, 1x Download Approval & Live-Room Screenshot Shield",
+      "description": "How Ephemeral Chat v3.6.0 enforces preview-only media in volatile RAM, encrypted 1x download permission requests, room-scoped screenshot protection, and pre-launch host room rules.",
+      "url": "https://ephemeral.nexuslink.gg/preview-only-vault/",
+      "inLanguage": "en",
+      "datePublished": "2026-12-30",
+      "dateModified": "2026-12-30",
+      "proficiencyLevel": "Intermediate",
+      "image": "https://ephemeral.nexuslink.gg/img/live-proof-poster.webp",
+      "author": { "@id": "https://nexuslink.gg/#organization" },
+      "publisher": { "@id": "https://nexuslink.gg/#organization" },
+      "mainEntityOfPage": { "@id": "https://ephemeral.nexuslink.gg/preview-only-vault/#webpage" },
+      "about": [
+        "Preview only encrypted file sharing",
+        "Anti screenshot private chat room",
+        "One time download permission request",
+        "Host room privacy rules",
+        "Volatile RAM file vault"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://ephemeral.nexuslink.gg/preview-only-vault/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does preview-only encrypted file sharing work in Ephemeral Chat v3.6?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When preview-only mode is active, every received image, video, voice note, PDF, and document stays strictly inside a RAM-backed vault with zero default Save links. Images paint onto a watermarked canvas with drag and right-click blocked, videos hide download and Picture-in-Picture controls, and text or code documents open in a non-selectable viewer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does a recipient request download permission from the sender?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A recipient taps Request Download on any locked file to send an encrypted permission prompt (dl-req) to the sender. The sender sees an inline approval bar with Allow Once, Deny, and Revoke controls. When Allow Once is clicked, the recipient gets a single-use export button that revokes its temporary blob URL after saving and notifies the sender with an audit line."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the anti-screenshot shield affect the marketing site or browser outside a room?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The screenshot protection shield activates strictly while you are inside a live encrypted room and deactivates automatically when you leave or burn the room. It never touches the marketing website, setup lobby, or verification screen."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What are the honest browser limits of web screenshot protection?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Inside a live room, Ephemeral Chat snaps an instant 0ms privacy curtain on tab switch or window blur, intercepts common capture shortcuts, sends encrypted peer alerts, blocks printing, and watermarks preview canvases. Because web browsers cannot control external physical cameras or OS kernel-level screen recorders, Ephemeral states that boundary clearly inside the Room Shield modal."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a host set room terms and permissions before inviting someone?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Before generating the room link or offline code, the host configures preview-only file mode, screenshot shield alerts, default auto-burn timer, and an optional 160-character room note. The invited peer gently sees those rules over the encrypted channel and clicks Agree & Enter Room or Decline & Leave before room interaction unlocks."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://nexuslink.gg/#organization",
+      "name": "Nexus Link",
+      "url": "https://nexuslink.gg/",
+      "logo": "https://nexuslink.gg/logo-1200x512.png"
+    }
+  ]
+}
+</script>
+<link rel="icon" type="image/svg+xml" href="/img/triquetra-icon.svg">
+<link rel="preload" href="/fonts/redhatdisplay.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script defer src="/p.js" data-site="ephemeral-chat" data-endpoint="https://nexus-pulse-murex.vercel.app/api/collect"></script>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to Content</a>
+
+<header class="topbar" id="top">
+  <div class="container topbar-inner">
+    <a class="brand" href="/" aria-label="Ephemeral Chat Home">
+      <img class="brand-mark" src="/img/triquetra-icon.svg" alt="" width="28" height="28">
+      <span class="brand-name">Ephemeral Chat</span>
+    </a>
+
+    <nav class="nav-links" id="primaryNav" aria-label="Primary">
+      <a href="/">Overview</a>
+      <a href="/preview-only-vault/" aria-current="page">Vault &amp; Shield</a>
+      <a href="/security/">Security</a>
+      <a href="/burn-after-reading/">Burn After Reading</a>
+      <a href="/#platforms">Platforms</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="theme-mode-toggle" id="siteThemeToggle" type="button" aria-pressed="false" aria-label="Switch reading mode between Slate and Light">
+        <span class="mode-seg mode-seg-slate">Slate</span>
+        <span class="mode-sep" aria-hidden="true">|</span>
+        <span class="mode-seg mode-seg-light">Light</span>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/app" data-pulse-goal="launch_room_vault_nav">Launch Private Room</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle Menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="sub-hero" aria-labelledby="vault-title">
+    <div class="container sub-hero-inner">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Preview-Only Vault &amp; Shield</span>
+      </nav>
+      <p class="sub-kicker">Ephemeral Chat v3.6.0 &middot; View-Only Media &amp; Live Room Defense</p>
+      <h1 id="vault-title">Preview-Only Encrypted File Sharing &amp; <span class="tone-sand">Anti-Screenshot Private Chat Room</span></h1>
+      <p class="section-lead">Keep sensitive photos, videos, voice notes, PDFs, and documents strictly view-only inside volatile RAM. Require sender approval for one-time downloads, engage a room-scoped privacy shield while live, and set clear host terms before anyone enters.</p>
+      <div class="sub-hero-cta">
+        <a class="btn btn-primary" href="/app" data-pulse-goal="launch_room_vault_hero">Launch Protected Room</a>
+        <a class="btn btn-secondary" href="/security/" data-pulse-goal="vault_to_security">X25519 Security Architecture</a>
+        <a class="btn btn-secondary" href="/burn-after-reading/" data-pulse-goal="vault_to_burn">Burn-After-Reading Guide</a>
+      </div>
+      <dl class="hero-stats sub-stats" aria-label="Vault Guarantees">
+        <div class="hero-stat">
+          <dt>Default File Mode</dt>
+          <dd>Preview Only in RAM</dd>
+        </div>
+        <div class="hero-stat">
+          <dt>Download Gate</dt>
+          <dd>1x Sender Approval</dd>
+        </div>
+        <div class="hero-stat">
+          <dt>Shield Scope</dt>
+          <dd>Live Room Only (0ms Veil)</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="vault-layers-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2 id="vault-layers-title">Four Controls Built Into Every v3.6.0 Private Room</h2>
+        <p class="section-lead">Designed for client reviews, confidential drafts, credential handoffs, and private media where ordinary chat attachments stay copied on disk forever.</p>
+      </div>
+
+      <div class="sub-grid sub-grid-4">
+        <article class="truth-card sub-card" data-reveal>
+          <span class="sub-step-num">01</span>
+          <h3>Watermarked Canvas &amp; Protected Viewers</h3>
+          <p>Received photos never render as draggable <code>&lt;img src="blob:"&gt;</code> tags. They draw onto a watermarked <code>&lt;canvas&gt;</code> carrying the short room fingerprint, while videos disable download and PiP controls and docs open non-selectable.</p>
+        </article>
+        <article class="truth-card sub-card" data-reveal>
+          <span class="sub-step-num">02</span>
+          <h3>Encrypted 1x Download Permission Gate</h3>
+          <p>Recipients tap <strong>Request Download</strong> (<code>dl-req</code>). Senders see an inline prompt with <strong>Allow Once</strong>, <strong>Deny</strong>, and <strong>Revoke</strong>. After a single save, the temporary blob URL revokes and the sender receives a confirmation line.</p>
+        </article>
+        <article class="truth-card sub-card" data-reveal>
+          <span class="sub-step-num">03</span>
+          <h3>Room-Scoped Anti-Screenshot Shield</h3>
+          <p>Activates solely inside an active live room, never on the landing website or lobby. Window blur, tab switch, or capture keys snap a 0ms obsidian curtain, pause playback, block printing, and notify your peer when alerts are active.</p>
+        </article>
+        <article class="truth-card sub-card" data-reveal>
+          <span class="sub-step-num">04</span>
+          <h3>Pre-Launch Host Room Privacy Rules</h3>
+          <p>Before creating a link, the host configures preview-only files, shield alert mode, default auto-burn timer, and a 160-character note. Invited peers calmly inspect the rules and choose <strong>Agree &amp; Enter Room</strong> or <strong>Decline &amp; Leave</strong>.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="media-matrix-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2 id="media-matrix-title">Preview-Only File Vault Matrix by Media Type</h2>
+        <p class="section-lead">Every file type stays encrypted over WebRTC or SPAKE2+ relay chunks, reassembles strictly inside browser RAM, and zeroes its byte buffers on auto-burn or Mutual Burn.</p>
+      </div>
+
+      <div class="table-wrap" role="region" aria-label="Preview-Only File Type Matrix" tabindex="0" data-reveal>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Media / File Type</th>
+              <th scope="col" class="col-featured">Default Preview-Only Handling</th>
+              <th scope="col">Download &amp; Memory Wipe Behavior</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Images (PNG, JPG, WebP, GIF, AVIF)</th>
+              <td class="col-featured">EXIF stripped + watermarked <code>&lt;canvas&gt;</code> zoom viewer</td>
+              <td>Zero <code>&lt;img src="blob:"&gt;</code>, right-click/drag blocked, 1x export only on approval</td>
+            </tr>
+            <tr>
+              <th scope="row">Videos (MP4, WebM, MOV, OGG)</th>
+              <td class="col-featured">Inline + modal player with <code>nodownload</code> &amp; no PiP</td>
+              <td>Paused automatically when room curtain engages; blob revoked on burn</td>
+            </tr>
+            <tr>
+              <th scope="row">Voice Notes &amp; Audio</th>
+              <td class="col-featured">Protected audio player (no Save link by default)</td>
+              <td>Requires sender 1x download approval; RAM zeroed on TTL or burn</td>
+            </tr>
+            <tr>
+              <th scope="row">Text, Markdown, JSON, CSV, Code, SVG</th>
+              <td class="col-featured">Non-selectable plain-text preview (never executed as HTML)</td>
+              <td>500 KB safe viewer slice in RAM; 1x original export only if approved</td>
+            </tr>
+            <tr>
+              <th scope="row">PDF Documents</th>
+              <td class="col-featured">Sandboxed preview frame with watermark overlay</td>
+              <td>Mobile fallback prompts Request Download if browser blocks inline PDFs</td>
+            </tr>
+            <tr>
+              <th scope="row">Archives &amp; Binary Files</th>
+              <td class="col-featured">Protected metadata card (name, MIME, exact byte size)</td>
+              <td>Locked until sender clicks Allow Once; one-time save audited to sender</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-cta-band truth-card" data-reveal>
+        <div>
+          <h2>Launch a Preview-Only Room in Five Seconds</h2>
+          <p>Set your room permissions, share one encrypted link or 6-character code, and keep every file inside volatile RAM until you approve a one-time download.</p>
+        </div>
+        <div class="sub-hero-cta">
+          <a class="btn btn-primary" href="/app" data-pulse-goal="launch_room_vault_band">Launch Private Room</a>
+          <a class="btn btn-secondary" href="/">Back to Home</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="vault-faq-title">
+    <div class="container">
+      <div class="faq-block" data-reveal>
+        <h2 id="vault-faq-title">Preview-Only Vault &amp; Room Shield FAQ</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>How does preview-only encrypted file sharing work in Ephemeral Chat v3.6?</summary>
+            <p>When preview-only mode is active, every received image, video, voice note, PDF, and document stays strictly inside a RAM-backed vault with zero default Save links. Images paint onto a watermarked canvas with drag and right-click blocked, videos hide download and Picture-in-Picture controls, and text or code documents open in a non-selectable viewer.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How does a recipient request download permission from the sender?</summary>
+            <p>A recipient taps Request Download on any locked file to send an encrypted permission prompt (dl-req) to the sender. The sender sees an inline approval bar with Allow Once, Deny, and Revoke controls. When Allow Once is clicked, the recipient gets a single-use export button that revokes its temporary blob URL after saving and notifies the sender with an audit line.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does the anti-screenshot shield affect the marketing site or browser outside a room?</summary>
+            <p>No. The screenshot protection shield activates strictly while you are inside a live encrypted room and deactivates automatically when you leave or burn the room. It never touches the marketing website, setup lobby, or verification screen.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What are the honest browser limits of web screenshot protection?</summary>
+            <p>Inside a live room, Ephemeral Chat snaps an instant 0ms privacy curtain on tab switch or window blur, intercepts common capture shortcuts, sends encrypted peer alerts, blocks printing, and watermarks preview canvases. Because web browsers cannot control external physical cameras or OS kernel-level screen recorders, Ephemeral states that boundary clearly inside the Room Shield modal.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can a host set room terms and permissions before inviting someone?</summary>
+            <p>Yes. Before generating the room link or offline code, the host configures preview-only file mode, screenshot shield alerts, default auto-burn timer, and an optional 160-character room note. The invited peer gently sees those rules over the encrypted channel and clicks Agree &amp; Enter Room or Decline &amp; Leave before room interaction unlocks.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p class="footer-signature">Built and maintained by <a href="https://nexuslink.gg/" rel="noopener">Nexus Link</a>, a private engineering team in Gozo, Malta. Support: <a href="mailto:contact@nexuslink.gg">contact@nexuslink.gg</a> | <a href="tel:+35679974209">+356 79974209</a></p>
+  </div>
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <div class="brand">
+        <img class="brand-mark" src="/img/triquetra-icon.svg" alt="" width="26" height="26">
+        <span class="brand-name">Ephemeral Chat</span>
+      </div>
+      <p>Single-file WebCrypto rooms built strictly in browser memory.</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Product</h4>
+      <ul>
+        <li><a href="/">Home Overview</a></li>
+        <li><a href="/preview-only-vault/">Preview-Only Vault &amp; Shield</a></li>
+        <li><a href="/security/">Security Architecture</a></li>
+        <li><a href="/burn-after-reading/">Burn After Reading</a></li>
+        <li><a href="/app" data-pulse-goal="footer_vault_launch">Launch Private Room</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Nexus Link</h4>
+      <ul>
+        <li><a href="https://nexuslink.gg/" rel="noopener">Nexus Link Engineering</a></li>
+        <li><a href="https://nexuslink.gg/projects/ephemeral-chat/" rel="noopener">Ephemeral Chat Case Study</a></li>
+        <li><a href="https://github.com/nexuslinkproductions/ephemeral-chat" rel="noopener">GitHub Repository</a></li>
+        <li><a href="/llms.txt">AI Summary (llms.txt)</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Ecosystem</h4>
+      <ul>
+        <li><a href="https://toolticker.tools/" rel="noopener">ToolTicker AI Power Index</a></li>
+        <li><a href="https://www.maltakings.com/" rel="noopener">Malta Kings Malta &amp; Gozo Guide</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>Ephemeral Chat v3.6.0 by Nexus Link (Gozo, Malta) | Updated 2026-12-30</span>
+    <span>Zero Accounts. Zero Cookies. Zero Disk Writes.</span>
+  </div>
+</footer>
+</body>
+</html>

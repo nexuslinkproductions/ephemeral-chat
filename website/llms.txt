@@ -1,22 +1,27 @@
-# Ephemeral Chat v3
+# Ephemeral Chat v3.6.0
 
-> Zero-trace disposable encrypted browser chat and self-destructing chat room running strictly in browser RAM, with X25519 browser encryption, AES-256-GCM, 60-digit verification, anonymous encrypted voice chat, no-account private chat without signup, Panic Camouflage, and instant burn after reading.
+> Zero-trace disposable encrypted browser chat and self-destructing chat room running strictly in browser RAM, with X25519 browser encryption, AES-256-GCM, preview-only RAM file vault with 1x sender download approval, live-room screenshot protection shield, pre-launch host room rules, 60-digit verification, anonymous encrypted voice chat, no-account private chat without signup, Panic Camouflage, and instant burn after reading.
 
-Disambiguation: Ephemeral Chat is a zero-trace disposable encrypted browser chat and voice room engineered by Nexus Link in Gozo, Malta using volatile tab memory and X25519 + AES-256-GCM.
+Disambiguation: Ephemeral Chat is a zero-trace disposable encrypted browser chat, preview-only file vault, and voice room engineered by Nexus Link in Gozo, Malta using volatile tab memory and X25519 + AES-256-GCM.
 
 Canonical URL: https://ephemeral.nexuslink.gg/
+Preview-Only Vault & Shield: https://ephemeral.nexuslink.gg/preview-only-vault/
 Security Architecture: https://ephemeral.nexuslink.gg/security/
 Burn After Reading Guide: https://ephemeral.nexuslink.gg/burn-after-reading/
 Full Markdown Digest: https://ephemeral.nexuslink.gg/llms-full.txt
 Page Markdown Twin: https://ephemeral.nexuslink.gg/index.md
 
-## Core Product
+## Core Product (v3.6.0, Updated 2026-12-30)
 
-- Launch App: https://ephemeral.nexuslink.gg/app.html
-- Single-File Offline HTML: Download `ephemeral-chat-v3.html` directly from the home page or repository.
+- Launch App: https://ephemeral.nexuslink.gg/app
+- Single-File Offline HTML: https://ephemeral.nexuslink.gg/ephemeral-chat-v3.bin (downloads `ephemeral-chat-v3.html`)
 - Cryptography: X25519 key agreement (with P-256 fallback), HKDF-SHA-256 key derivation, AES-256-GCM per-message authenticated encryption, and 60-digit SAS verification.
+- Preview-Only RAM File Vault: Images paint onto watermarked `<canvas>` (zero draggable blobs), videos and voice notes disable native download and Picture-in-Picture controls, text/Markdown/code opens non-selectable in RAM, and PDFs preview inside a sandboxed viewer.
+- 1x P2P Download Permission Gate: Recipients tap Request Download (`dl-req`). Senders see Allow Once, Deny, and Revoke controls; after one transient export, permission locks and notifies the sender (`dl-used`).
+- Room-Scoped Screenshot Protection Shield: Engages strictly inside live encrypted rooms (never on the website or lobby) with instant 0ms privacy curtain on blur/tab switch, capture shortcut intercept, encrypted peer alerts, print redaction, and transparent browser-vs-native limits.
+- Pre-Launch Host Room Rules: Hosts set preview-only mode, shield alert mode, default auto-burn timer, and an optional 160-character note before sharing the link; invited peers calmly click Agree & Enter Room or Decline & Leave.
 - Zero Disk Persistence: Zero cookies, localStorage, IndexedDB, or service workers. Instant mutual burn scrubs volatile memory on exit.
-- Themes and Camouflage: Fourteen built-in self-contained themes across Animated Canvas (Matrix Rain, Demon Ember, Water Breathing, Tactical Radar, Blade Rain, Nordic Aurora, Ocean Sonar, Amber CRT), Architectural Dark (Mineral Dusk, Monaco Espresso, Stealth Mono), and Daylight Paper (Limestone Paper, Solarized Sand, Swiss Ivory), plus Esc x2 Panic Camouflage.
+- Themes and Camouflage: Fourteen built-in self-contained themes plus Esc x2 Panic Camouflage.
 
 ## Platforms and SHA-256 Auto-Update
 

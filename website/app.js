@@ -2270,4 +2270,58 @@
     window.addEventListener("resize", queueDock, { passive: true });
     updateDock();
   }
+
+  /* ---------- Interactive v3.6.0 Preview-Only Vault & Shield Sandbox ---------- */
+  const vaultSandbox = document.getElementById("vaultSandbox");
+  if (vaultSandbox) {
+    const reqBtn = document.getElementById("vaultDemoReqBtn");
+    const approveBtn = document.getElementById("vaultDemoApproveBtn");
+    const useBtn = document.getElementById("vaultDemoUseBtn");
+    const resetBtn = document.getElementById("vaultDemoResetBtn");
+    const stateEl = document.getElementById("vaultDemoState");
+    const auditEl = document.getElementById("vaultDemoAudit");
+    const badgeEl = document.getElementById("vaultDemoBadge");
+    const curtainBtn = document.getElementById("vaultDemoCurtainBtn");
+    const curtainEl = document.getElementById("vaultDemoCurtain");
+    const resumeBtn = document.getElementById("vaultDemoResumeBtn");
+
+    function setVaultDemoStep(step) {
+      if (!reqBtn || !approveBtn || !useBtn || !resetBtn || !stateEl || !auditEl) return;
+      reqBtn.hidden = step !== "locked";
+      approveBtn.hidden = step !== "requested";
+      useBtn.hidden = step !== "approved";
+      resetBtn.hidden = step !== "consumed";
+      if (step === "locked") {
+        stateEl.textContent = "Locked in RAM \u00b7 Preview only";
+        auditEl.textContent = "Default state: zero Save links exist. Every file stays in volatile RAM until approved or burned.";
+      } else if (step === "requested") {
+        stateEl.textContent = "Pending sender approval...";
+        auditEl.textContent = "Encrypted dl-req frame sent. Host sees an inline Allow Once / Deny bar inside the room.";
+      } else if (step === "approved") {
+        stateEl.textContent = "1x download approved by host";
+        auditEl.textContent = "Host clicked Allow Once (dl-res). Peer now gets a single-use transient download trigger.";
+      } else if (step === "consumed") {
+        stateEl.textContent = "Downloaded (1x permission used)";
+        auditEl.textContent = "Transient blob URL revoked after save, export locked again, and host received dl-used audit confirmation.";
+      }
+    }
+
+    if (reqBtn) reqBtn.addEventListener("click", function () { setVaultDemoStep("requested"); });
+    if (approveBtn) approveBtn.addEventListener("click", function () { setVaultDemoStep("approved"); });
+    if (useBtn) useBtn.addEventListener("click", function () { setVaultDemoStep("consumed"); });
+    if (resetBtn) resetBtn.addEventListener("click", function () { setVaultDemoStep("locked"); });
+
+    if (curtainBtn && curtainEl) {
+      curtainBtn.addEventListener("click", function () {
+        curtainEl.hidden = false;
+        if (badgeEl) badgeEl.textContent = "Curtain Engaged";
+      });
+    }
+    if (resumeBtn && curtainEl) {
+      resumeBtn.addEventListener("click", function () {
+        curtainEl.hidden = true;
+        if (badgeEl) badgeEl.textContent = "Shield Ready";
+      });
+    }
+  }
 })();

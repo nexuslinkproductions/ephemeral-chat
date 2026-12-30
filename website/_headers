@@ -8,19 +8,31 @@
   Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self' https://nexus-pulse-murex.vercel.app; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Link: <https://ephemeral.nexuslink.gg/index.md>; rel="alternate"; type="text/markdown", <https://ephemeral.nexuslink.gg/llms.txt>; rel="describedby"; type="text/plain"
 
+/security/*
+  ! Link
+  Link: <https://ephemeral.nexuslink.gg/security/index.md>; rel="alternate"; type="text/markdown", <https://ephemeral.nexuslink.gg/llms.txt>; rel="describedby"; type="text/plain"
+
+/burn-after-reading/*
+  ! Link
+  Link: <https://ephemeral.nexuslink.gg/burn-after-reading/index.md>; rel="alternate"; type="text/markdown", <https://ephemeral.nexuslink.gg/llms.txt>; rel="describedby"; type="text/plain"
+
+/preview-only-vault/*
+  ! Link
+  Link: <https://ephemeral.nexuslink.gg/preview-only-vault/index.md>; rel="alternate"; type="text/markdown", <https://ephemeral.nexuslink.gg/llms.txt>; rel="describedby"; type="text/plain"
+
 /app
   Cache-Control: no-store
   ! Permissions-Policy
   Permissions-Policy: microphone=(self), camera=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https: http: ws: wss: blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; frame-src blob:; object-src blob:; connect-src 'self' https: http: ws: wss: blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
 /app.html
   Cache-Control: no-store
   ! Permissions-Policy
   Permissions-Policy: microphone=(self), camera=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https: http: ws: wss: blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; frame-src blob:; object-src blob:; connect-src 'self' https: http: ws: wss: blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
 /latest.json
   Content-Type: application/json; charset=utf-8

@@ -32,7 +32,7 @@
       "description": "X25519 browser encryption chat and zero-trace browser chat architecture. Private browser messaging in volatile RAM with AES-256-GCM, SPAKE2+, and 60-digit SAS.",
       "inLanguage": "en",
       "datePublished": "2026-12-27",
-      "dateModified": "2026-12-27",
+      "dateModified": "2026-12-30",
       "isPartOf": { "@id": "https://ephemeral.nexuslink.gg/#website" },
       "about": { "@id": "https://ephemeral.nexuslink.gg/#app" },
       "breadcrumb": { "@id": "https://ephemeral.nexuslink.gg/security/#breadcrumb" },
@@ -64,7 +64,7 @@
       "url": "https://ephemeral.nexuslink.gg/security/",
       "inLanguage": "en",
       "datePublished": "2026-12-27",
-      "dateModified": "2026-12-27",
+      "dateModified": "2026-12-30",
       "proficiencyLevel": "Intermediate",
       "image": "https://ephemeral.nexuslink.gg/img/live-proof-poster.webp",
       "author": { "@id": "https://nexuslink.gg/#organization" },
@@ -153,10 +153,10 @@
 
     <nav class="nav-links" id="primaryNav" aria-label="Primary">
       <a href="/">Overview</a>
+      <a href="/preview-only-vault/">Vault &amp; Shield</a>
       <a href="/security/" aria-current="page">Security</a>
       <a href="/burn-after-reading/">Burn After Reading</a>
       <a href="/#platforms">Platforms</a>
-      <a href="/#sovereign">Sovereign Groups</a>
     </nav>
 
     <div class="topbar-actions">
@@ -165,7 +165,7 @@
         <span class="mode-sep" aria-hidden="true">|</span>
         <span class="mode-seg mode-seg-light">Light</span>
       </button>
-      <a class="btn btn-primary btn-sm" href="/app.html" data-pulse-goal="launch_room_sec_nav">Launch Private Room</a>
+      <a class="btn btn-primary btn-sm" href="/app" data-pulse-goal="launch_room_sec_nav">Launch Private Room</a>
       <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle Menu">
         <span class="nav-toggle-bar"></span>
         <span class="nav-toggle-bar"></span>
@@ -186,9 +186,9 @@
       <h1 id="sec-title">X25519 Zero-Trace Browser Encryption &amp; <span class="tone-sand">Private Browser Messaging</span></h1>
       <p class="section-lead">Ephemeral Chat is a zero-trace browser chat engineered so cryptographic keys never become exportable files, transcripts never hit a server database, and closing the tab erases the session completely.</p>
       <div class="sub-hero-cta">
-        <a class="btn btn-primary" href="/app.html" data-pulse-goal="launch_room_sec_hero">Launch Private Room</a>
-        <a class="btn btn-secondary" href="/">Back to Home</a>
-        <a class="btn btn-secondary" href="/burn-after-reading/">Burn-After-Reading Guide</a>
+        <a class="btn btn-primary" href="/app" data-pulse-goal="launch_room_sec_hero">Launch Private Room</a>
+        <a class="btn btn-secondary" href="/preview-only-vault/" data-pulse-goal="sec_to_vault">Preview-Only Vault &amp; Shield</a>
+        <a class="btn btn-secondary" href="/burn-after-reading/" data-pulse-goal="sec_to_burn">Burn-After-Reading Guide</a>
       </div>
       <dl class="hero-stats sub-stats" aria-label="Security Primitives">
         <div class="hero-stat">
@@ -210,7 +210,7 @@
   <section class="section section-alt" aria-labelledby="crypto-layers-title">
     <div class="container">
       <div class="section-head" data-reveal>
-        <h2 id="crypto-layers-title">Six Cryptographic Layers for X25519 &amp; Zero-Trace Browser Chat</h2>
+        <h2 id="crypto-layers-title">Six Cryptographic Layers for X25519 Private Browser Messaging &amp; Zero-Trace Chat</h2>
         <p class="section-lead">Every mechanism below runs natively inside your browser using the Web Crypto API and WebRTC DataChannels, with an 8,310-byte WebAssembly framing module (<code>eph_frame.wasm</code>) and transparent JS fallback.</p>
       </div>
 
@@ -251,8 +251,8 @@
   <section class="section" aria-labelledby="spec-matrix-title">
     <div class="container">
       <div class="section-head" data-reveal>
-        <h2 id="spec-matrix-title">Measured Architecture Summary (v3.3.0)</h2>
-        <p class="section-lead">Concrete parameters observed in Ephemeral Chat v3.3.0 so security-conscious readers can verify every claim against the open source repository.</p>
+        <h2 id="spec-matrix-title">Measured Architecture Summary (v3.6.0)</h2>
+        <p class="section-lead">Concrete parameters observed in Ephemeral Chat v3.6.0, including the Preview-Only RAM File Vault, 1x download approval protocol, room-scoped screenshot shield, and pre-launch host privacy rules.</p>
       </div>
 
       <div class="table-wrap" role="region" aria-label="Security Architecture Specifications" tabindex="0" data-reveal>
@@ -296,9 +296,14 @@
               <td>Spoken or out-of-band check detects middleman keys</td>
             </tr>
             <tr>
-              <th scope="row">Media Sanitization</th>
-              <td class="col-featured">Canvas WebP Re-encode</td>
-              <td>Strips EXIF, GPS, XMP, and ICC before encryption</td>
+              <th scope="row">Media Sanitization &amp; Vault</th>
+              <td class="col-featured">EXIF Strip + Watermarked Canvas + 1x Gate</td>
+              <td>Preview-only by default; recipients request 1x sender approval over E2EE</td>
+            </tr>
+            <tr>
+              <th scope="row">Live-Room Shield &amp; Rules</th>
+              <td class="col-featured">0ms Blur Curtain + Capture Alerts + Host Terms</td>
+              <td>Active strictly in live rooms (never on site/lobby); honest browser-vs-OS limits shown</td>
             </tr>
             <tr>
               <th scope="row">Persistence</th>
@@ -315,8 +320,8 @@
           <p>Run the interactive X25519 + AES-256-GCM WebCrypto check on the home page or open a fresh private room right now with zero signup.</p>
         </div>
         <div class="sub-hero-cta">
-          <a class="btn btn-primary" href="/app.html" data-pulse-goal="launch_room_sec_band">Launch Private Room</a>
-          <a class="btn btn-secondary" href="/#security">Run Live WebCrypto Check</a>
+          <a class="btn btn-primary" href="/app" data-pulse-goal="launch_room_sec_band">Launch Private Room</a>
+          <a class="btn btn-secondary" href="/preview-only-vault/" data-pulse-goal="sec_band_to_vault">Inspect Preview-Only Vault</a>
         </div>
       </div>
     </div>
@@ -370,9 +375,10 @@
       <h4>Product</h4>
       <ul>
         <li><a href="/">Home Overview</a></li>
+        <li><a href="/preview-only-vault/">Preview-Only Vault &amp; Shield</a></li>
         <li><a href="/security/">Security Architecture</a></li>
         <li><a href="/burn-after-reading/">Burn After Reading</a></li>
-        <li><a href="/app.html">Launch Private Room</a></li>
+        <li><a href="/app" data-pulse-goal="footer_sec_launch">Launch Private Room</a></li>
       </ul>
     </div>
 
@@ -396,7 +402,7 @@
   </div>
 
   <div class="container footer-bottom">
-    <span>Ephemeral Chat v3.3.0 by Nexus Link (Gozo, Malta) | Updated 2026-12-27</span>
+    <span>Ephemeral Chat v3.6.0 by Nexus Link (Gozo, Malta) | Updated 2026-12-30</span>
     <span>Zero Accounts. Zero Cookies. Zero Disk Writes.</span>
   </div>
 </footer>
