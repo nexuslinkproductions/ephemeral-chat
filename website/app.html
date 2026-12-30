@@ -2553,6 +2553,807 @@ body.phase-live .toast { bottom: 86px; }
   .pixel-wipe { display: none !important; }
 }
 
+/* =====================================================================
+ * v3.6.0: Host Room Rules, Peer Agreement, Preview-Only Vault & Shield
+ * ===================================================================== */
+
+/* Host Room Permissions & Rules panel on stageForge */
+.host-rules-panel {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--tab-well);
+  overflow: hidden;
+}
+.host-rules-panel[hidden] { display: none; }
+.host-rules-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.host-rules-summary::-webkit-details-marker { display: none; }
+.host-rules-summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--ink-faint);
+  margin-left: 4px;
+}
+.host-rules-panel[open] .host-rules-summary::after { content: "-"; }
+.host-rules-title {
+  white-space: nowrap;
+}
+.host-rules-badge {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid rgba(106, 216, 180, 0.35);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 170px;
+}
+.host-rules-body {
+  display: grid;
+  gap: 11px;
+  padding: 2px 12px 13px;
+  border-top: 1px solid var(--line-soft);
+}
+.rule-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 9px;
+  cursor: pointer;
+}
+.rule-toggle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.rule-toggle-copy strong {
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.rule-toggle-copy span {
+  font-size: 11.5px;
+  color: var(--ink-dim);
+}
+.rule-toggle-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.rule-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.rule-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rule-field span {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-dim);
+}
+.rule-field select,
+.rule-field input[type="text"] {
+  width: 100%;
+  background: var(--input-bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+.rule-field select:focus,
+.rule-field input[type="text"]:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Shield status pill in live header */
+.shield-pill {
+  appearance: none;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(106, 216, 180, 0.42);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.16s, background 0.16s;
+}
+.shield-pill:hover {
+  border-color: var(--accent);
+}
+.shield-pill svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+/* Live wrap positioning for forensic watermark layer */
+.live-wrap {
+  position: relative;
+}
+.room-watermark-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background-repeat: repeat;
+  background-size: 260px 140px;
+  border-radius: 12px;
+}
+body.room-shield-active .room-watermark-layer {
+  opacity: 0.065;
+}
+.live-wrap > *:not(.room-watermark-layer) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Gate chat log behind gentle peer agreement modal */
+body.awaiting-agreement #chatLog {
+  filter: blur(8px);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Room Privacy Agreement modal */
+.room-agreement-box {
+  width: min(410px, 100%);
+  text-align: left;
+  padding: 22px;
+}
+.agreement-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(106, 216, 180, 0.35);
+  margin-bottom: 12px;
+}
+.agreement-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.room-agreement-box .agreement-sub {
+  text-align: left;
+  margin-bottom: 12px;
+  color: var(--ink-dim);
+  font-size: 13px;
+}
+.agreement-list {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.agreement-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--tab-well);
+  border: 1px solid var(--line-soft);
+  font-size: 12.5px;
+  color: var(--ink);
+  line-height: 1.38;
+}
+.agreement-list li::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: 0 0 auto;
+}
+.agreement-list li.is-muted::before {
+  background: var(--ink-faint);
+}
+.agreement-note {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border-left: 3px solid var(--sand);
+  background: var(--tab-well);
+  font-size: 12.5px;
+  color: var(--ink);
+  font-style: italic;
+  word-break: break-word;
+}
+.agreement-note[hidden] { display: none; }
+.agreement-actions {
+  display: grid;
+  gap: 8px;
+}
+.agreement-actions .btn {
+  width: 100%;
+}
+
+/* Top download permission alert banner inside stageLive */
+.dl-request-banner {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(224, 182, 108, 0.55);
+  background: rgba(224, 182, 108, 0.14);
+  color: var(--ink);
+  font-size: 12.5px;
+}
+.dl-request-banner[hidden] { display: none; }
+.dl-request-text {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dl-request-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.dl-req-dismiss {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-dim);
+  font-size: 18px;
+  line-height: 1;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.dl-req-dismiss:hover {
+  background: var(--tab-well);
+  color: var(--ink);
+}
+
+/* Preview-Only File Vault cards & canvas */
+.vault-media-shell {
+  position: relative;
+  display: inline-block;
+  align-self: flex-start;
+  max-width: min(100%, 290px);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  background: #0a0f14;
+}
+.vault-img-canvas {
+  display: block;
+  max-width: min(100%, 290px);
+  max-height: 260px;
+  width: auto;
+  height: auto;
+  cursor: zoom-in;
+  -webkit-touch-callout: none;
+}
+.vault-inline-video {
+  display: block;
+  max-width: min(100%, 290px);
+  max-height: 240px;
+  width: 100%;
+  background: #05080c;
+}
+.vault-video-wm {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.vault-video-wm span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.24);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+  transform: rotate(-22deg);
+  white-space: nowrap;
+}
+.vault-doc-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--tab-well);
+  border: 1px solid var(--line-soft);
+  min-width: min(230px, 68vw);
+}
+.vault-doc-pill {
+  flex: 0 0 auto;
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(106, 216, 180, 0.3);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.vault-doc-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.vault-doc-meta strong {
+  font-size: 12.5px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vault-doc-meta span {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-dim);
+}
+.vault-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--tab-well);
+  border: 1px solid var(--line-soft);
+  color: var(--ink-dim);
+}
+.vault-badge.is-approved {
+  color: var(--accent);
+  border-color: rgba(106, 216, 180, 0.45);
+  background: var(--accent-soft);
+}
+.vault-badge.is-warn {
+  color: var(--warn);
+  border-color: rgba(224, 182, 108, 0.45);
+  background: rgba(224, 182, 108, 0.14);
+}
+.vault-badge.is-denied {
+  color: var(--danger);
+  border-color: rgba(217, 91, 102, 0.45);
+  background: rgba(217, 91, 102, 0.12);
+}
+.vault-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.vault-act-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.vault-act-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.vault-act-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+.vault-act-btn.is-approved {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #081310;
+}
+.vault-act-btn.is-approved:hover:not(:disabled) {
+  filter: brightness(1.06);
+  color: #081310;
+}
+.vault-act-btn.is-danger {
+  border-color: rgba(217, 91, 102, 0.5);
+  color: var(--danger);
+  background: rgba(217, 91, 102, 0.12);
+}
+.vault-req-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(224, 182, 108, 0.48);
+  background: rgba(224, 182, 108, 0.12);
+  font-size: 11.5px;
+}
+.vault-req-bar strong {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--warn);
+}
+.vault-req-bar[hidden] { display: none; }
+
+/* Full-screen Protected File Vault Preview Modal */
+.vault-preview-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 105;
+  display: flex;
+  flex-direction: column;
+  background: rgba(6, 10, 14, 0.96);
+  color: #eef2f6;
+}
+.vault-preview-modal[hidden] { display: none; }
+.vault-preview-bar {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(12, 18, 25, 0.94);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.vault-preview-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 160px;
+}
+.vault-preview-meta strong {
+  font-size: 13.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vault-preview-pill {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(106, 216, 180, 0.15);
+  color: #6ad8b4;
+  border: 1px solid rgba(106, 216, 180, 0.35);
+}
+.vault-preview-size {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(238, 242, 246, 0.62);
+}
+.vault-preview-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.vault-zoom-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.vault-zoom-group[hidden] { display: none; }
+.vault-zoom-val {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  min-width: 38px;
+  text-align: center;
+  color: rgba(238, 242, 246, 0.8);
+}
+.vault-preview-stage {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.vault-stage-canvas {
+  display: block;
+  border-radius: 8px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+  max-width: none;
+  -webkit-touch-callout: none;
+}
+.vault-stage-video {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 8px;
+  background: #000;
+}
+.vault-stage-audio-box {
+  width: min(460px, 100%);
+  padding: 20px;
+  border-radius: 14px;
+  background: rgba(16, 24, 34, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+.vault-stage-audio-box audio {
+  width: 100%;
+}
+.vault-text-pane {
+  width: min(920px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  margin: 0;
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(12, 17, 24, 0.94);
+  color: #dbe4ec;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  align-self: flex-start;
+}
+.vault-pdf-wrap {
+  position: relative;
+  width: min(980px, 100%);
+  height: 100%;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vault-pdf-frame {
+  width: 100%;
+  flex: 1 1 0%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background: #141920;
+}
+.vault-preview-foot {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(238, 242, 246, 0.72);
+  background: rgba(12, 18, 25, 0.94);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.vault-preview-foot[hidden] { display: none; }
+
+/* Shield Info Modal */
+.shield-modal-box {
+  width: min(440px, 100%);
+  text-align: left;
+  padding: 22px;
+}
+.shield-modal-sub {
+  text-align: left;
+  font-size: 12.5px;
+  color: var(--ink-dim);
+  margin: 0 0 14px;
+}
+.shield-telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.shield-kpi {
+  padding: 10px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line-soft);
+  background: var(--tab-well);
+  text-align: center;
+}
+.shield-kpi strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 19px;
+  color: var(--accent);
+}
+.shield-kpi span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-dim);
+}
+.shield-rules-summary {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--tab-well);
+  border: 1px solid var(--line-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+.shield-boundary-list {
+  margin: 0 0 16px;
+  padding-left: 17px;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-dim);
+  line-height: 1.4;
+}
+.shield-modal-box .btn {
+  width: 100%;
+}
+
+/* Instant 0ms Room Privacy Curtain */
+.room-privacy-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: #070a0f;
+  color: #edf2f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  transition: none !important;
+}
+.room-privacy-curtain[hidden] {
+  display: none !important;
+}
+.curtain-inner {
+  max-width: 360px;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.curtain-emblem {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(106, 216, 180, 0.12);
+  border: 1px solid rgba(106, 216, 180, 0.4);
+  color: #6ad8b4;
+}
+.curtain-emblem svg {
+  width: 28px;
+  height: 28px;
+}
+.curtain-inner h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+.curtain-inner p {
+  margin: 0;
+  font-size: 13.5px;
+  color: rgba(237, 242, 247, 0.72);
+}
+
+/* In-room selection/callout lock (keep chatInput editable/selectable!) */
+body.room-shield-active .chat-log,
+body.room-shield-active .v4-file-card,
+body.room-shield-active .v4-voice-card,
+body.room-shield-active .vault-preview-modal {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+body.room-shield-active #chatInput {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* Print redaction */
+.print-redacted-notice {
+  display: none;
+}
+@media print {
+  body.room-shield-active #stageLive,
+  body.room-shield-active #vaultPreviewModal,
+  body.room-shield-active .topbar,
+  body.room-shield-active .drawer,
+  body.room-shield-active #roomAgreementModal,
+  body.room-shield-active #shieldModal,
+  body.room-shield-active #roomPrivacyCurtain {
+    display: none !important;
+  }
+  body.room-shield-active .print-redacted-notice {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    min-height: 90vh;
+    font-family: ui-monospace, monospace;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #111827;
+    background: #ffffff;
+    text-align: center;
+    padding: 40px;
+  }
+}
+
+@media (max-width: 860px) {
+  .rule-grid-2 { grid-template-columns: 1fr; }
+  .shield-pill span { display: none; }
+  .shield-pill { padding: 3px 6px; }
+  .vault-preview-bar { padding: 8px 10px; }
+}
+
 </style>
 <link rel="stylesheet" href="./eph-v4.css">
 </head>
@@ -2563,7 +3364,7 @@ body.phase-live .toast { bottom: 86px; }
     <div class="brand">
       <svg class="mark-svg" width="24" height="24" viewBox="140 130 744 764" fill="none" aria-hidden="true"><defs><linearGradient id="appBrandKnot" x1="210" y1="180" x2="820" y2="830" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff5e57"/><stop offset="55%" stop-color="#d91e27"/><stop offset="100%" stop-color="#8b0a12"/></linearGradient></defs><g transform="translate(190.97 182.00) scale(0.74687)" fill="url(#appBrandKnot)"><path d="M412.62,691.4c-2.19,1.68-4.42,3.35-6.67,4.99-40.74,29.92-86.18,52.36-135.05,66.7-29.6,8.69-59.7,14.18-90.05,16.47-1.65.13-3.31.24-4.96.34-1.66.11-3.32.21-4.98.3-4.28.22-8.55.38-12.84.47-1.67.04-3.34.07-5.01.08-1.67.03-3.35.03-5.03.03-14.35-.01-28.72-.73-43.11-2.18-11.6-1.16-23.31-2.82-34.8-4.92-3.54-.64-7.03-1.32-10.38-2.02l-.24-.06c-.28-.06-.56-.11-.84-.17l-.78-.17c-4.21-.89-8.31-1.83-12.22-2.79-.64-.15-1.28-.3-1.97-.48-.71-.17-1.42-.34-2.18-.55-.64-.16-1.29-.32-1.95-.49-2.02-.52-4.06-1.06-6.09-1.63l-.19-.05c-.95-.26-1.9-.52-2.85-.79-1.01-.29-2.01-.57-3.04-.88-2.08-.6-4.16-1.22-6.2-1.85l-.98-.3c-.62-.19-1.24-.38-1.92-.6-.78-.24-1.56-.49-2.34-.74l-.4-.13c-.28-.09-.55-.18-.76-.25l-3.43-1.12c-.67-.23-1.35-.45-2.08-.71-.76-.25-1.53-.51-2.29-.77-2.29-.79-4.63-1.62-6.99-2.48.4-3.19.86-6.46,1.36-9.77.36-2.45.77-4.98,1.19-7.49.23-1.33.46-2.66.69-3.99.73-4.03,1.5-8.04,2.31-11.91.96-4.64,2.01-9.27,3.11-13.8.95-3.93,2-8.01,3.11-12.08l.44-1.6c.94-3.42,1.96-6.92,3.02-10.41,3.36-11.06,7.26-22.23,11.59-33.19,5.26-13.29,11.2-26.39,17.75-39.11,4.04,13.49,8.83,26.79,14.36,39.87,2.32,5.48,4.75,10.89,7.31,16.24-3.83,9.8-7.27,19.74-10.28,29.81-1.13,3.76-2.25,7.74-3.36,11.91-.03.09-.06.19-.08.28-1.08,4.1-2.09,8.21-3.01,12.21l-.76,3.32,3.3.85c3.93,1.01,7.95,1.97,12.34,2.94l.25.06c3.86.85,7.91,1.68,12.05,2.46,10.34,1.93,20.78,3.43,31.26,4.51,1.59.16,3.17.31,4.76.45,1.58.15,3.17.28,4.75.39,4.04.33,8.09.58,12.15.76,1.57.08,3.14.14,4.71.19,1.57.06,3.13.1,4.7.13,40.29.89,80.86-4.43,119.77-15.85,40.45-11.87,78.28-29.84,112.44-53.41,2.6-1.77,5.25-3.65,8.07-5.7,10.53,10,21.71,19.63,33.32,28.68Z"/><path d="M859.67,734.34c-.67.28-1.34.56-2.04.84-.66.28-1.33.56-2.08.85-1.51.63-3.04,1.24-4.48,1.81l-.55.21c-1.48.59-2.97,1.16-4.46,1.73l-.22.08c-.68.26-1.36.52-2.09.78-2.13.8-4.21,1.56-6.21,2.26-1.2.44-2.4.86-3.62,1.27-1.98.69-3.97,1.37-5.99,2.03-.73.25-1.46.49-2.22.73-1.52.49-3.05.97-4.59,1.45-2.04.65-4.2,1.3-6.43,1.95-3.74,1.1-7.69,2.2-12.06,3.35l-1.57.41c-3.4.89-6.94,1.76-10.54,2.59-11.33,2.63-22.95,4.84-34.52,6.56-16.75,2.48-33.66,3.98-50.56,4.49,13.69-14.46,26.17-29.83,37.4-46.03,13.17-1.7,26.23-4.07,39.12-7.11,3.89-.91,7.9-1.92,11.92-3.01l.32-.09c3.89-1.05,7.85-2.19,12.11-3.49l3.27-1-.92-3.29c-1.13-4.03-2.34-8.08-3.59-12.05-.04-.14-.08-.27-.12-.4-1.18-3.72-2.45-7.53-3.89-11.62-4.53-12.84-9.76-25.46-15.64-37.77-.69-1.44-1.38-2.87-2.08-4.29-.7-1.43-1.42-2.85-2.14-4.26-1.83-3.61-3.72-7.19-5.67-10.74-.75-1.38-1.51-2.75-2.28-4.12-.77-1.36-1.54-2.71-2.32-4.06-18.66-32.23-41.96-61.91-69.07-87.77-30.5-29.08-64.98-52.86-102.47-70.67-2.95-1.41-5.96-2.79-8.97-4.13,3.41-14.19,6.15-28.69,8.16-43.2,2.47,1.03,5,2.12,7.66,3.28,46.31,20.34,88.47,48.47,125.3,83.61,19.8,18.9,37.63,39.38,53.36,61.31.99,1.34,1.95,2.7,2.89,4.06.97,1.36,1.91,2.73,2.84,4.11,2.43,3.54,4.8,7.11,7.1,10.72.92,1.41,1.82,2.83,2.7,4.26.89,1.42,1.77,2.85,2.64,4.28,9.23,15.16,17.53,30.92,24.89,47.24,4.84,10.75,9.26,21.72,13.14,32.63,1.15,3.18,2.3,6.54,3.53,10.27.17.5.33,1,.49,1.53,1.34,4.06,2.58,8.08,3.7,11.95.56,1.88,1.09,3.77,1.63,5.67l.09.36c.05.19.11.38.16.57.41,1.47.8,2.95,1.19,4.39.16.64.33,1.28.51,1.96.39,1.5.78,3.03,1.15,4.56l.07.3c.3,1.21.59,2.42.88,3.66.32,1.3.62,2.6.93,3.99.05.19.09.38.13.58l.03.14c.33,1.39.63,2.76.93,4.18.34,1.53.65,3.05.97,4.62.1.48.2.97.29,1.46l.16.79c.01.07.03.15.05.23.33,1.7.66,3.4.96,5.1l.03.12c.04.21.08.42.12.63l.57,3.15Z"/><path d="M519.05,384.13c-1.46,14.22-3.78,28.47-6.92,42.46-3.14-.65-6.1-1.23-8.99-1.76-26.52-4.89-53.78-7.05-81-6.4-27.21.64-54.33,4.08-80.61,10.22-3.94.91-7.93,1.91-11.89,2.96l-.36.1c-4.1,1.1-8.19,2.26-12.12,3.46-16.11,4.88-32.04,10.87-47.35,17.8-4.24,1.91-8.01,3.7-11.48,5.43-.64.3-1.28.61-1.89.92-3.46,1.73-6.6,3.36-9.58,4.96-36.64,19.58-69.95,44.96-99.02,75.43-22.57,23.65-42.09,49.92-58.02,78.08-3.91,6.93-7.62,13.98-11.09,21.14-7.56-18.34-13.57-37.12-18.03-56.28,15.98-25.98,34.77-50.35,56.02-72.62,35.14-36.84,75.92-66.92,121.22-89.42,3.65-1.82,7.55-3.69,11.61-5.56.89-.42,1.78-.83,2.69-1.23.2-.09.39-.17.54-.23,3.03-1.37,5.79-2.58,8.43-3.71,15.39-6.54,31.35-12.27,47.42-17,4.07-1.19,8.12-2.31,12.13-3.36.48-.14.96-.27,1.48-.4,3.48-.9,7.02-1.76,10.55-2.58,28.66-6.65,58.38-10.39,88.34-11.1,29.91-.71,59.76,1.62,88.75,6.92,3.26.6,6.28,1.18,9.17,1.77Z"/><path d="M712.34,724.42c-9.53,12.29-19.87,24.02-31,35.15-2.7,2.7-5.43,5.35-8.2,7.95-.22-.01-.45-.02-.67-.03-13.87-.63-27.78-1.95-41.65-3.95-13.86-1.99-27.67-4.65-41.34-7.97-49.5-12.01-95.95-32.28-138.07-60.25-3.34-2.22-6.81-4.59-10.6-7.26l-.22-.16c-.72-.51-1.45-1.02-2.12-1.51l-.49-.37c-2.5-1.79-5.02-3.64-7.49-5.5-13.46-10.13-26.39-21.09-38.43-32.58-3.04-2.9-6.03-5.85-8.95-8.81-.38-.36-.74-.73-1.1-1.1-2.57-2.61-5.1-5.25-7.51-7.84-20.13-21.53-38.23-45.4-53.79-70.94-15.57-25.55-28.48-52.57-38.38-80.34-1.02-2.84-2.05-5.79-3.05-8.82,13.09-5.86,26.6-10.98,40.23-15.23.98,2.98,1.98,5.89,2.97,8.67,9.03,25.41,20.79,50.09,34.96,73.35,14.17,23.26,30.71,45.03,49.14,64.71,2.89,3.08,5.74,6.02,8.46,8.75.07.07.15.15.22.22l.11.1c3.1,3.1,6.06,5.97,9.04,8.76,12.28,11.5,25.43,22.31,39.11,32.13,3.4,2.43,6.93,4.88,10.45,7.23.4.27.79.53,1.19.79l.54.36c2.99,1.98,6.05,3.94,9.08,5.83,35.29,21.94,73.92,38.1,114.84,48.03,36.91,8.96,75.02,12.5,112.72,10.63Z"/><path d="M582.58,373.07c-.28,4.53-.61,8.72-1.01,12.84-.09,1.1-.19,2.19-.3,3.3l-.09.86c-.26,2.63-.57,5.42-.95,8.52-2.03,16.72-5.06,33.4-8.99,49.59-.94,3.9-1.96,7.86-3.15,12.15-.13.51-.26,1-.4,1.49-1,3.61-2.02,7.12-3.04,10.43-8.58,28.19-20.21,55.8-34.56,82.06-14.3,26.2-31.25,50.9-50.36,73.42-2,2.36-4.05,4.72-6.11,7.05-11.61-8.39-22.79-17.53-33.33-27.23,2.07-2.32,4.08-4.63,6.01-6.9,17.49-20.5,32.99-43.03,46.06-66.95,13.06-23.91,23.65-49.12,31.46-74.94,1.14-3.73,2.24-7.57,3.34-11.64.03-.11.06-.22.09-.34l.04-.14c1.09-4.07,2.12-8.19,3.06-12.24,3.83-16.37,6.61-33.16,8.27-49.91.45-4.58.79-8.75,1.03-12.65.04-.51.07-1.01.1-1.51l.04-.57c.22-3.55.39-7.18.5-10.8,1.37-41.47-3.94-83.01-15.81-123.46-10.56-35.98-26.26-70.32-46.35-101.68,19.54,3.06,38.75,7.7,57.54,13.89,12.3,24.08,22.35,49.36,30.07,75.68,14.34,48.88,20.01,99.24,16.84,149.68Z"/><path d="M519.62,119.02c-19.41-5.08-39.19-8.64-59.26-10.67-8.24-10.86-17.04-21.27-26.36-31.16-2.6-2.77-5.4-5.65-8.52-8.76-.11-.11-.22-.23-.34-.34-2.99-2.98-6.03-5.91-9.04-8.69l-2.5-2.32-2.38,2.44c-2.88,2.94-5.8,6.02-8.67,9.16l-.09.09c-.05.06-.1.12-.15.17-2.94,3.21-5.6,6.22-8.12,9.19-8.59,10.02-16.66,20.51-24.18,31.39-.89,1.28-1.77,2.57-2.64,3.87-.87,1.29-1.74,2.59-2.59,3.9-2.19,3.33-4.32,6.69-6.39,10.08-.82,1.32-1.62,2.64-2.39,3.96-.81,1.32-1.59,2.65-2.35,3.98-19.03,32.7-33.39,68.25-42.37,105.22-9.94,40.93-13.29,82.68-9.97,124.08.28,3.43.58,6.66.92,9.84-13.97,4.12-27.9,8.99-41.5,14.51-.36-2.72-.69-5.48-.99-8.27-5.54-50.25-2.25-100.82,9.76-150.3,6.71-27.68,16.06-54.51,27.89-80.12.68-1.48,1.37-2.95,2.07-4.42.7-1.48,1.41-2.95,2.13-4.42,1.86-3.79,3.76-7.55,5.73-11.28.76-1.45,1.53-2.9,2.31-4.34.79-1.45,1.59-2.91,2.39-4.35.49-.88.98-1.76,1.48-2.64,7.73-13.67,16.33-27.1,25.55-39.93,6.88-9.56,14.17-18.88,21.66-27.69,2.39-2.82,4.79-5.57,7.11-8.16l.38-.41c.22-.25.45-.5.73-.81,2.75-3.07,5.61-6.15,8.5-9.16,1.37-1.43,2.74-2.86,4.13-4.28l.07-.07.19-.19c.86-.89,1.73-1.76,2.62-2.65.5-.5,1.01-.99,1.51-1.49l.33-.32c.72-.72,1.45-1.44,2.18-2.15,2.57-2.5,5.19-4.98,7.78-7.37.94-.88,1.9-1.76,2.88-2.65.99-.91,1.99-1.81,3-2.7,1.01-.91,2.02-1.8,3.03-2.69.92-.8,1.85-1.61,2.78-2.41l.28-.24c1.03-.88,2.06-1.76,3.09-2.63.32-.27.65-.55.97-.82.18.14.35.27.53.41l.09.07c.6.46,1.21.92,1.81,1.39l1.81,1.4c1.04.8,2.06,1.62,3.11,2.46l.45.35c.85.67,1.69,1.35,2.53,2.04l.23.18c1.51,1.22,3,2.45,4.5,3.7l.45.37c.65.55,1.31,1.1,2,1.69l.23.2c.74.62,1.48,1.25,2.23,1.89.79.68,1.57,1.36,2.38,2.07l.17.15c.57.49,1.15.99,1.78,1.56.59.52,1.19,1.04,1.81,1.6.81.72,1.62,1.44,2.47,2.23.27.24.54.49.83.75,1.56,1.42,3.1,2.85,4.67,4.32.25.23.5.46.74.7l.14.13c.2.17.39.35.57.53l.81.78c2.93,2.78,5.93,5.73,8.96,8.8.37.36.73.73,1.1,1.11,2.48,2.51,5,5.15,7.51,7.83,8.01,8.57,15.73,17.53,22.94,26.63,11.1,13.99,21.28,28.57,30.5,43.68Z"/><path d="M777.78,642.14c-.85,2.11-1.71,4.21-2.6,6.3-9.94,23.51-22.08,45.8-36.33,66.69-.88,1.29-1.76,2.58-2.67,3.86-.88,1.27-1.78,2.54-2.69,3.8-11.41,15.91-24.07,30.97-37.94,45.13-.96.99-1.93,1.97-2.91,2.95-.2.2-.39.39-.59.58-1.17,1.17-2.35,2.33-3.53,3.47-34.43,33.46-74.21,59.85-118.31,78.5-47.49,20.09-97.93,30.27-149.93,30.27s-102.44-10.18-149.93-30.27c-38.44-16.26-73.6-38.39-104.79-65.97,4.32-.16,8.64-.4,12.95-.7,28.7,24.14,60.65,43.71,95.34,58.39,46.38,19.62,95.64,29.56,146.43,29.56s100.05-9.94,146.43-29.56c40.32-17.06,76.95-40.74,109.06-70.51,1.21-1.11,2.41-2.23,3.61-3.38,1.19-1.12,2.38-2.27,3.55-3.41,1.13-1.1,2.25-2.21,3.36-3.32,12.79-12.8,24.57-26.38,35.29-40.68.93-1.22,1.84-2.46,2.74-3.7.92-1.25,1.82-2.5,2.72-3.77,15.81-22.21,29.15-46.09,39.87-71.43,1.9-4.48,3.7-9,5.42-13.54,1.88,3.55,3.69,7.13,5.45,10.74Z"/><path d="M805.46,498.51c0,22.77-1.96,45.24-5.84,67.3-2.39-3.61-4.84-7.19-7.35-10.73,2.79-18.59,4.2-37.48,4.2-56.57,0-50.78-9.95-100.05-29.56-146.42-18.95-44.8-46.08-85.03-80.62-119.58-34.55-34.55-74.79-61.68-119.58-80.62-8.61-3.64-17.32-6.95-26.11-9.92-1.59-.54-3.19-1.07-4.79-1.58-1.59-.52-3.18-1.02-4.78-1.52-18.98-5.84-38.36-10.15-58.06-12.9-1.54-.21-3.08-.42-4.62-.61-1.56-.2-3.11-.39-4.67-.57-14.32-1.64-28.8-2.46-43.4-2.46-17.8,0-35.41,1.22-52.78,3.65,2.11-3.34,4.28-6.64,6.51-9.9,15.26-1.83,30.69-2.74,46.27-2.74,12.2,0,24.32.56,36.34,1.68,1.57.14,3.15.3,4.72.47,1.56.16,3.13.33,4.68.53,19.91,2.34,39.52,6.22,58.75,11.64,1.61.45,3.22.92,4.83,1.4,1.62.47,3.23.96,4.83,1.46,12.1,3.75,24.03,8.12,35.78,13.09,45.87,19.4,87.06,47.17,122.43,82.54,35.37,35.38,63.14,76.57,82.54,122.44,20.09,47.48,30.28,97.93,30.28,149.92Z"/><path d="M297.88,133.18c-1.93,3.8-3.8,7.63-5.6,11.49-6.19,2.23-12.33,4.64-18.43,7.22-44.79,18.94-85.02,46.07-119.57,80.62-34.55,34.55-61.68,74.78-80.63,119.58-19.61,46.37-29.56,95.64-29.56,146.42,0,28.19,3.07,55.91,9.15,82.93.37,1.64.75,3.28,1.14,4.92.39,1.62.78,3.23,1.2,4.84,4.63,18.28,10.66,36.22,18.07,53.74.35.83.7,1.66,1.07,2.48.61,1.45,1.25,2.88,1.89,4.32.63,1.43,1.28,2.85,1.94,4.27,12.18,26.43,27.29,51.18,45.17,74.01-4.02-.24-8.03-.56-12.04-.94-14.53-19.39-27.16-40.08-37.79-61.94-.71-1.42-1.39-2.85-2.06-4.29-.68-1.42-1.34-2.85-1.99-4.29-1.54-3.35-3.02-6.72-4.46-10.12-6.38-15.06-11.75-30.42-16.11-46.03-.46-1.62-.9-3.24-1.32-4.86-.44-1.63-.87-3.26-1.28-4.9-7.68-30.57-11.56-62.06-11.56-94.14,0-51.99,10.18-102.44,30.27-149.92,19.4-45.87,47.17-87.06,82.54-122.44,35.37-35.37,76.57-63.14,122.43-82.54,9.07-3.84,18.25-7.32,27.53-10.43Z"/></g></svg>
       <span class="wordmark">ephemeral</span>
-      <span class="tag">v3.5.0</span>
+      <span class="tag">v3.6.0</span>
     </div>
     <div class="stage-indicator" id="stageIndicator" role="status" aria-label="Progress">
       <span class="stage-dot" data-stage="forge" title="Forge room"></span>
@@ -2843,6 +3644,45 @@ body.phase-live .toast { bottom: 86px; }
               </div>
             </div>
           </div>
+
+          <details class="host-rules-panel" id="hostRulesPanel">
+            <summary class="host-rules-summary">
+              <span class="host-rules-title">Room Permissions &amp; Rules</span>
+              <span class="host-rules-badge" id="hostRulesBadge">Preview-only · Alert</span>
+            </summary>
+            <div class="host-rules-body">
+              <label class="rule-toggle-row" for="rulePreviewOnly">
+                <span class="rule-toggle-copy">
+                  <strong>Preview-only files</strong>
+                  <span>Peer must request sender approval before saving</span>
+                </span>
+                <input type="checkbox" id="rulePreviewOnly" checked>
+              </label>
+              <div class="rule-grid-2">
+                <label class="rule-field" for="ruleScreenshotShield">
+                  <span>Screenshot shield</span>
+                  <select id="ruleScreenshotShield">
+                    <option value="alert" selected>Room shield + alert peer</option>
+                    <option value="silent">Room shield (silent)</option>
+                  </select>
+                </label>
+                <label class="rule-field" for="ruleDefaultTtl">
+                  <span>Default auto-burn</span>
+                  <select id="ruleDefaultTtl">
+                    <option value="0" selected>Off</option>
+                    <option value="10">10s</option>
+                    <option value="30">30s</option>
+                    <option value="60">60s</option>
+                    <option value="300">5m</option>
+                  </select>
+                </label>
+              </div>
+              <label class="rule-field" for="ruleHostNote">
+                <span>Optional room note</span>
+                <input id="ruleHostNote" type="text" maxlength="160" autocomplete="off" placeholder="Optional room note, e.g. Confidential draft, keep inside this room.">
+              </label>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -2874,6 +3714,7 @@ body.phase-live .toast { bottom: 86px; }
     <!-- Stage 3: Live Encrypted Room -->
     <section class="stage" id="stageLive" data-stage="live" hidden>
       <div class="live-wrap">
+        <div class="room-watermark-layer" id="roomWatermarkLayer" aria-hidden="true"></div>
         <div class="v4-live-bar" id="v4LiveBar">
           <div class="v4-live-left">
             <span class="v4-presence">
@@ -2881,6 +3722,10 @@ body.phase-live .toast { bottom: 86px; }
               <span id="v4PresenceText">Waiting for peer</span>
             </span>
             <span class="v4-transport-tag" id="v4TransportTag">Idle</span>
+            <button class="shield-pill" id="v4ShieldPill" type="button" title="Room shield and privacy rules">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12.5l1.8 1.8 3.6-4.2"/></svg>
+              <span id="v4ShieldLabel">Protected</span>
+            </button>
             <button class="verify-pill" id="v4VerifyPill" type="button" title="Compare 60-digit safety number" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12.5l1.8 1.8 3.6-4.2"/></svg>
               <span id="v4VerifyLabel">Unverified</span>
@@ -2891,6 +3736,15 @@ body.phase-live .toast { bottom: 86px; }
             <button class="v4-bar-btn v4-desktop-only" id="v4QrBtnInline" type="button" title="Device QR or session fingerprint">QR</button>
             <button class="v4-bar-btn v4-desktop-only" id="v4LockBtnInline" type="button">Lock</button>
             <button class="v4-bar-btn nuke" id="v4NukeBtn" type="button">Burn</button>
+          </div>
+        </div>
+
+        <div class="dl-request-banner" id="dlRequestBanner" hidden role="alert">
+          <span class="dl-request-text" id="dlRequestText"></span>
+          <div class="dl-request-actions">
+            <button class="btn primary small" id="dlReqAllowBtn" type="button">Allow Once</button>
+            <button class="btn danger small" id="dlReqDenyBtn" type="button">Deny</button>
+            <button class="dl-req-dismiss" id="dlReqDismissBtn" type="button" aria-label="Dismiss">&times;</button>
           </div>
         </div>
 
@@ -2959,7 +3813,9 @@ body.phase-live .toast { bottom: 86px; }
       </div>
     </section>
 
-    <div class="v4-drop-overlay" id="v4DropOverlay" hidden>Drop photo or file to encrypt and send in RAM</div>
+  </main>
+
+  <div class="v4-drop-overlay" id="v4DropOverlay" hidden>Drop photo or file to encrypt and send in RAM</div>
     <div class="v4-qr-modal" id="v4QrModal" hidden role="dialog" aria-label="Room link and fingerprint">
       <div class="v4-qr-box">
         <h3 id="v4QrTitle">Transfer Room to Device</h3>
@@ -2985,7 +3841,68 @@ body.phase-live .toast { bottom: 86px; }
         </div>
       </div>
     </div>
-  </main>
+
+    <!-- Peer Room Privacy Agreement Modal -->
+    <div class="v4-qr-modal room-agreement-modal" id="roomAgreementModal" hidden role="dialog" aria-modal="true" aria-labelledby="roomAgreementTitle">
+      <div class="v4-qr-box room-agreement-box">
+        <div class="agreement-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12.5l1.8 1.8 3.6-4.2"/></svg>
+        </div>
+        <h3 id="roomAgreementTitle">Room Privacy Settings</h3>
+        <p class="agreement-sub">The host set these ground rules for this encrypted room:</p>
+        <ul class="agreement-list" id="roomAgreementList"></ul>
+        <blockquote class="agreement-note" id="roomAgreementNote" hidden></blockquote>
+        <div class="agreement-actions">
+          <button class="btn primary" id="btnAgreeRules" type="button">Agree &amp; Enter Room</button>
+          <button class="btn ghost" id="btnDeclineRules" type="button">Decline &amp; Leave</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Room Shield Status & Honest Boundaries Modal -->
+    <div class="v4-qr-modal" id="shieldModal" hidden role="dialog" aria-modal="true" aria-labelledby="shieldModalTitle">
+      <div class="v4-qr-box shield-modal-box">
+        <h3 id="shieldModalTitle">Room Screenshot Shield</h3>
+        <p class="shield-modal-sub">Active only inside this live encrypted room. Disabled on landing and setup screens.</p>
+        <div class="shield-telemetry-grid">
+          <div class="shield-kpi"><strong id="shieldLocalCount">0</strong><span>Blocked local</span></div>
+          <div class="shield-kpi"><strong id="shieldPeerCount">0</strong><span>Peer alerts</span></div>
+          <div class="shield-kpi"><strong id="shieldVaultCount">0</strong><span>Vault RAM</span></div>
+        </div>
+        <div class="shield-rules-summary" id="shieldRulesSummary"></div>
+        <ul class="shield-boundary-list">
+          <li>Instant 0ms obsidian curtain on tab switch, blur, or page hide.</li>
+          <li>Intercepts screenshot and save shortcuts, blanks clipboard best-effort, and alerts peer when enabled.</li>
+          <li>Blocks printing, context menu, drag-save, text selection on media/chat, and renders images on watermarked canvas.</li>
+          <li>Preview-only vault requires explicit sender approval for one-time downloads.</li>
+          <li>Honest limit: browsers cannot stop external physical cameras or OS kernel-level screen capture (those require native window flags).</li>
+        </ul>
+        <button class="btn primary small" id="shieldModalClose" type="button">Close</button>
+      </div>
+    </div>
+
+    <!-- Protected RAM File Vault Preview Modal -->
+    <div class="vault-preview-modal" id="vaultPreviewModal" hidden role="dialog" aria-modal="true" aria-labelledby="vaultPreviewName">
+      <div class="room-watermark-layer" id="vaultWatermarkLayer" aria-hidden="true"></div>
+      <div class="vault-preview-bar">
+        <div class="vault-preview-meta">
+          <strong id="vaultPreviewName">Preview</strong>
+          <span class="vault-preview-pill" id="vaultPreviewType">FILE</span>
+          <span class="vault-preview-size" id="vaultPreviewSize">0 B</span>
+        </div>
+        <div class="vault-preview-tools">
+          <div class="vault-zoom-group" id="vaultZoomGroup" hidden>
+            <button class="v4-bar-btn" id="vaultZoomOut" type="button" aria-label="Zoom out">-</button>
+            <span class="vault-zoom-val" id="vaultZoomVal">100%</span>
+            <button class="v4-bar-btn" id="vaultZoomIn" type="button" aria-label="Zoom in">+</button>
+          </div>
+          <button class="v4-bar-btn" id="vaultPreviewAction" type="button" hidden></button>
+          <button class="v4-bar-btn" id="vaultPreviewClose" type="button" aria-label="Close preview">&times;</button>
+        </div>
+      </div>
+      <div class="vault-preview-stage" id="vaultPreviewStage"></div>
+      <div class="vault-preview-foot" id="vaultPreviewFoot" hidden></div>
+    </div>
 
   <div class="scrim" id="scrim"></div>
   <aside class="drawer" id="drawer" aria-label="Session controls" aria-hidden="true">
@@ -3052,11 +3969,11 @@ body.phase-live .toast { bottom: 86px; }
       <p class="state-line" id="drawerRelayState" aria-live="polite"></p>
       <div class="build-stamp">
         <div class="build-stamp-row">
-          <span>Version <strong>v3.5.0</strong></span>
-          <span>Commit <strong>638788f</strong></span>
+          <span>Version <strong>v3.6.0</strong></span>
+          <span>Commit <strong>f1ebed4</strong></span>
         </div>
         <div class="build-stamp-hash">
-          <code id="buildShaStamp" title="Deterministic source bundle SHA-256">23a78ab416a3406e899acb70d10fc087d248524037b49698f9c7f8a85d2f49de</code>
+          <code id="buildShaStamp" title="Deterministic source bundle SHA-256">b3ab4dac96bc07439834ac2c46025a90e71472c448cdbe0420db537ff7523238</code>
           <button class="btn ghost small" id="btnCopyBuildSha" type="button">Copy</button>
         </div>
       </div>
@@ -3064,7 +3981,7 @@ body.phase-live .toast { bottom: 86px; }
 
     <div class="drawer-sec">
       <h3>Updates</h3>
-      <p>Version 3.5.0, build 638788f. Nothing is checked until you press the button. Pressing it shows your IP address to GitHub.</p>
+      <p>Version 3.6.0, build f1ebed4. Nothing is checked until you press the button. Pressing it shows your IP address to GitHub.</p>
       <div class="stack">
         <button class="btn" id="btnUpdate" type="button">Check for Updates</button>
       </div>
@@ -3136,6 +4053,21 @@ ps -o pid,rss,comm -C nginx</pre>
       </footer>
     </div>
   </section>
+
+  <!-- Room-Scoped Obsidian Privacy Curtain (0ms snap on blur/switch/shortcut) -->
+  <section class="room-privacy-curtain" id="roomPrivacyCurtain" aria-label="Room shield engaged" hidden>
+    <div class="curtain-inner">
+      <div class="curtain-emblem" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </div>
+      <h2>Room Shield Engaged</h2>
+      <p id="curtainReason">Focus left the encrypted room.</p>
+      <button class="btn primary" id="btnCurtainReturn" type="button" hidden>Tap to Return to Room</button>
+    </div>
+  </section>
+
+  <!-- Print Redacted Notice (visible only in @media print when room shield is active) -->
+  <div class="print-redacted-notice" aria-hidden="true">EPHEMERAL ROOM PROTECTED: PRINTING DISABLED</div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -4969,9 +5901,9 @@ async function downloadVerified(update, fetchFn = fetch) {
 
 
 // Filled in by build-v3.mjs.
-const APP_VERSION = '3.5.0';
-const APP_COMMIT = '638788f';
-const APP_BUILD_SHA256 = '23a78ab416a3406e899acb70d10fc087d248524037b49698f9c7f8a85d2f49de';
+const APP_VERSION = '3.6.0';
+const APP_COMMIT = 'f1ebed4';
+const APP_BUILD_SHA256 = 'b3ab4dac96bc07439834ac2c46025a90e71472c448cdbe0420db537ff7523238';
 const LAUNCHER_RAW = 'https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/';
 const DEFAULT_RELAY_URL = 'https://ephemeral-relay.aleksbusiness1.workers.dev';
 
@@ -5031,6 +5963,39 @@ const pendingTransfers = new Map();
 let sessionObjectUrls = [];
 const activeBurnTimers = new Set();
 
+// ---- v3.6.0 room rules, preview-only vault & shield state ----
+const DEFAULT_ROOM_RULES = {
+  previewOnly: true,
+  screenshotShield: 'alert',
+  defaultTtl: 0,
+  note: ''
+};
+const VALID_RULE_TTLS = new Set([0, 3, 10, 30, 60, 300]);
+const TEXT_PREVIEW_CAP = 500 * 1024;
+let activeRoomRules = { ...DEFAULT_ROOM_RULES };
+let roomRole = 'host'; // 'host' | 'peer'
+let awaitingRulesAgreement = false;
+let peerAgreedRules = false;
+let pendingRulesSend = false;
+let lastReceivedRoomRules = null;
+
+const fileVault = new Map();
+let activePreviewFileId = '';
+let activePreviewZoom = 1;
+let activePreviewTempUrls = [];
+let pendingBannerFileId = '';
+const dlRequestQueue = [];
+
+let shieldActive = false;
+let shieldHoldLocked = false;
+let shieldEventCount = 0;
+let peerAlertCount = 0;
+let lastCaptureAlertAt = 0;
+let lastLocalShieldAt = 0;
+let lastLocalShieldReason = '';
+let shieldEvents = [];
+let lastShieldWatermarkKey = '';
+
 // ---- replies, reactions & emoji picker state ----
 const QUICK_EMOJIS = ['👍', '❤️', '😂', '🔥', '👀'];
 const MORE_EMOJIS = ['🎉', '🙌', '🤝', '💯', '✨', '😎', '🤔', '😢', '👏', '🙏', '⚡', '🔒'];
@@ -5071,12 +6036,19 @@ function cacheEls() {
     'relayUrl', 'relayCreate', 'relayRoomCode', 'relayCopyCode', 'relayShareCode', 'relayInviteLink', 'relayCopyLink', 'relayShareLink',
     'relayHostOut', 'relayHostState', 'relayRoomIn', 'relayJoin', 'relayJoinState', 'relayQr', 'relayQrWrap', 'btnToggleRelayQr',
     'btnShowManualCode', 'btnShowManualCodeJoin', 'btnBackToLink',
+    'hostRulesPanel', 'hostRulesBadge', 'rulePreviewOnly', 'ruleScreenshotShield', 'ruleDefaultTtl', 'ruleHostNote',
     'btnDrawer', 'btnCloseDrawer', 'drawer', 'scrim', 'btnLock', 'btnBurn', 'btnPanic', 'drawerSuite', 'toast',
     'btnCamo', 'btnDrawerCamo', 'btnCamoResume', 'btnCamoWipe', 'themePopover', 'btnTheme',
     'drawerRelayUrl', 'btnApplyRelay', 'btnClearRelay', 'drawerRelayState', 'buildShaStamp', 'btnCopyBuildSha',
     'btnUpdate', 'updateState', 'updateResult', 'btnUpdateGet', 'updateCmd', 'updateCmdCopy',
     'v4LiveBar', 'v4PresenceDot', 'v4PresenceText', 'v4TransportTag',
+    'v4ShieldPill', 'v4ShieldLabel', 'roomWatermarkLayer', 'vaultWatermarkLayer',
+    'dlRequestBanner', 'dlRequestText', 'dlReqAllowBtn', 'dlReqDenyBtn', 'dlReqDismissBtn',
     'v4VerifyPill', 'v4VerifyLabel', 'safetyModal', 'safetyModalTitle', 'safetyModalDesc', 'safetySasGrid', 'safetyCopyBtn', 'safetyConfirmBtn', 'safetyCloseBtn',
+    'roomAgreementModal', 'roomAgreementList', 'roomAgreementNote', 'btnAgreeRules', 'btnDeclineRules',
+    'shieldModal', 'shieldLocalCount', 'shieldPeerCount', 'shieldVaultCount', 'shieldRulesSummary', 'shieldModalClose',
+    'vaultPreviewModal', 'vaultPreviewName', 'vaultPreviewType', 'vaultPreviewSize', 'vaultZoomGroup', 'vaultZoomOut', 'vaultZoomVal', 'vaultZoomIn', 'vaultPreviewAction', 'vaultPreviewClose', 'vaultPreviewStage', 'vaultPreviewFoot',
+    'roomPrivacyCurtain', 'curtainReason', 'btnCurtainReturn',
     'v4ToolsToggle', 'v4TtlPill', 'v4ToolsTray', 'v4TtlSelect',
     'v4QrBtn', 'v4QrBtnInline', 'v4LockBtn', 'v4LockBtnInline', 'v4NukeBtn',
     'v4NukeBanner', 'v4NukeText', 'v4NewRoomBtn',
@@ -5134,11 +6106,12 @@ function setPhase(p) {
     try { window.scrollTo(0, 0); } catch (_) {}
   }
   syncVisualViewport();
+  syncRoomShield();
   updateLiveChrome();
 }
 
 function isLiveReady() {
-  if (liveLocked || liveNuked) return false;
+  if (liveLocked || liveNuked || awaitingRulesAgreement) return false;
   if (v4Transport) return true;
   return Boolean(dc && dc.readyState === 'open' && ckS);
 }
@@ -5187,6 +6160,12 @@ function updateLiveChrome() {
     }
   }
   if (el.v4NukeBanner) el.v4NukeBanner.hidden = !liveNuked;
+  if (typeof document !== 'undefined' && document.body) {
+    document.body.classList.toggle('awaiting-agreement', awaitingRulesAgreement && phase === 'live' && !liveNuked);
+  }
+  if (el.v4ShieldLabel) {
+    el.v4ShieldLabel.textContent = shieldEventCount > 0 ? ('Protected ' + shieldEventCount) : 'Protected';
+  }
   updateSafetyPill();
 }
 
@@ -5334,6 +6313,9 @@ function bindChannel(ch) {
       sasOkSent = true;
       sendMsg({ t: 'sas-ok' }).catch(() => { sasOkSent = false; });
     }
+    if (unlocked && roomRole === 'host' && pendingRulesSend && ckS) {
+      sendHostRulesIfNeeded(false);
+    }
     updateLiveChrome();
     if (el.chatInput && !el.chatInput.disabled) el.chatInput.focus();
   };
@@ -5439,7 +6421,7 @@ function trackObjectUrl(url) {
   return url;
 }
 
-function scheduleBurn(div, ttlSec, labelEl, rawBufferRef, urlToRevoke) {
+function scheduleBurn(div, ttlSec, labelEl, rawBufferRef, urlToRevoke, vaultFileId) {
   if (!ttlSec || ttlSec <= 0) return;
   let rem = ttlSec;
   if (labelEl) labelEl.textContent = rem + 's';
@@ -5448,8 +6430,12 @@ function scheduleBurn(div, ttlSec, labelEl, rawBufferRef, urlToRevoke) {
     if (rem <= 0) {
       clearInterval(id);
       activeBurnTimers.delete(id);
-      try { if (rawBufferRef && rawBufferRef.fill) rawBufferRef.fill(0); } catch (_) {}
-      if (urlToRevoke) { try { URL.revokeObjectURL(urlToRevoke); } catch (_) {} }
+      if (vaultFileId) {
+        purgeVaultEntry(vaultFileId);
+      } else {
+        try { if (rawBufferRef && rawBufferRef.fill) rawBufferRef.fill(0); } catch (_) {}
+        if (urlToRevoke) { try { URL.revokeObjectURL(urlToRevoke); } catch (_) {} }
+      }
       div.textContent = '[burned after ' + ttlSec + 's]';
       div.classList.add('v4-msg-burned');
       div.dataset.burned = 'true';
@@ -5631,72 +6617,16 @@ function addBubble(opts) {
   }
 
   let objUrl = '';
-  if (opts.kind === 'voice') {
-    const wrapCard = document.createElement('div');
-    wrapCard.className = 'v4-voice-card';
-    const head = document.createElement('div');
-    head.className = 'v4-voice-head';
-    const lbl = document.createElement('span');
-    lbl.textContent = 'Voice note (' + fmtDur(opts.durationMs || 1000) + ')';
-    const mime = opts.mime || 'audio/wav';
-    const blob = new Blob([opts.bytes], { type: mime });
-    objUrl = trackObjectUrl(URL.createObjectURL(blob));
-    const saveLink = document.createElement('a');
-    saveLink.className = 'v4-file-link';
-    saveLink.href = objUrl;
-    saveLink.download = opts.fileName || ('voice-note.' + extForAudioMime(mime));
-    saveLink.textContent = 'Save';
-    saveLink.addEventListener('click', (e) => e.stopPropagation());
-    head.appendChild(lbl);
-    head.appendChild(saveLink);
-    wrapCard.appendChild(head);
-
-    const audio = document.createElement('audio');
-    audio.controls = true;
-    audio.setAttribute('playsinline', '');
-    audio.preload = 'metadata';
-    audio.src = objUrl;
-    audio.addEventListener('click', (e) => e.stopPropagation());
-    wrapCard.appendChild(audio);
-    div.appendChild(wrapCard);
-    scheduleBurn(div, opts.ttlSec || 0, ttlSpan, opts.bytes, objUrl);
-  } else if (opts.kind === 'file') {
-    const card = document.createElement('div');
-    card.className = 'v4-file-card';
-    const mime = opts.mime || 'application/octet-stream';
-    const blob = new Blob([opts.bytes], { type: mime });
-    objUrl = trackObjectUrl(URL.createObjectURL(blob));
-    const isSafeImage = /^image\/(png|jpeg|jpg|webp|gif|avif|bmp)$/i.test(mime);
-    if (isSafeImage) {
-      const img = document.createElement('img');
-      img.className = 'chat-img-preview';
-      img.src = objUrl;
-      img.alt = opts.fileName || 'Encrypted image';
-      img.loading = 'lazy';
-      card.appendChild(img);
-    }
-    const row = document.createElement('div');
-    row.className = 'v4-file-row';
-    const info = document.createElement('span');
-    info.className = 'v4-file-info';
-    info.textContent = (opts.fileName || 'file') + ' (' + fmtBytes(opts.bytes.length) + ')';
-    const a = document.createElement('a');
-    a.className = 'v4-file-link';
-    a.href = objUrl;
-    a.download = opts.fileName || 'file.bin';
-    a.textContent = 'Save';
-    a.addEventListener('click', (e) => e.stopPropagation());
-    row.appendChild(info);
-    row.appendChild(a);
-    card.appendChild(row);
-    div.appendChild(card);
-    scheduleBurn(div, opts.ttlSec || 0, ttlSpan, opts.bytes, objUrl);
+  if (opts.kind === 'voice' || opts.kind === 'file') {
+    const entry = registerVaultEntry(msgId, opts);
+    renderVaultBubble(div, entry);
+    scheduleBurn(div, opts.ttlSec || 0, ttlSpan, opts.bytes, '', entry.fileId);
   } else {
     const body = document.createElement('div');
     body.className = 'v4-msg-body';
     body.textContent = String(opts.text || '');
     div.appendChild(body);
-    scheduleBurn(div, opts.ttlSec || 0, ttlSpan, null, '');
+    scheduleBurn(div, opts.ttlSec || 0, ttlSpan, null, '', '');
   }
 
   const reactRow = document.createElement('div');
@@ -5768,7 +6698,7 @@ function addBubble(opts) {
   };
   actHint.addEventListener('click', toggleQuick);
   div.addEventListener('click', (e) => {
-    if (e.target && e.target.closest && e.target.closest('a, audio, .msg-reply-quote, .msg-act-hint')) return;
+    if (e.target && e.target.closest && e.target.closest('a, audio, video, button, canvas, .vault-media-shell, .vault-req-bar, .msg-reply-quote, .msg-act-hint')) return;
     toggleQuick(e);
   });
 
@@ -5905,6 +6835,22 @@ function handleLiveObj(obj, meta) {
     applyLiveLock(false);
   } else if (obj.t === 'nuke') {
     applyLiveBurn('Peer burned the room', false);
+  } else if (obj.t === 'room-rules') {
+    handleIncomingRoomRules(obj.rules);
+  } else if (obj.t === 'rules-agreed') {
+    addSys('Peer agreed to room settings and joined.');
+    toast('Peer agreed to room settings.');
+  } else if (obj.t === 'rules-declined') {
+    addSys('Invited peer declined room settings and left.');
+    toast('Peer declined room settings and left.');
+  } else if (obj.t === 'dl-req') {
+    handleIncomingDlReq(obj);
+  } else if (obj.t === 'dl-res') {
+    handleIncomingDlRes(obj);
+  } else if (obj.t === 'dl-used') {
+    handleIncomingDlUsed(obj);
+  } else if (obj.t === 'capture-alert') {
+    handleIncomingCaptureAlert(obj);
   }
 }
 
@@ -5926,10 +6872,14 @@ function maybeUnlock() {
   liveNuked = false;
   peerOnline = Boolean(dc && dc.readyState === 'open');
   transportLabel = 'P2P Direct';
+  enterRoomWithRole(role === 'offer' ? 'host' : 'peer');
   setPhase('live');
   for (const t of pendingFrames) addBubble({ mine: false, kind: 'text', text: t, ttlSec: 0 });
   pendingFrames = [];
   updateLiveChrome();
+  if (roomRole === 'host') {
+    sendHostRulesIfNeeded(false);
+  }
   if (el.chatInput && !el.chatInput.disabled) el.chatInput.focus();
 }
 
@@ -6301,10 +7251,1074 @@ function toggleVoiceRecording() {
   else startVoiceRecording();
 }
 
+// ---- v3.6.0 room rules, peer agreement, preview-only vault & shield ----
+function getShortSid() {
+  if (sasText) return sasText.replace(/\s+/g, '').slice(0, 6).toUpperCase();
+  if (sid) return sid.slice(0, 6).toUpperCase();
+  return 'LIVE';
+}
+
+function sanitizeRoomRules(raw) {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const ttlNum = Number(r.defaultTtl);
+  return {
+    previewOnly: r.previewOnly !== undefined ? Boolean(r.previewOnly) : true,
+    screenshotShield: r.screenshotShield === 'silent' ? 'silent' : 'alert',
+    defaultTtl: VALID_RULE_TTLS.has(ttlNum) ? ttlNum : 0,
+    note: String(r.note || '').replace(/\s+/g, ' ').trim().slice(0, 160)
+  };
+}
+
+function readHostRoomRules() {
+  return sanitizeRoomRules({
+    previewOnly: el.rulePreviewOnly ? el.rulePreviewOnly.checked : true,
+    screenshotShield: el.ruleScreenshotShield ? el.ruleScreenshotShield.value : 'alert',
+    defaultTtl: el.ruleDefaultTtl ? Number(el.ruleDefaultTtl.value) : 0,
+    note: el.ruleHostNote ? el.ruleHostNote.value : ''
+  });
+}
+
+function fmtTtlShort(sec) {
+  const s = Number(sec) || 0;
+  if (s <= 0) return 'Off';
+  return s >= 60 ? (s / 60) + 'm' : s + 's';
+}
+
+function updateHostRulesBadge() {
+  if (!el.hostRulesBadge) return;
+  const r = readHostRoomRules();
+  const parts = [
+    r.previewOnly ? 'Preview-only' : 'Direct save',
+    r.screenshotShield === 'alert' ? 'Alert' : 'Silent'
+  ];
+  if (r.defaultTtl > 0) parts.push(fmtTtlShort(r.defaultTtl));
+  el.hostRulesBadge.textContent = parts.join(' \u00b7 ');
+}
+
+function syncHostRulesVisibility() {
+  if (!el.hostRulesPanel) return;
+  const activeTab = document.querySelector('.mode-tab[aria-selected="true"]');
+  const m = activeTab ? activeTab.dataset.mode : 'relay';
+  const show = m === 'relay' || (m === 'direct' && role_ui === 'host');
+  el.hostRulesPanel.hidden = !show;
+}
+
+function syncTtlSelectToValue(ttl) {
+  activeTtl = VALID_RULE_TTLS.has(Number(ttl)) ? Number(ttl) : 0;
+  if (el.v4TtlSelect) el.v4TtlSelect.value = String(activeTtl);
+}
+
+function enterRoomWithRole(nextRole) {
+  roomRole = nextRole === 'peer' ? 'peer' : 'host';
+  if (roomRole === 'host') {
+    activeRoomRules = readHostRoomRules();
+    syncTtlSelectToValue(activeRoomRules.defaultTtl);
+    awaitingRulesAgreement = false;
+    peerAgreedRules = true;
+    pendingRulesSend = true;
+  } else {
+    activeRoomRules = lastReceivedRoomRules ? { ...lastReceivedRoomRules } : { ...DEFAULT_ROOM_RULES };
+    syncTtlSelectToValue(activeRoomRules.defaultTtl);
+    peerAgreedRules = false;
+    awaitingRulesAgreement = true;
+    pendingRulesSend = false;
+    openRoomAgreementModal(activeRoomRules);
+  }
+}
+
+function sendHostRulesIfNeeded(force) {
+  if (roomRole !== 'host') return;
+  if (!force && !pendingRulesSend) return;
+  if (liveLocked || liveNuked) return;
+  const canSend = v4Transport ? Boolean(peerOnline) : Boolean(dc && dc.readyState === 'open' && ckS);
+  if (!canSend) {
+    pendingRulesSend = true;
+    return;
+  }
+  pendingRulesSend = false;
+  sendLiveObj({ t: 'room-rules', rules: { ...activeRoomRules } }, 1, 0).catch(() => {
+    pendingRulesSend = true;
+  });
+}
+
+function renderRulesItemsInto(listEl, rules) {
+  if (!listEl) return;
+  listEl.textContent = '';
+  const items = [
+    {
+      text: rules.previewOnly
+        ? 'Files & media are preview-only (downloads need sender approval)'
+        : 'Direct file saving allowed',
+      muted: !rules.previewOnly
+    },
+    {
+      text: rules.screenshotShield === 'alert'
+        ? 'Room screenshot shield & capture alerts active'
+        : 'Room screenshot shield active (silent mode)',
+      muted: false
+    },
+    {
+      text: 'Default auto-burn: ' + fmtTtlShort(rules.defaultTtl),
+      muted: rules.defaultTtl === 0
+    }
+  ];
+  for (const item of items) {
+    const li = document.createElement('li');
+    if (item.muted) li.className = 'is-muted';
+    li.textContent = item.text;
+    listEl.appendChild(li);
+  }
+}
+
+function openRoomAgreementModal(rules) {
+  if (!el.roomAgreementModal) return;
+  renderRulesItemsInto(el.roomAgreementList, rules);
+  if (el.roomAgreementNote) {
+    if (rules.note) {
+      el.roomAgreementNote.textContent = '"' + rules.note + '"';
+      el.roomAgreementNote.hidden = false;
+    } else {
+      el.roomAgreementNote.textContent = '';
+      el.roomAgreementNote.hidden = true;
+    }
+  }
+  el.roomAgreementModal.hidden = false;
+}
+
+function handleIncomingRoomRules(rawRules) {
+  const next = sanitizeRoomRules(rawRules);
+  lastReceivedRoomRules = { ...next };
+  activeRoomRules = next;
+  syncTtlSelectToValue(next.defaultTtl);
+  if (roomRole === 'peer' && !peerAgreedRules) {
+    awaitingRulesAgreement = true;
+    openRoomAgreementModal(activeRoomRules);
+    updateLiveChrome();
+  } else {
+    updateLiveChrome();
+    addSys('Host updated room settings.');
+  }
+}
+
+function agreeRoomRules() {
+  awaitingRulesAgreement = false;
+  peerAgreedRules = true;
+  syncTtlSelectToValue(activeRoomRules.defaultTtl);
+  if (el.roomAgreementModal) el.roomAgreementModal.hidden = true;
+  updateLiveChrome();
+  sendLiveObj({ t: 'rules-agreed' }, 1, 0).catch(() => {});
+  if (el.chatInput && !el.chatInput.disabled) el.chatInput.focus();
+}
+
+async function declineRoomRules() {
+  const sendP = sendLiveObj({ t: 'rules-declined' }, 1, 0).catch(() => {});
+  if (el.roomAgreementModal) el.roomAgreementModal.hidden = true;
+  awaitingRulesAgreement = false;
+  await Promise.race([sendP, new Promise((r) => setTimeout(r, 250))]);
+  resetSession('You declined the room settings and left.');
+}
+
+// ---- v3.6.0 Preview-Only RAM File Vault ----
+function classifyVaultType(mime, name) {
+  const m = String(mime || '').toLowerCase();
+  const n = String(name || '').toLowerCase();
+  if (/^image\/(png|jpeg|jpg|webp|gif|avif|bmp)$/i.test(m)) return 'image';
+  if (/^video\/(mp4|webm|ogg|quicktime)$/i.test(m)) return 'video';
+  if (/^audio\//i.test(m)) return 'audio';
+  if (m === 'application/pdf' || /\.pdf$/.test(n)) return 'pdf';
+  if (
+    m === 'image/svg+xml' ||
+    /^(text\/|application\/(json|xml|javascript|x-javascript|x-yaml|yaml|csv|markdown))/i.test(m) ||
+    /\.(md|markdown|csv|txt|log|json|xml|ya?ml|js|mjs|ts|py|rs|css|html?|svg|ini|toml|conf|sh)$/.test(n)
+  ) {
+    return 'text';
+  }
+  return 'binary';
+}
+
+function registerVaultEntry(fileId, opts) {
+  const mime = opts.mime || (opts.kind === 'voice' ? 'audio/wav' : 'application/octet-stream');
+  const name = opts.fileName || (opts.kind === 'voice' ? ('voice-note.' + extForAudioMime(mime)) : 'file.bin');
+  const previewType = opts.kind === 'voice' ? 'audio' : classifyVaultType(mime, name);
+  const entry = {
+    fileId,
+    mine: Boolean(opts.mine),
+    name,
+    mime,
+    kind: opts.kind === 'voice' ? 'voice' : 'file',
+    previewType,
+    bytes: opts.bytes,
+    durationMs: Number(opts.durationMs || 0),
+    downloadState: 'locked', // locked | requested | approved | denied | consumed
+    previewUrls: new Set(),
+    burned: false,
+    uiRefs: {}
+  };
+  fileVault.set(fileId, entry);
+  return entry;
+}
+
+function createVaultBlobUrl(entry, forModal) {
+  const url = URL.createObjectURL(new Blob([entry.bytes], { type: entry.mime }));
+  entry.previewUrls.add(url);
+  if (forModal) activePreviewTempUrls.push(url);
+  else trackObjectUrl(url);
+  return url;
+}
+
+function drawWatermarkOnCanvas(ctx, width, height) {
+  const wm = 'EPHEMERAL \u00b7 PREVIEW \u00b7 ' + getShortSid();
+  const fontSize = Math.max(10, Math.min(18, Math.round(Math.min(width, height) / 18)));
+  ctx.save();
+  ctx.font = '600 ' + fontSize + 'px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.translate(width / 2, height / 2);
+  ctx.rotate(-28 * Math.PI / 180);
+  const stepX = Math.max(160, wm.length * fontSize * 0.78);
+  const stepY = Math.max(70, fontSize * 4.2);
+  const span = Math.max(width, height) * 1.4;
+  for (let y = -span; y <= span; y += stepY) {
+    for (let x = -span; x <= span; x += stepX) {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+      ctx.fillText(wm, x + 1, y + 1);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+      ctx.fillText(wm, x, y);
+    }
+  }
+  ctx.restore();
+}
+
+async function renderWatermarkedCanvas(canvas, bytes, mime, maxDim, applyWatermark) {
+  const tmpUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const im = new Image();
+      const to = setTimeout(() => reject(new Error('img_timeout')), 5000);
+      im.onload = () => { clearTimeout(to); resolve(im); };
+      im.onerror = () => { clearTimeout(to); reject(new Error('img_decode')); };
+      im.src = tmpUrl;
+    });
+    const natW = img.naturalWidth || 1;
+    const natH = img.naturalHeight || 1;
+    const scale = Math.min(1, maxDim / Math.max(natW, natH));
+    const w = Math.max(1, Math.round(natW * scale));
+    const h = Math.max(1, Math.round(natH * scale));
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    if (applyWatermark) drawWatermarkOnCanvas(ctx, w, h);
+  } catch (_) {
+    // Silent fallback if browser cannot decode format
+  } finally {
+    try { URL.revokeObjectURL(tmpUrl); } catch (_) {}
+  }
+}
+
+function blockMediaCaptureEvents(node) {
+  node.addEventListener('contextmenu', (e) => { e.preventDefault(); });
+  node.addEventListener('dragstart', (e) => { e.preventDefault(); });
+}
+
+function triggerEphemeralDownload(entry) {
+  if (!entry || entry.burned || !entry.bytes) return;
+  const blobUrl = URL.createObjectURL(new Blob([entry.bytes], { type: entry.mime }));
+  const a = document.createElement('a');
+  a.href = blobUrl;
+  a.download = entry.name || 'file.bin';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => { try { URL.revokeObjectURL(blobUrl); } catch (_) {} }, 1500);
+  if (activeRoomRules.previewOnly && !entry.mine) {
+    entry.downloadState = 'consumed';
+    syncVaultUi(entry);
+    sendLiveObj({ t: 'dl-used', fileId: entry.fileId, name: entry.name }, 1, 0).catch(() => {});
+    toast('One-time download complete.');
+  }
+}
+
+function buildTypePillLabel(entry) {
+  if (entry.kind === 'voice') return 'VOICE';
+  if (entry.previewType === 'image') return 'IMAGE';
+  if (entry.previewType === 'video') return 'VIDEO';
+  if (entry.previewType === 'audio') return 'AUDIO';
+  if (entry.previewType === 'pdf') return 'PDF';
+  if (entry.previewType === 'text') return 'DOC';
+  const ext = (entry.name.split('.').pop() || '').toUpperCase().slice(0, 6);
+  return ext && ext !== entry.name.toUpperCase() ? ext : 'FILE';
+}
+
+function canOpenVaultPreview(entry) {
+  return entry.previewType === 'image' ||
+    entry.previewType === 'video' ||
+    entry.previewType === 'audio' ||
+    entry.previewType === 'text' ||
+    entry.previewType === 'pdf';
+}
+
+function renderVaultBubble(div, entry) {
+  const previewOnly = activeRoomRules.previewOnly;
+  const card = document.createElement('div');
+  card.className = entry.kind === 'voice' ? 'v4-voice-card' : 'v4-file-card';
+
+  if (entry.previewType === 'image') {
+    const shell = document.createElement('div');
+    shell.className = 'vault-media-shell';
+    const canvas = document.createElement('canvas');
+    canvas.className = 'vault-img-canvas';
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', entry.name || 'Encrypted image preview');
+    blockMediaCaptureEvents(canvas);
+    canvas.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openVaultPreview(entry.fileId);
+    });
+    shell.appendChild(canvas);
+    card.appendChild(shell);
+    renderWatermarkedCanvas(canvas, entry.bytes, entry.mime, 480, previewOnly);
+  } else if (entry.previewType === 'video') {
+    const shell = document.createElement('div');
+    shell.className = 'vault-media-shell';
+    const video = document.createElement('video');
+    video.className = 'vault-inline-video';
+    video.controls = true;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('preload', 'metadata');
+    if (previewOnly) {
+      video.setAttribute('controlsList', 'nodownload noplaybackrate noremoteplayback');
+      video.setAttribute('disablePictureInPicture', '');
+    }
+    video.src = createVaultBlobUrl(entry, false);
+    blockMediaCaptureEvents(video);
+    video.addEventListener('click', (e) => e.stopPropagation());
+    shell.appendChild(video);
+    if (previewOnly) {
+      const wm = document.createElement('div');
+      wm.className = 'vault-video-wm';
+      const span = document.createElement('span');
+      span.textContent = 'EPHEMERAL \u00b7 PREVIEW \u00b7 ' + getShortSid();
+      wm.appendChild(span);
+      shell.appendChild(wm);
+    }
+    card.appendChild(shell);
+  } else if (entry.previewType === 'audio') {
+    const head = document.createElement('div');
+    head.className = 'v4-voice-head';
+    const lbl = document.createElement('span');
+    lbl.textContent = entry.kind === 'voice'
+      ? ('Voice note (' + fmtDur(entry.durationMs || 1000) + ')')
+      : entry.name;
+    head.appendChild(lbl);
+    card.appendChild(head);
+
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.setAttribute('playsinline', '');
+    audio.preload = 'metadata';
+    if (previewOnly) {
+      audio.setAttribute('controlsList', 'nodownload noplaybackrate');
+    }
+    audio.src = createVaultBlobUrl(entry, false);
+    blockMediaCaptureEvents(audio);
+    audio.addEventListener('click', (e) => e.stopPropagation());
+    card.appendChild(audio);
+  } else {
+    const docCard = document.createElement('div');
+    docCard.className = 'vault-doc-card';
+    const pill = document.createElement('span');
+    pill.className = 'vault-doc-pill';
+    pill.textContent = buildTypePillLabel(entry);
+    const meta = document.createElement('div');
+    meta.className = 'vault-doc-meta';
+    const title = document.createElement('strong');
+    title.textContent = entry.name;
+    const sub = document.createElement('span');
+    const modeLabel = previewOnly ? 'Preview Only' : 'Direct Save';
+    const kindLabel = entry.previewType === 'pdf'
+      ? 'PDF Document'
+      : (entry.previewType === 'text' ? 'Document' : 'Protected');
+    sub.textContent = kindLabel + ' \u00b7 ' + modeLabel + ' \u00b7 ' + fmtBytes(entry.bytes.length);
+    meta.appendChild(title);
+    meta.appendChild(sub);
+    docCard.appendChild(pill);
+    docCard.appendChild(meta);
+    card.appendChild(docCard);
+  }
+
+  // Info row for image / video
+  if (entry.previewType === 'image' || entry.previewType === 'video') {
+    const infoRow = document.createElement('div');
+    infoRow.className = 'v4-file-row';
+    const info = document.createElement('span');
+    info.className = 'v4-file-info';
+    info.textContent = entry.name + ' (' + fmtBytes(entry.bytes.length) + ')';
+    infoRow.appendChild(info);
+    if (previewOnly && !entry.mine) {
+      const badge = document.createElement('span');
+      badge.className = 'vault-badge';
+      badge.textContent = 'Preview Only';
+      infoRow.appendChild(badge);
+    }
+    card.appendChild(infoRow);
+  }
+
+  // Action row (Preview + Permission/Download button)
+  const actRow = document.createElement('div');
+  actRow.className = 'vault-actions-row';
+
+  if (canOpenVaultPreview(entry)) {
+    const previewBtn = document.createElement('button');
+    previewBtn.type = 'button';
+    previewBtn.className = 'vault-act-btn';
+    previewBtn.textContent = 'Preview';
+    previewBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openVaultPreview(entry.fileId);
+    });
+    actRow.appendChild(previewBtn);
+  }
+
+  const dlBtn = document.createElement('button');
+  dlBtn.type = 'button';
+  dlBtn.className = 'vault-act-btn';
+  entry.uiRefs.dlBtn = dlBtn;
+  dlBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    onVaultActionClick(entry);
+  });
+  actRow.appendChild(dlBtn);
+
+  const statusBadge = document.createElement('span');
+  statusBadge.className = 'vault-badge';
+  statusBadge.hidden = true;
+  entry.uiRefs.statusBadge = statusBadge;
+  actRow.appendChild(statusBadge);
+
+  card.appendChild(actRow);
+
+  // Sender inline permission request bar
+  if (entry.mine) {
+    const reqBar = document.createElement('div');
+    reqBar.className = 'vault-req-bar';
+    reqBar.hidden = true;
+    const reqLabel = document.createElement('strong');
+    reqLabel.textContent = 'Peer requests 1x download for ' + entry.name;
+    const btnGrp = document.createElement('div');
+    btnGrp.className = 'vault-actions-row';
+    const allowBtn = document.createElement('button');
+    allowBtn.type = 'button';
+    allowBtn.className = 'vault-act-btn is-approved';
+    allowBtn.textContent = 'Allow Once';
+    allowBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sendDownloadDecision(entry.fileId, 'allow');
+    });
+    const denyBtn = document.createElement('button');
+    denyBtn.type = 'button';
+    denyBtn.className = 'vault-act-btn is-danger';
+    denyBtn.textContent = 'Deny';
+    denyBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sendDownloadDecision(entry.fileId, 'deny');
+    });
+    btnGrp.appendChild(allowBtn);
+    btnGrp.appendChild(denyBtn);
+    reqBar.appendChild(reqLabel);
+    reqBar.appendChild(btnGrp);
+    entry.uiRefs.reqBar = reqBar;
+    card.appendChild(reqBar);
+  }
+
+  div.appendChild(card);
+  syncVaultUi(entry);
+}
+
+function onVaultActionClick(entry) {
+  if (!entry || entry.burned) return;
+  if (!activeRoomRules.previewOnly) {
+    triggerEphemeralDownload(entry);
+    return;
+  }
+  if (entry.mine) {
+    if (entry.downloadState === 'approved') {
+      sendDownloadDecision(entry.fileId, 'revoke');
+    } else if (entry.downloadState !== 'consumed') {
+      sendDownloadDecision(entry.fileId, 'allow');
+    }
+    return;
+  }
+  // Receiver in preview-only mode
+  if (entry.downloadState === 'approved') {
+    triggerEphemeralDownload(entry);
+  } else if (entry.downloadState === 'locked' || entry.downloadState === 'denied') {
+    entry.downloadState = 'requested';
+    syncVaultUi(entry);
+    sendLiveObj({ t: 'dl-req', fileId: entry.fileId, name: entry.name }, 1, 0).catch(() => {
+      entry.downloadState = 'locked';
+      syncVaultUi(entry);
+      toast('Could not send download request.');
+    });
+    toast('Download request sent to sender.');
+  }
+}
+
+function syncVaultUi(entry) {
+  if (!entry || entry.burned) return;
+  const { dlBtn, statusBadge, reqBar } = entry.uiRefs || {};
+  const previewOnly = activeRoomRules.previewOnly;
+
+  if (dlBtn) {
+    dlBtn.classList.remove('is-approved', 'is-danger');
+    dlBtn.disabled = false;
+    dlBtn.hidden = false;
+
+    if (!previewOnly) {
+      dlBtn.textContent = 'Download';
+    } else if (entry.mine) {
+      if (entry.downloadState === 'approved') {
+        dlBtn.textContent = 'Revoke';
+        dlBtn.classList.add('is-danger');
+      } else if (entry.downloadState === 'consumed') {
+        dlBtn.hidden = true;
+      } else if (entry.downloadState === 'requested') {
+        dlBtn.hidden = true;
+      } else {
+        dlBtn.textContent = 'Allow 1x Download';
+      }
+    } else {
+      if (entry.downloadState === 'locked') {
+        dlBtn.textContent = 'Request Download';
+      } else if (entry.downloadState === 'requested') {
+        dlBtn.textContent = 'Requested...';
+        dlBtn.disabled = true;
+      } else if (entry.downloadState === 'approved') {
+        dlBtn.textContent = 'Download (1x Approved)';
+        dlBtn.classList.add('is-approved');
+      } else if (entry.downloadState === 'denied') {
+        dlBtn.textContent = 'Request Again';
+      } else if (entry.downloadState === 'consumed') {
+        dlBtn.textContent = 'Downloaded (1x used)';
+        dlBtn.disabled = true;
+      }
+    }
+  }
+
+  if (statusBadge) {
+    statusBadge.className = 'vault-badge';
+    if (previewOnly && entry.mine) {
+      if (entry.downloadState === 'approved') {
+        statusBadge.textContent = '1x Download Granted';
+        statusBadge.classList.add('is-approved');
+        statusBadge.hidden = false;
+      } else if (entry.downloadState === 'denied') {
+        statusBadge.textContent = 'Download Denied';
+        statusBadge.classList.add('is-denied');
+        statusBadge.hidden = false;
+      } else if (entry.downloadState === 'consumed') {
+        statusBadge.textContent = 'Peer downloaded (1x used)';
+        statusBadge.classList.add('is-approved');
+        statusBadge.hidden = false;
+      } else {
+        statusBadge.hidden = true;
+      }
+    } else if (previewOnly && !entry.mine) {
+      if (entry.downloadState === 'denied') {
+        statusBadge.textContent = 'Download declined';
+        statusBadge.classList.add('is-denied');
+        statusBadge.hidden = false;
+      } else {
+        statusBadge.hidden = true;
+      }
+    } else {
+      statusBadge.hidden = true;
+    }
+  }
+
+  if (reqBar) {
+    reqBar.hidden = !(previewOnly && entry.mine && entry.downloadState === 'requested');
+  }
+
+  if (activePreviewFileId === entry.fileId) {
+    syncPreviewModalAction(entry);
+  }
+}
+
+function syncPreviewModalAction(entry) {
+  if (!el.vaultPreviewAction) return;
+  if (!entry || entry.burned) {
+    el.vaultPreviewAction.hidden = true;
+    return;
+  }
+  el.vaultPreviewAction.hidden = false;
+  el.vaultPreviewAction.classList.remove('is-approved', 'is-danger');
+  el.vaultPreviewAction.disabled = false;
+  if (!activeRoomRules.previewOnly) {
+    el.vaultPreviewAction.textContent = 'Download';
+  } else if (entry.mine) {
+    if (entry.downloadState === 'approved') {
+      el.vaultPreviewAction.textContent = 'Revoke 1x';
+      el.vaultPreviewAction.classList.add('is-danger');
+    } else if (entry.downloadState === 'consumed') {
+      el.vaultPreviewAction.textContent = '1x Used';
+      el.vaultPreviewAction.disabled = true;
+    } else {
+      el.vaultPreviewAction.textContent = 'Allow 1x Download';
+    }
+  } else {
+    if (entry.downloadState === 'locked' || entry.downloadState === 'denied') {
+      el.vaultPreviewAction.textContent = 'Request Download';
+    } else if (entry.downloadState === 'requested') {
+      el.vaultPreviewAction.textContent = 'Requested...';
+      el.vaultPreviewAction.disabled = true;
+    } else if (entry.downloadState === 'approved') {
+      el.vaultPreviewAction.textContent = 'Download (1x Approved)';
+      el.vaultPreviewAction.classList.add('is-approved');
+    } else if (entry.downloadState === 'consumed') {
+      el.vaultPreviewAction.textContent = 'Downloaded (1x used)';
+      el.vaultPreviewAction.disabled = true;
+    }
+  }
+}
+
+function showNextDlBanner() {
+  if (!el.dlRequestBanner || !el.dlRequestText) return;
+  while (dlRequestQueue.length > 0) {
+    const fid = dlRequestQueue[0];
+    const entry = fileVault.get(fid);
+    if (entry && !entry.burned && entry.mine && entry.downloadState === 'requested') {
+      pendingBannerFileId = fid;
+      el.dlRequestText.textContent = 'Peer requests 1x download for ' + entry.name;
+      el.dlRequestBanner.hidden = false;
+      return;
+    }
+    dlRequestQueue.shift();
+  }
+  pendingBannerFileId = '';
+  el.dlRequestBanner.hidden = true;
+}
+
+function dismissDlBanner(fileId) {
+  for (let i = dlRequestQueue.length - 1; i >= 0; i--) {
+    if (!fileId || dlRequestQueue[i] === fileId) dlRequestQueue.splice(i, 1);
+  }
+  if (!fileId || pendingBannerFileId === fileId) showNextDlBanner();
+}
+
+function handleIncomingDlReq(obj) {
+  const fileId = String(obj.fileId || '');
+  const entry = fileVault.get(fileId);
+  if (!entry || entry.burned || !entry.mine) {
+    addSys('Peer requested download for an unavailable file.');
+    return;
+  }
+  entry.downloadState = 'requested';
+  syncVaultUi(entry);
+  if (!dlRequestQueue.includes(fileId)) dlRequestQueue.push(fileId);
+  showNextDlBanner();
+  addSys('Peer requested 1x download for ' + entry.name + '.');
+  toast('Download request for ' + entry.name);
+}
+
+function sendDownloadDecision(fileId, decision) {
+  const entry = fileVault.get(fileId);
+  if (!entry || entry.burned || !entry.mine) return;
+  if (decision === 'allow') {
+    entry.downloadState = 'approved';
+    sendLiveObj({ t: 'dl-res', fileId, decision: 'allow', mode: 'once' }, 1, 0).catch(() => {});
+    addSys('Granted 1x download for ' + entry.name + '.');
+  } else if (decision === 'deny') {
+    entry.downloadState = 'denied';
+    sendLiveObj({ t: 'dl-res', fileId, decision: 'deny' }, 1, 0).catch(() => {});
+    addSys('Denied download request for ' + entry.name + '.');
+  } else if (decision === 'revoke') {
+    entry.downloadState = 'denied';
+    sendLiveObj({ t: 'dl-res', fileId, decision: 'revoke' }, 1, 0).catch(() => {});
+    addSys('Revoked download permission for ' + entry.name + '.');
+  }
+  dismissDlBanner(fileId);
+  syncVaultUi(entry);
+}
+
+function handleIncomingDlRes(obj) {
+  const fileId = String(obj.fileId || '');
+  const decision = String(obj.decision || '');
+  const entry = fileVault.get(fileId);
+  if (!entry || entry.burned || entry.mine) return;
+  if (decision === 'allow') {
+    entry.downloadState = 'approved';
+    toast('Sender approved 1x download for ' + entry.name + '.');
+  } else if (decision === 'deny') {
+    entry.downloadState = 'denied';
+    toast('Download declined for ' + entry.name + '.');
+  } else if (decision === 'revoke') {
+    entry.downloadState = 'denied';
+    toast('Download permission revoked for ' + entry.name + '.');
+  }
+  syncVaultUi(entry);
+}
+
+function handleIncomingDlUsed(obj) {
+  const fileId = String(obj.fileId || '');
+  const entry = fileVault.get(fileId);
+  const name = entry ? entry.name : String(obj.name || 'file');
+  if (entry && entry.mine) {
+    entry.downloadState = 'consumed';
+    syncVaultUi(entry);
+  }
+  addSys('Peer used 1x download permission for ' + name + '.');
+}
+
+function clearPreviewTempUrls(entry) {
+  for (const u of activePreviewTempUrls) {
+    try { URL.revokeObjectURL(u); } catch (_) {}
+    if (entry && entry.previewUrls) entry.previewUrls.delete(u);
+  }
+  activePreviewTempUrls = [];
+}
+
+function applyPreviewCanvasZoom() {
+  if (!el.vaultPreviewStage) return;
+  const c = el.vaultPreviewStage.querySelector('.vault-stage-canvas');
+  if (c && c.dataset.baseW) {
+    c.style.width = Math.round(Number(c.dataset.baseW) * activePreviewZoom) + 'px';
+    c.style.height = 'auto';
+  }
+  if (el.vaultZoomVal) el.vaultZoomVal.textContent = Math.round(activePreviewZoom * 100) + '%';
+}
+
+function openVaultPreview(fileId) {
+  const entry = fileVault.get(fileId);
+  if (!entry || entry.burned || !el.vaultPreviewModal || !el.vaultPreviewStage) return;
+  closeVaultPreview();
+  activePreviewFileId = fileId;
+  activePreviewZoom = 1;
+  refreshWatermarkLayers();
+
+  if (el.vaultPreviewName) el.vaultPreviewName.textContent = entry.name;
+  if (el.vaultPreviewType) el.vaultPreviewType.textContent = buildTypePillLabel(entry);
+  if (el.vaultPreviewSize) el.vaultPreviewSize.textContent = fmtBytes(entry.bytes.length);
+  if (el.vaultZoomGroup) el.vaultZoomGroup.hidden = entry.previewType !== 'image';
+  if (el.vaultPreviewFoot) { el.vaultPreviewFoot.hidden = true; el.vaultPreviewFoot.textContent = ''; }
+  el.vaultPreviewStage.textContent = '';
+
+  const previewOnly = activeRoomRules.previewOnly;
+
+  if (entry.previewType === 'image') {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'vault-stage-canvas';
+    blockMediaCaptureEvents(canvas);
+    el.vaultPreviewStage.appendChild(canvas);
+    renderWatermarkedCanvas(canvas, entry.bytes, entry.mime, 1600, previewOnly).then(() => {
+      const fitW = Math.min(canvas.width, Math.max(240, window.innerWidth - 48));
+      canvas.dataset.baseW = String(fitW);
+      applyPreviewCanvasZoom();
+    });
+  } else if (entry.previewType === 'video') {
+    const wrap = document.createElement('div');
+    wrap.className = 'vault-media-shell';
+    wrap.style.maxWidth = '100%';
+    wrap.style.maxHeight = '100%';
+    const video = document.createElement('video');
+    video.className = 'vault-stage-video';
+    video.controls = true;
+    video.setAttribute('playsinline', '');
+    if (previewOnly) {
+      video.setAttribute('controlsList', 'nodownload noplaybackrate noremoteplayback');
+      video.setAttribute('disablePictureInPicture', '');
+    }
+    video.src = createVaultBlobUrl(entry, true);
+    blockMediaCaptureEvents(video);
+    wrap.appendChild(video);
+    if (previewOnly) {
+      const wm = document.createElement('div');
+      wm.className = 'vault-video-wm';
+      const span = document.createElement('span');
+      span.textContent = 'EPHEMERAL \u00b7 PREVIEW \u00b7 ' + getShortSid();
+      wm.appendChild(span);
+      wrap.appendChild(wm);
+    }
+    el.vaultPreviewStage.appendChild(wrap);
+  } else if (entry.previewType === 'audio') {
+    const box = document.createElement('div');
+    box.className = 'vault-stage-audio-box';
+    const title = document.createElement('strong');
+    title.textContent = entry.name;
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.setAttribute('playsinline', '');
+    if (previewOnly) audio.setAttribute('controlsList', 'nodownload noplaybackrate');
+    audio.src = createVaultBlobUrl(entry, true);
+    blockMediaCaptureEvents(audio);
+    box.appendChild(title);
+    box.appendChild(audio);
+    el.vaultPreviewStage.appendChild(box);
+  } else if (entry.previewType === 'text') {
+    const truncated = entry.bytes.length > TEXT_PREVIEW_CAP;
+    const slice = truncated ? entry.bytes.subarray(0, TEXT_PREVIEW_CAP) : entry.bytes;
+    const pre = document.createElement('pre');
+    pre.className = 'vault-text-pane';
+    pre.textContent = TD.decode(slice);
+    blockMediaCaptureEvents(pre);
+    el.vaultPreviewStage.appendChild(pre);
+    if (truncated && el.vaultPreviewFoot) {
+      el.vaultPreviewFoot.textContent = 'Showing first 500 KB of ' + fmtBytes(entry.bytes.length) + ' (read-only plain text preview).';
+      el.vaultPreviewFoot.hidden = false;
+    }
+  } else if (entry.previewType === 'pdf') {
+    const wrap = document.createElement('div');
+    wrap.className = 'vault-pdf-wrap';
+    const iframe = document.createElement('iframe');
+    iframe.className = 'vault-pdf-frame';
+    iframe.title = entry.name;
+    iframe.setAttribute('referrerpolicy', 'no-referrer');
+    iframe.src = createVaultBlobUrl(entry, true) + '#toolbar=0&navpanes=0';
+    wrap.appendChild(iframe);
+    if (previewOnly) {
+      const wm = document.createElement('div');
+      wm.className = 'vault-video-wm';
+      const span = document.createElement('span');
+      span.textContent = 'EPHEMERAL \u00b7 PREVIEW \u00b7 ' + getShortSid();
+      wm.appendChild(span);
+      wrap.appendChild(wm);
+    }
+    el.vaultPreviewStage.appendChild(wrap);
+    if (el.vaultPreviewFoot) {
+      el.vaultPreviewFoot.textContent = 'Mobile browsers with limited inline PDF support can request a 1x download from the sender.';
+      el.vaultPreviewFoot.hidden = false;
+    }
+  }
+
+  syncPreviewModalAction(entry);
+  el.vaultPreviewModal.hidden = false;
+}
+
+function closeVaultPreview() {
+  if (!el.vaultPreviewModal) return;
+  const entry = activePreviewFileId ? fileVault.get(activePreviewFileId) : null;
+  if (el.vaultPreviewStage) {
+    el.vaultPreviewStage.querySelectorAll('video, audio').forEach((m) => {
+      try { m.pause(); m.removeAttribute('src'); m.load(); } catch (_) {}
+    });
+    el.vaultPreviewStage.textContent = '';
+  }
+  clearPreviewTempUrls(entry);
+  activePreviewFileId = '';
+  el.vaultPreviewModal.hidden = true;
+}
+
+function purgeVaultEntry(fileId) {
+  const entry = fileVault.get(fileId);
+  if (!entry || entry.burned) return;
+  entry.burned = true;
+  if (activePreviewFileId === fileId) closeVaultPreview();
+  try { if (entry.bytes && entry.bytes.fill) entry.bytes.fill(0); } catch (_) {}
+  for (const u of entry.previewUrls) {
+    try { URL.revokeObjectURL(u); } catch (_) {}
+  }
+  entry.previewUrls.clear();
+  fileVault.delete(fileId);
+  dismissDlBanner(fileId);
+}
+
+// ---- v3.6.0 Room-Scoped Screenshot Protection Shield ----
+function buildWatermarkDataUri(label) {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="140">' +
+    '<text x="130" y="70" transform="rotate(-24 130 70)" text-anchor="middle" ' +
+    'font-family="monospace" font-size="11" font-weight="700" fill="#9fb0c2" letter-spacing="1.2">' +
+    label + '</text></svg>';
+  return 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+}
+
+function refreshWatermarkLayers() {
+  const label = 'EPHEMERAL \u00b7 ' + getShortSid();
+  if (label === lastShieldWatermarkKey) return;
+  lastShieldWatermarkKey = label;
+  const bg = buildWatermarkDataUri(label);
+  if (el.roomWatermarkLayer) el.roomWatermarkLayer.style.backgroundImage = bg;
+  if (el.vaultWatermarkLayer) el.vaultWatermarkLayer.style.backgroundImage = bg;
+}
+
+function pauseActiveRoomMedia() {
+  document.querySelectorAll('#stageLive video, #stageLive audio, #vaultPreviewModal video, #vaultPreviewModal audio').forEach((m) => {
+    try { m.pause(); } catch (_) {}
+  });
+}
+
+function showPrivacyCurtain(reason, holdLock) {
+  if (!shieldActive || !el.roomPrivacyCurtain) return;
+  pauseActiveRoomMedia();
+  if (holdLock) shieldHoldLocked = true;
+  if (el.curtainReason) el.curtainReason.textContent = reason || 'Focus left the encrypted room.';
+  if (el.btnCurtainReturn) el.btnCurtainReturn.hidden = !shieldHoldLocked;
+  el.roomPrivacyCurtain.hidden = false;
+}
+
+function hidePrivacyCurtain(force) {
+  if (!el.roomPrivacyCurtain) return;
+  if (shieldHoldLocked && !force) return;
+  if (force) shieldHoldLocked = false;
+  el.roomPrivacyCurtain.hidden = true;
+  if (el.btnCurtainReturn) el.btnCurtainReturn.hidden = true;
+}
+
+function recordShieldEvent(reason) {
+  shieldEventCount += 1;
+  shieldEvents.push({ ts: Date.now(), reason });
+  if (shieldEvents.length > 20) shieldEvents.shift();
+  updateLiveChrome();
+}
+
+function engageCaptureDefense(reason, eventType) {
+  if (!shieldActive) return;
+  const now = Date.now();
+  const isDupKeyup = eventType === 'keyup' && reason === lastLocalShieldReason && (now - lastLocalShieldAt < 600);
+  showPrivacyCurtain('Protected: ' + reason, true);
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText('').catch(() => {});
+    }
+  } catch (_) {}
+  if (!isDupKeyup) {
+    lastLocalShieldAt = now;
+    lastLocalShieldReason = reason;
+    recordShieldEvent(reason);
+    toast('Capture or save shortcut blocked.');
+  }
+  if (activeRoomRules.screenshotShield === 'alert' && (now - lastCaptureAlertAt > 2500)) {
+    lastCaptureAlertAt = now;
+    if (isLiveReady()) {
+      sendLiveObj({ t: 'capture-alert', reason }, 1, 0).catch(() => {});
+    }
+  }
+}
+
+function handleIncomingCaptureAlert(obj) {
+  const reason = String((obj && obj.reason) || 'capture shortcut').slice(0, 64);
+  peerAlertCount += 1;
+  addSys('Security alert: Peer triggered a screenshot or save shortcut (' + reason + ').');
+  toast('Security alert: Peer triggered ' + reason + '.');
+}
+
+function detectCaptureShortcut(e) {
+  if (e.key === 'PrintScreen' || e.code === 'PrintScreen') return 'PrintScreen';
+  const k = String(e.key || '').toLowerCase();
+  if (e.metaKey && e.shiftKey && ['3', '4', '5', '6'].includes(k)) return 'Meta+Shift+' + k;
+  if (e.metaKey && e.shiftKey && k === 's') return 'Meta+Shift+S';
+  if (e.ctrlKey && e.shiftKey && k === 's') return 'Ctrl+Shift+S';
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && k === 'p') return 'Print';
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && k === 's') return 'Save';
+  return '';
+}
+
+function onShieldVisibility() {
+  if (!shieldActive) return;
+  if (document.hidden) showPrivacyCurtain('Tab hidden or switched away.', false);
+  else hidePrivacyCurtain(false);
+}
+
+function onShieldBlur() {
+  if (!shieldActive) return;
+  showPrivacyCurtain('Window lost focus.', false);
+}
+
+function onShieldFocus() {
+  if (!shieldActive) return;
+  if (!document.hidden) hidePrivacyCurtain(false);
+}
+
+function onShieldPageHide() {
+  if (!shieldActive) return;
+  showPrivacyCurtain('Page hidden.', false);
+}
+
+function onShieldKeyEvent(e) {
+  if (!shieldActive) return;
+  const reason = detectCaptureShortcut(e);
+  if (!reason) return;
+  e.preventDefault();
+  e.stopPropagation();
+  engageCaptureDefense(reason, e.type);
+}
+
+function isProtectedSurfaceTarget(target) {
+  if (!target || !target.closest) return false;
+  if (target.closest('#chatInput')) return false;
+  return Boolean(target.closest('#stageLive') || target.closest('#vaultPreviewModal'));
+}
+
+function onShieldContextMenu(e) {
+  if (!shieldActive) return;
+  if (isProtectedSurfaceTarget(e.target)) e.preventDefault();
+}
+
+function onShieldDragStart(e) {
+  if (!shieldActive) return;
+  if (isProtectedSurfaceTarget(e.target)) e.preventDefault();
+}
+
+function syncRoomShield() {
+  if (typeof document === 'undefined' || !document.body) return;
+  const shouldBeActive = phase === 'live' && !liveNuked;
+  if (shouldBeActive) {
+    lastShieldWatermarkKey = '';
+    refreshWatermarkLayers();
+  }
+  if (shouldBeActive === shieldActive) return;
+  shieldActive = shouldBeActive;
+  document.body.classList.toggle('room-shield-active', shieldActive);
+  if (shieldActive) {
+    document.addEventListener('visibilitychange', onShieldVisibility);
+    window.addEventListener('blur', onShieldBlur);
+    window.addEventListener('focus', onShieldFocus);
+    window.addEventListener('pagehide', onShieldPageHide);
+    document.addEventListener('keydown', onShieldKeyEvent, true);
+    document.addEventListener('keyup', onShieldKeyEvent, true);
+    document.addEventListener('contextmenu', onShieldContextMenu, true);
+    document.addEventListener('dragstart', onShieldDragStart, true);
+  } else {
+    document.removeEventListener('visibilitychange', onShieldVisibility);
+    window.removeEventListener('blur', onShieldBlur);
+    window.removeEventListener('focus', onShieldFocus);
+    window.removeEventListener('pagehide', onShieldPageHide);
+    document.removeEventListener('keydown', onShieldKeyEvent, true);
+    document.removeEventListener('keyup', onShieldKeyEvent, true);
+    document.removeEventListener('contextmenu', onShieldContextMenu, true);
+    document.removeEventListener('dragstart', onShieldDragStart, true);
+    hidePrivacyCurtain(true);
+    if (el.shieldModal) el.shieldModal.hidden = true;
+    closeVaultPreview();
+  }
+}
+
+function openShieldModal() {
+  if (!el.shieldModal) return;
+  if (el.shieldLocalCount) el.shieldLocalCount.textContent = String(shieldEventCount);
+  if (el.shieldPeerCount) el.shieldPeerCount.textContent = String(peerAlertCount);
+  if (el.shieldVaultCount) el.shieldVaultCount.textContent = String(fileVault.size);
+  if (el.shieldRulesSummary) {
+    const lines = [
+      'Vault: ' + (activeRoomRules.previewOnly ? 'Preview-only (1x request)' : 'Direct download allowed'),
+      'Shield: ' + (activeRoomRules.screenshotShield === 'alert' ? 'Curtain + peer alert' : 'Curtain (silent)'),
+      'Auto-burn: ' + fmtTtlShort(activeRoomRules.defaultTtl)
+    ];
+    if (activeRoomRules.note) lines.push('Note: ' + activeRoomRules.note);
+    el.shieldRulesSummary.textContent = lines.join('\n');
+    el.shieldRulesSummary.style.whiteSpace = 'pre-wrap';
+  }
+  el.shieldModal.hidden = false;
+}
+
 // ---- direct flow ----
 async function createInvite() {
   try {
     v4Transport = null;
+    role = 'offer';
     ended = false;
     liveLocked = false;
     liveNuked = false;
@@ -6355,6 +8369,7 @@ async function acceptReply() {
 async function createReply() {
   try {
     v4Transport = null;
+    role = 'join';
     ended = false;
     liveLocked = false;
     liveNuked = false;
@@ -6405,6 +8420,7 @@ function resolveRelayUrl() {
 async function relayCreate() {
   try {
     v4Transport = null;
+    role = 'offer';
     ended = false;
     liveLocked = false;
     liveNuked = false;
@@ -6482,6 +8498,7 @@ function stopPoll() {
 async function relayJoin() {
   try {
     v4Transport = null;
+    role = 'join';
     relayUrl = resolveRelayUrl();
     const mat = await roomKeymat(el.relayRoomIn.value);
     relaySlot = mat.slot;
@@ -6495,6 +8512,7 @@ async function relayJoin() {
 }
 
 async function relayJoinBySlot() {
+  role = 'join';
   ended = false;
   liveLocked = false;
   liveNuked = false;
@@ -6527,6 +8545,7 @@ async function relayJoinBySlot() {
 async function autoJoinFromEnv(env) {
   try {
     v4Transport = null;
+    role = 'join';
     ended = false;
     setMode('direct');
     setRole('join');
@@ -6585,6 +8604,14 @@ function applyLiveLock(byMe) {
 }
 
 function wipeVolatileMedia() {
+  closeVaultPreview();
+  for (const id of Array.from(fileVault.keys())) {
+    purgeVaultEntry(id);
+  }
+  fileVault.clear();
+  dlRequestQueue.length = 0;
+  pendingBannerFileId = '';
+  if (el.dlRequestBanner) el.dlRequestBanner.hidden = true;
   activeBurnTimers.forEach((id) => clearInterval(id));
   activeBurnTimers.clear();
   sessionObjectUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch (_) {} });
@@ -6623,6 +8650,10 @@ function applyLiveBurn(reason, notifyPeer) {
   if (el.emojiPickerBar) el.emojiPickerBar.hidden = true;
   if (el.btnEmojiPicker) el.btnEmojiPicker.setAttribute('aria-expanded', 'false');
   if (el.safetyModal) el.safetyModal.hidden = true;
+  if (el.roomAgreementModal) el.roomAgreementModal.hidden = true;
+  if (el.shieldModal) el.shieldModal.hidden = true;
+  awaitingRulesAgreement = false;
+  lastReceivedRoomRules = null;
   if (el.chatInput) {
     el.chatInput.value = '';
     el.chatInput.style.height = '';
@@ -6633,6 +8664,7 @@ function applyLiveBurn(reason, notifyPeer) {
     el.v4NukeText.textContent = 'ROOM BURNED (' + reason + '). All keys, messages, and media wiped from RAM.';
   }
   if (phase !== 'live') setPhase('live');
+  syncRoomShield();
   updateLiveChrome();
   toast('Room burned. Volatile memory wiped.');
 
@@ -6691,6 +8723,20 @@ function resetSession(note) {
   rk = null; ckS = null; ckR = null;
   nS = 0; nR = 0; sendDir = 0; recvDir = 1;
   sasText = ''; localConfirmed = false; peerConfirmed = false; sasOkSent = false; unlocked = false;
+  activeRoomRules = { ...DEFAULT_ROOM_RULES };
+  roomRole = 'host';
+  awaitingRulesAgreement = false;
+  peerAgreedRules = false;
+  pendingRulesSend = false;
+  lastReceivedRoomRules = null;
+  shieldHoldLocked = false;
+  shieldEventCount = 0;
+  peerAlertCount = 0;
+  lastCaptureAlertAt = 0;
+  lastLocalShieldAt = 0;
+  lastLocalShieldReason = '';
+  shieldEvents = [];
+  syncTtlSelectToValue(0);
   pendingFrames = []; relaySlot = ''; relayWrapBytes = null; relayClean = ''; relayToken = '';
   lastOfferCode = ''; lastAnswerCode = ''; lastDirectLink = '';
   v3SendChain = Promise.resolve();
@@ -6703,6 +8749,8 @@ function resetSession(note) {
   if (el.emojiPickerBar) el.emojiPickerBar.hidden = true;
   if (el.btnEmojiPicker) el.btnEmojiPicker.setAttribute('aria-expanded', 'false');
   if (el.safetyModal) el.safetyModal.hidden = true;
+  if (el.roomAgreementModal) el.roomAgreementModal.hidden = true;
+  if (el.shieldModal) el.shieldModal.hidden = true;
   if (el.relayQrWrap) el.relayQrWrap.hidden = true;
   if (el.btnToggleRelayQr) {
     el.btnToggleRelayQr.setAttribute('aria-expanded', 'false');
@@ -6729,6 +8777,7 @@ function resetSession(note) {
   if (el.btnLock) el.btnLock.disabled = true;
   if (el.btnBurn) el.btnBurn.disabled = true;
   setPhase('forge');
+  syncHostRulesVisibility();
   if (note) toast(note);
 }
 
@@ -6832,6 +8881,7 @@ function setMode(mode) {
   document.querySelectorAll('.mode-pane').forEach((p) => {
     p.dataset.active = p.dataset.pane === m ? 'true' : 'false';
   });
+  syncHostRulesVisibility();
 }
 
 function setRole(r) {
@@ -6843,6 +8893,7 @@ function setRole(r) {
   const jp = document.getElementById('joinPane');
   if (hp) hp.hidden = r !== 'host';
   if (jp) jp.hidden = r !== 'join';
+  syncHostRulesVisibility();
 }
 
 function setRRole(r) {
@@ -6999,6 +9050,63 @@ function wireEvents() {
   if (el.btnShowManualCode) el.btnShowManualCode.addEventListener('click', () => setMode('direct'));
   if (el.btnShowManualCodeJoin) el.btnShowManualCodeJoin.addEventListener('click', () => setMode('direct'));
   if (el.btnBackToLink) el.btnBackToLink.addEventListener('click', () => setMode('relay'));
+
+  // Host Room Rules panel live badge
+  for (const rEl of [el.rulePreviewOnly, el.ruleScreenshotShield, el.ruleDefaultTtl, el.ruleHostNote]) {
+    if (rEl) {
+      rEl.addEventListener('change', updateHostRulesBadge);
+      rEl.addEventListener('input', updateHostRulesBadge);
+    }
+  }
+
+  // Peer Room Privacy Agreement modal
+  if (el.btnAgreeRules) el.btnAgreeRules.addEventListener('click', agreeRoomRules);
+  if (el.btnDeclineRules) el.btnDeclineRules.addEventListener('click', declineRoomRules);
+
+  // Room Screenshot Shield pill & modal + Privacy Curtain return button
+  if (el.v4ShieldPill) el.v4ShieldPill.addEventListener('click', openShieldModal);
+  if (el.shieldModalClose) el.shieldModalClose.addEventListener('click', () => { if (el.shieldModal) el.shieldModal.hidden = true; });
+  if (el.shieldModal) {
+    el.shieldModal.addEventListener('click', (e) => { if (e.target === el.shieldModal) el.shieldModal.hidden = true; });
+  }
+  if (el.btnCurtainReturn) el.btnCurtainReturn.addEventListener('click', () => hidePrivacyCurtain(true));
+
+  // Download Request top banner actions
+  if (el.dlReqAllowBtn) {
+    el.dlReqAllowBtn.addEventListener('click', () => {
+      if (pendingBannerFileId) sendDownloadDecision(pendingBannerFileId, 'allow');
+    });
+  }
+  if (el.dlReqDenyBtn) {
+    el.dlReqDenyBtn.addEventListener('click', () => {
+      if (pendingBannerFileId) sendDownloadDecision(pendingBannerFileId, 'deny');
+    });
+  }
+  if (el.dlReqDismissBtn) {
+    el.dlReqDismissBtn.addEventListener('click', () => dismissDlBanner(pendingBannerFileId));
+  }
+
+  // Protected File Vault Preview Modal controls
+  if (el.vaultPreviewClose) el.vaultPreviewClose.addEventListener('click', closeVaultPreview);
+  if (el.vaultZoomIn) {
+    el.vaultZoomIn.addEventListener('click', () => {
+      activePreviewZoom = Math.min(3, Math.round((activePreviewZoom + 0.25) * 100) / 100);
+      applyPreviewCanvasZoom();
+    });
+  }
+  if (el.vaultZoomOut) {
+    el.vaultZoomOut.addEventListener('click', () => {
+      activePreviewZoom = Math.max(0.5, Math.round((activePreviewZoom - 0.25) * 100) / 100);
+      applyPreviewCanvasZoom();
+    });
+  }
+  if (el.vaultPreviewAction) {
+    el.vaultPreviewAction.addEventListener('click', () => {
+      if (!activePreviewFileId) return;
+      const entry = fileVault.get(activePreviewFileId);
+      if (entry) onVaultActionClick(entry);
+    });
+  }
 
   // Compact Safety Number Modal & Pill
   if (el.v4VerifyPill) el.v4VerifyPill.addEventListener('click', openSafetyModal);
@@ -7172,12 +9280,23 @@ function wireEvents() {
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    if (el.vaultPreviewModal && !el.vaultPreviewModal.hidden) {
+      closeVaultPreview();
+      return;
+    }
+    if (el.shieldModal && !el.shieldModal.hidden) {
+      el.shieldModal.hidden = true;
+      return;
+    }
     if (el.safetyModal && !el.safetyModal.hidden) {
       el.safetyModal.hidden = true;
       return;
     }
     if (el.v4QrModal && !el.v4QrModal.hidden) {
       el.v4QrModal.hidden = true;
+      return;
+    }
+    if (el.roomAgreementModal && !el.roomAgreementModal.hidden) {
       return;
     }
     const now = Date.now();
@@ -7424,16 +9543,26 @@ window.__ephBridge = {
         sasText = await sasFrom(th);
       } catch (_) {}
     }
+    const r = String(adapter.role || '').toLowerCase();
+    const isPeer = r === 'peer' || r === 'b' || r === 'join';
+    enterRoomWithRole(isPeer ? 'peer' : 'host');
     setPhase('live');
     updateLiveChrome();
+    if (!isPeer) {
+      sendHostRulesIfNeeded(false);
+    }
     if (el.chatInput && !el.chatInput.disabled) el.chatInput.focus();
   },
   updateV4Status(patch) {
     if (!v4Transport) return;
+    const wasOnline = peerOnline;
     if (patch.peerOnline !== undefined) peerOnline = Boolean(patch.peerOnline);
     if (patch.peerTyping !== undefined) peerTyping = Boolean(patch.peerTyping);
     if (patch.transportLabel !== undefined) transportLabel = String(patch.transportLabel);
     if (patch.locked) liveLocked = true;
+    if (!wasOnline && peerOnline && roomRole === 'host' && pendingRulesSend) {
+      sendHostRulesIfNeeded(false);
+    }
     updateLiveChrome();
   },
   receiveV4Obj(obj, meta) {
@@ -7452,7 +9581,17 @@ window.__ephBridge = {
   setRRole,
   getPhase: () => phase,
   isV4Active: () => Boolean(v4Transport),
-  getActiveTtl: () => activeTtl
+  getActiveTtl: () => activeTtl,
+  getRoomRules: () => ({ ...activeRoomRules }),
+  isShieldActive: () => shieldActive,
+  getVaultCount: () => fileVault.size,
+  isAwaitingAgreement: () => awaitingRulesAgreement,
+  getShieldTelemetry: () => ({
+    active: shieldActive,
+    holdLocked: shieldHoldLocked,
+    eventCount: shieldEventCount,
+    peerAlerts: peerAlertCount
+  })
 };
 
 // ---- updates (only ever started by a click) ----
@@ -7534,6 +9673,8 @@ async function boot() {
     el.relayUrl.value = (qs.get('signal') || qs.get('relay') || DEFAULT_RELAY_URL).trim();
   }
   if (el.buildShaStamp) el.buildShaStamp.textContent = APP_BUILD_SHA256;
+  updateHostRulesBadge();
+  syncHostRulesVisibility();
   setPhase('forge');
   syncVisualViewport();
   if (el.btnLock) el.btnLock.disabled = true;
