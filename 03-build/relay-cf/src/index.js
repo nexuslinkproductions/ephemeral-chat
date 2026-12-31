@@ -78,9 +78,10 @@ function newToken() {
 }
 
 function ctEq(a, b) {
-  if (typeof a !== "string" || typeof b !== "string" || !a || !b || a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  if (typeof a !== "string" || typeof b !== "string" || !a || !b) return false;
+  const len = Math.max(a.length, b.length);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < len; i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
   return diff === 0;
 }
 
@@ -661,7 +662,7 @@ export class EphemeralRoomRelay extends DurableObject {
 
     if (msgType === "lock") {
       const tok = typeof msg.token === "string" ? msg.token : "";
-      const allowed = tok ? tokenMatchesRoom(room, tok) : true;
+      const allowed = tok.length > 0 && tokenMatchesRoom(room, tok);
       if (!allowed) {
         safeWsSend(ws, JSON.stringify({ type: "error", error: "unauthorized" }));
         return;
@@ -676,7 +677,7 @@ export class EphemeralRoomRelay extends DurableObject {
       const target = validateSlot(msg.room) ? msg.room : joinedRoom;
       const targetRoom = this.rooms.get(target);
       const tok = typeof msg.token === "string" ? msg.token : "";
-      const allowed = !targetRoom || !tok || tokenMatchesRoom(targetRoom, tok);
+      const allowed = !!targetRoom && tok.length > 0 && tokenMatchesRoom(targetRoom, tok);
       if (!allowed) {
         safeWsSend(ws, JSON.stringify({ type: "error", error: "unauthorized" }));
         return;
