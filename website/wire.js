@@ -21,6 +21,11 @@
   const TAG_BYTES = 16;
   const SHOWN_BYTES = 48;
   const running = new Map();
+  const PRESETS = {
+    nda: "Signed NDA clause 4.2 approved. Rotate keys before 19:00 UTC.",
+    audit: "Audit key rotation window opens at 21:30 UTC.",
+    board: "Board memo: counsel review closes at 16:00 UTC."
+  };
 
   let key = null;
   let run = 0;
@@ -61,7 +66,10 @@
         return;
       }
       const solved = Math.floor(k * target.length);
-      el.textContent = target.slice(0, solved);
+      const scramble = target.slice(solved).replace(/[0-9a-f]/gi, function () {
+        return "0123456789abcdef".charAt(Math.floor(Math.random() * 16));
+      });
+      el.textContent = target.slice(0, solved) + scramble;
       running.set(el, requestAnimationFrame(frame));
     }
     running.set(el, requestAnimationFrame(frame));
@@ -74,6 +82,12 @@
     });
     sizeEl.textContent = "0 bytes";
     peerEl.textContent = "";
+  }
+
+  function markPreset(id) {
+    root.querySelectorAll("[data-wire-preset]").forEach(function (btn) {
+      btn.classList.toggle("is-active", btn.getAttribute("data-wire-preset") === id);
+    });
   }
 
   async function seal() {
@@ -99,9 +113,9 @@
       peerEl.textContent = "";
       sizeEl.textContent = sealed.length + " bytes";
       setState("sealing", "Encrypting");
-      reveal(cipherEl, body.length > SHOWN_BYTES ? shown + " ..." : shown, 220);
-      reveal(nonceEl, grouped(hex(nonce)), 180);
-      reveal(tagEl, grouped(hex(tag)), 220);
+      reveal(cipherEl, body.length > SHOWN_BYTES ? shown + " ..." : shown, 280);
+      reveal(nonceEl, grouped(hex(nonce)), 220);
+      reveal(tagEl, grouped(hex(tag)), 260);
 
       const opened = await crypto.subtle.decrypt({ name: "AES-GCM", iv: nonce }, activeKey, sealed);
       if (id !== run) return;
@@ -145,8 +159,20 @@
   }
 
   input.addEventListener("input", function () {
+    markPreset("");
     clearTimeout(debounce);
     debounce = setTimeout(seal, 140);
+  });
+
+  root.querySelectorAll("[data-wire-preset]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const id = btn.getAttribute("data-wire-preset");
+      const text = PRESETS[id];
+      if (!text) return;
+      input.value = text;
+      markPreset(id);
+      if (key) seal();
+    });
   });
 
   burnBtn.addEventListener("click", function () {
@@ -154,5 +180,6 @@
     else newKey();
   });
 
+  markPreset("nda");
   newKey();
 })();

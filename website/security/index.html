@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark" data-theme-mode="auto">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,17 +7,17 @@
 <meta name="color-scheme" content="dark light">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="X25519 browser encryption chat and zero-trace browser chat architecture. Private browser messaging in volatile RAM with AES-256-GCM, SPAKE2+, and 60-digit SAS.">
-<title>X25519 Browser Encryption, Zero-Trace Chat &amp; Private Browser Messaging | Ephemeral Chat</title>
+<title>X25519 Browser Encryption, Zero-Trace Chat &amp; Private Browser Messaging | EphemeReal</title>
 <link rel="canonical" href="https://ephemeral.nexuslink.gg/security/">
 <link rel="alternate" type="text/markdown" href="/security/index.md">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Ephemeral Chat">
-<meta property="og:title" content="X25519 Browser Encryption, Zero-Trace Chat &amp; Private Browser Messaging | Ephemeral Chat">
+<meta property="og:site_name" content="EphemeReal">
+<meta property="og:title" content="X25519 Browser Encryption, Zero-Trace Chat &amp; Private Browser Messaging | EphemeReal">
 <meta property="og:description" content="X25519 browser encryption chat and zero-trace browser chat architecture. Private browser messaging in volatile RAM with AES-256-GCM, SPAKE2+, and 60-digit SAS.">
 <meta property="og:url" content="https://ephemeral.nexuslink.gg/security/">
 <meta property="og:image" content="https://ephemeral.nexuslink.gg/img/live-proof-poster.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="X25519 Browser Encryption, Zero-Trace Chat &amp; Private Browser Messaging | Ephemeral Chat">
+<meta name="twitter:title" content="X25519 Browser Encryption, Zero-Trace Chat &amp; Private Browser Messaging | EphemeReal">
 <meta name="twitter:description" content="Zero-trace browser chat architecture: X25519 + AES-256-GCM, SPAKE2+, 60-digit SAS, and 0 bytes persisted to disk.">
 <meta name="twitter:image" content="https://ephemeral.nexuslink.gg/img/live-proof-poster.webp">
 <script type="application/ld+json">
@@ -28,7 +28,7 @@
       "@type": "WebPage",
       "@id": "https://ephemeral.nexuslink.gg/security/#webpage",
       "url": "https://ephemeral.nexuslink.gg/security/",
-      "name": "X25519 Browser Encryption, Zero-Trace Chat & Private Browser Messaging | Ephemeral Chat",
+      "name": "X25519 Browser Encryption, Zero-Trace Chat & Private Browser Messaging | EphemeReal",
       "description": "X25519 browser encryption chat and zero-trace browser chat architecture. Private browser messaging in volatile RAM with AES-256-GCM, SPAKE2+, and 60-digit SAS.",
       "inLanguage": "en",
       "datePublished": "2026-12-27",
@@ -45,7 +45,7 @@
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Ephemeral Chat",
+          "name": "EphemeReal",
           "item": "https://ephemeral.nexuslink.gg/"
         },
         {
@@ -116,7 +116,7 @@
         },
         {
           "@type": "Question",
-          "name": "Does Ephemeral Chat store transcripts, cookies, or keys on disk?",
+          "name": "Does EphemeReal store transcripts, cookies, or keys on disk?",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "No. The chat app uses zero accounts, zero server transcripts, zero cookies, zero localStorage, zero IndexedDB, and zero service workers. Triggering Mutual Burn or closing the browser tab clears volatile memory and revokes active blob URLs immediately."
@@ -146,9 +146,9 @@
 
 <header class="topbar" id="top">
   <div class="container topbar-inner">
-    <a class="brand" href="/" aria-label="Ephemeral Chat Home">
+    <a class="brand" href="/" aria-label="EphemeReal Home">
       <img class="brand-mark" src="/img/triquetra-icon.svg" alt="" width="28" height="28">
-      <span class="brand-name">Ephemeral Chat</span>
+      <span class="brand-name">EphemeReal</span>
     </a>
 
     <nav class="nav-links" id="primaryNav" aria-label="Primary">
@@ -160,11 +160,11 @@
     </nav>
 
     <div class="topbar-actions">
-      <button class="theme-mode-toggle" id="siteThemeToggle" type="button" aria-pressed="false" aria-label="Switch reading mode between Slate and Light">
-        <span class="mode-seg mode-seg-slate">Dark</span>
-        <span class="mode-sep" aria-hidden="true">|</span>
-        <span class="mode-seg mode-seg-light">Light</span>
-      </button>
+      <div class="theme-mode-toggle" role="group" aria-label="Color mode">
+        <button class="theme-mode-btn" type="button" data-theme-pick-mode="auto" aria-pressed="true">Auto</button>
+        <button class="theme-mode-btn" type="button" data-theme-pick-mode="dark" aria-pressed="false">Dark</button>
+        <button class="theme-mode-btn" type="button" data-theme-pick-mode="light" aria-pressed="false">Light</button>
+      </div>
       <a class="btn btn-primary btn-sm" href="/app" data-pulse-goal="launch_room_sec_nav">Launch Private Room</a>
       <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle Menu">
         <span class="nav-toggle-bar"></span>
@@ -184,7 +184,7 @@
       </nav>
       <p class="sub-kicker">X25519 Browser Encryption &amp; Zero-Trace Architecture</p>
       <h1 id="sec-title">X25519 Zero-Trace Browser Encryption &amp; <span class="tone-sand">Private Browser Messaging</span></h1>
-      <p class="section-lead">Ephemeral Chat is a zero-trace browser chat engineered so cryptographic keys never become exportable files, transcripts never hit a server database, and closing the tab erases the session completely.</p>
+      <p class="section-lead">EphemeReal is a zero-trace browser chat engineered so cryptographic keys never become exportable files, transcripts never hit a server database, and closing the tab erases the session completely.</p>
       <div class="sub-hero-cta">
         <a class="btn btn-primary" href="/app" data-pulse-goal="launch_room_sec_hero">Launch Private Room</a>
         <a class="btn btn-secondary" href="/preview-only-vault/" data-pulse-goal="sec_to_vault">Preview-Only Vault &amp; Shield</a>
@@ -227,7 +227,7 @@
 
         <article class="truth-card sub-card" data-reveal>
           <h3>P-256 SPAKE2+ Short-Code Pairing</h3>
-          <p>Pair using a 6-character code without sending the plaintext code to the relay. The zero-disk Rust <code>relay-rs</code> signaling service handles WebSocket push, Trickle ICE, and ephemeral HMAC-SHA1 TURN credentials with a 120-second RAM TTL. v3.7.1 hardens the Cloudflare relay with a fail-closed WebSocket lock and strict host-token validation on nuke requests.</p>
+          <p>Pair using a 6-character code without sending the plaintext code to the relay. The zero-disk Rust <code>relay-rs</code> signaling service handles WebSocket push, Trickle ICE, and ephemeral HMAC-SHA1 TURN credentials with a 120-second RAM TTL. v3.7.2 hardens the Cloudflare relay with a fail-closed WebSocket lock and strict host-token validation on nuke requests.</p>
         </article>
 
         <article class="truth-card sub-card" data-reveal>
@@ -237,7 +237,7 @@
 
         <article class="truth-card sub-card" data-reveal>
           <h3>EXIF-Stripped WebP &amp; RAM Playback</h3>
-          <p>Images pass through a browser canvas re-encode to WebP pixels only, stripping EXIF, GPS, XMP, and ICC metadata prior to encryption. Encrypted file chunks and videos play strictly from in-memory <code>blob:</code> URLs revoked on wipe. v3.7.1 streams files and images as EPHB binary frames with a 32-byte chunk header (20-byte header plus 12-byte AES-GCM IV).</p>
+          <p>Images pass through a browser canvas re-encode to WebP pixels only, stripping EXIF, GPS, XMP, and ICC metadata prior to encryption. Encrypted file chunks and videos play strictly from in-memory <code>blob:</code> URLs revoked on wipe. v3.7.2 streams files and images as EPHB binary frames with a 32-byte chunk header (20-byte header plus 12-byte AES-GCM IV).</p>
         </article>
 
         <article class="truth-card sub-card" data-reveal>
@@ -251,8 +251,8 @@
   <section class="section" aria-labelledby="spec-matrix-title">
     <div class="container">
       <div class="section-head" data-reveal>
-        <h2 id="spec-matrix-title">Measured Architecture Summary (v3.7.1)</h2>
-        <p class="section-lead">Concrete parameters observed in Ephemeral Chat v3.7.1, including the Preview-Only RAM File Vault, 1x download approval protocol, auto-blur room-scoped screenshot shield, pre-launch host privacy rules, Sealed Notes, EPHB binary streaming, and the fail-closed Cloudflare relay lock.</p>
+        <h2 id="spec-matrix-title">Measured Architecture Summary (v3.7.2)</h2>
+        <p class="section-lead">Concrete parameters observed in EphemeReal v3.7.2, including the Preview-Only RAM File Vault, 1x download approval protocol, auto-blur room-scoped screenshot shield, pre-launch host privacy rules, Sealed Notes, EPHB binary streaming, and the fail-closed Cloudflare relay lock.</p>
       </div>
 
       <div class="table-wrap" role="region" aria-label="Security Architecture Specifications" tabindex="0" data-reveal>
@@ -306,7 +306,7 @@
               <td>Active strictly in live rooms (never on site/lobby); honest browser-vs-OS limits shown</td>
             </tr>
             <tr>
-              <th scope="row">Relay Hardening (v3.7.1)</th>
+              <th scope="row">Relay Hardening (v3.7.2)</th>
               <td class="col-featured">Fail-Closed WS Lock + Host-Token Nuke Guard</td>
               <td>Cloudflare relay denies signaling without a verified room lock token and rejects nuke requests without a matching host token</td>
             </tr>
@@ -359,7 +359,7 @@
             <p>Images accepted into the chat are decoded and re-encoded through a browser canvas to WebP pixels only, stripping EXIF, GPS, XMP, and ICC metadata before encryption. Received video plays from in-memory blob URLs and is revoked immediately when the room is wiped.</p>
           </details>
           <details class="faq-item">
-            <summary>Does Ephemeral Chat store transcripts, cookies, or keys on disk?</summary>
+            <summary>Does EphemeReal store transcripts, cookies, or keys on disk?</summary>
             <p>No. The chat app uses zero accounts, zero server transcripts, zero cookies, zero localStorage, zero IndexedDB, and zero service workers. Triggering Mutual Burn or closing the browser tab clears volatile memory and revokes active blob URLs immediately.</p>
           </details>
         </div>
@@ -369,18 +369,17 @@
 </main>
 
 <footer class="site-footer">
-  <div class="container">
-    <p class="footer-signature">Built and maintained by <a href="https://nexuslink.gg/" rel="noopener">Nexus Link</a>, a private engineering team in Gozo, Malta. Support: <a href="mailto:contact@nexuslink.gg">contact@nexuslink.gg</a> | <a href="tel:+35679974209">+356 79974209</a></p>
+  <div class="container footer-top">
+    <div class="footer-brand-block">
+      <a class="brand" href="/" aria-label="EphemeReal Home">
+        <img class="brand-mark" src="/img/triquetra-icon.svg" alt="" width="28" height="28">
+        <span class="brand-name">EphemeReal</span>
+      </a>
+      <p>Built in Malta by Nexus Link.</p>
+    </div>
+    <a class="btn btn-primary" href="/app" data-pulse-goal="footer_launch_room">Launch Private Room</a>
   </div>
   <div class="container footer-grid">
-    <div class="footer-brand">
-      <div class="brand">
-        <img class="brand-mark" src="/img/triquetra-icon.svg" alt="" width="26" height="26">
-        <span class="brand-name">Ephemeral Chat</span>
-      </div>
-      <p>Single-file WebCrypto rooms built strictly in browser memory.</p>
-    </div>
-
     <div class="footer-col">
       <h4>Product</h4>
       <ul>
@@ -388,7 +387,17 @@
         <li><a href="/preview-only-vault/">Preview-Only Vault &amp; Shield</a></li>
         <li><a href="/security/">Security Architecture</a></li>
         <li><a href="/burn-after-reading/">Burn After Reading</a></li>
-        <li><a href="/app" data-pulse-goal="footer_sec_launch">Launch Private Room</a></li>
+        <li><a href="/app" data-pulse-goal="footer_sub_launch">Launch Private Room</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Guides</h4>
+      <ul>
+        <li><a href="/security/">Security Architecture</a></li>
+        <li><a href="/burn-after-reading/">Burn After Reading</a></li>
+        <li><a href="/preview-only-vault/">Preview-Only Vault and Shield</a></li>
+        <li><a href="/llms.txt">AI Summary (llms.txt)</a></li>
       </ul>
     </div>
 
@@ -396,9 +405,9 @@
       <h4>Nexus Link</h4>
       <ul>
         <li><a href="https://nexuslink.gg/" rel="noopener">Nexus Link Engineering</a></li>
-        <li><a href="https://nexuslink.gg/projects/ephemeral-chat/" rel="noopener">Ephemeral Chat Case Study</a></li>
-        <li><a href="https://github.com/nexuslinkproductions/ephemeral-chat" rel="noopener">GitHub Repository</a></li>
-        <li><a href="/llms.txt">AI Summary (llms.txt)</a></li>
+        <li><a href="https://nexuslink.gg/projects/ephemeral-chat/" rel="noopener">EphemeReal Case Study</a></li>
+        <li><a href="https://nexuslink.gg/services/" rel="noopener">Nexus Link Services</a></li>
+        <li><a href="https://nexuslink.gg/contact/" rel="noopener">Sovereign Groups Inquiry</a></li>
       </ul>
     </div>
 
@@ -406,13 +415,14 @@
       <h4>Ecosystem</h4>
       <ul>
         <li><a href="https://toolticker.tools/" rel="noopener">ToolTicker AI Power Index</a></li>
-        <li><a href="https://www.maltakings.com/" rel="noopener">Malta Kings Malta &amp; Gozo Guide</a></li>
+        <li><a href="https://www.maltakings.com/" rel="noopener">Malta Kings Malta Guide</a></li>
+        <li><a href="https://github.com/nexuslinkproductions/ephemeral-chat" rel="noopener">GitHub Repository</a></li>
       </ul>
     </div>
   </div>
 
   <div class="container footer-bottom">
-    <span>Ephemeral Chat v3.7.1 by Nexus Link (Gozo, Malta) | Updated 2027-01-02</span>
+    <span>EphemeReal v3.7.2 · Built in Malta by Nexus Link</span>
     <span>Zero Accounts. Zero Cookies. Zero Disk Writes.</span>
   </div>
 </footer>

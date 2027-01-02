@@ -1,33 +1,60 @@
-/* Ephemeral Chat marketing controller.
+/* EphemeReal marketing controller.
  * Strict CSP safe: classes, attributes, and text only. Theme stays in memory.
  */
 (function () {
   "use strict";
 
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
-  /* ---------- Site theme: memory only, never localStorage or cookies ---------- */
-  const siteThemeToggle = document.getElementById("siteThemeToggle");
+  /* ---------- Site theme: Auto / Dark / Light, memory only ---------- */
+  const themeGroup = document.querySelector('.theme-mode-toggle[role="group"]');
+  const themeButtons = Array.from(document.querySelectorAll("[data-theme-pick-mode]"));
 
-  function currentTheme() {
-    return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  function resolveTheme(mode) {
+    if (mode === "light") return "light";
+    if (mode === "dark") return "dark";
+    return darkQuery && darkQuery.matches ? "dark" : "light";
   }
 
-  function applySiteTheme(mode) {
-    const light = mode === "light";
-    document.documentElement.dataset.theme = light ? "light" : "dark";
-    if (siteThemeToggle) {
-      siteThemeToggle.setAttribute("aria-pressed", light ? "true" : "false");
+  function notifyTheme(mode, resolved) {
+    if (window.nexusPulse && window.nexusPulse.trackTheme) {
+      window.nexusPulse.trackTheme(mode, resolved);
     }
+    window.dispatchEvent(new CustomEvent("nexus:theme", { detail: { pref: mode, resolved: resolved } }));
   }
 
-  applySiteTheme(currentTheme());
-
-  if (siteThemeToggle) {
-    siteThemeToggle.addEventListener("click", function () {
-      applySiteTheme(currentTheme() === "light" ? "dark" : "light");
+  function applyThemeMode(mode, silent) {
+    const pref = mode === "dark" || mode === "light" ? mode : "auto";
+    const resolved = resolveTheme(pref);
+    document.documentElement.dataset.themeMode = pref;
+    document.documentElement.dataset.theme = resolved;
+    themeButtons.forEach(function (btn) {
+      const on = btn.getAttribute("data-theme-pick-mode") === pref;
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    if (!silent) notifyTheme(pref, resolved);
   }
+
+  applyThemeMode(document.documentElement.dataset.themeMode || "auto", false);
+
+  themeButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyThemeMode(btn.getAttribute("data-theme-pick-mode"), false);
+    });
+  });
+
+  if (darkQuery) {
+    const onScheme = function () {
+      if ((document.documentElement.dataset.themeMode || "auto") === "auto") {
+        applyThemeMode("auto", false);
+      }
+    };
+    if (typeof darkQuery.addEventListener === "function") darkQuery.addEventListener("change", onScheme);
+    else if (typeof darkQuery.addListener === "function") darkQuery.addListener(onScheme);
+  }
+
+  if (themeGroup) themeGroup.setAttribute("aria-label", "Color mode");
 
   /* ---------- Mobile nav ---------- */
   const navToggle = document.getElementById("navToggle");
@@ -80,114 +107,290 @@
 
   if (howTabs.length) activateHow(howTabs[0].getAttribute("data-how-tab"));
 
-  /* ---------- Vault and shield demo ---------- */
-  const vaultSandbox = document.getElementById("vaultSandbox");
-  if (vaultSandbox) {
-    const reqBtn = document.getElementById("vaultDemoReqBtn");
-    const approveBtn = document.getElementById("vaultDemoApproveBtn");
-    const useBtn = document.getElementById("vaultDemoUseBtn");
-    const resetBtn = document.getElementById("vaultDemoResetBtn");
-    const stateEl = document.getElementById("vaultDemoState");
-    const auditEl = document.getElementById("vaultDemoAudit");
-    const badgeEl = document.getElementById("vaultDemoBadge");
-    const curtainBtn = document.getElementById("vaultDemoCurtainBtn");
-    const curtainEl = document.getElementById("vaultDemoCurtain");
-    const resumeBtn = document.getElementById("vaultDemoResumeBtn");
+  /* ---------- Interactive live room simulator ---------- */
+  const roomSim = document.getElementById("roomSim");
+  if (roomSim) {
+    const feed = document.getElementById("simFeed");
+    const hostBar = document.getElementById("simHostBar");
+    const curtain = document.getElementById("simCurtain");
+    const badge = document.getElementById("simBadge");
+    const tabs = Array.from(roomSim.querySelectorAll("[data-sim-scenario]"));
+    let playId = 0;
+    let timers = [];
+    let noteTimer = 0;
 
-    function setVaultDemoStep(step) {
-      if (!reqBtn || !approveBtn || !useBtn || !resetBtn || !stateEl || !auditEl) return;
-      reqBtn.hidden = step !== "locked";
-      approveBtn.hidden = step !== "requested";
-      useBtn.hidden = step !== "approved";
-      resetBtn.hidden = step !== "consumed";
-      if (step === "locked") {
-        stateEl.textContent = "Locked in RAM. Preview only";
-        auditEl.textContent = "Default state: zero Save links exist. Every file stays in volatile RAM until approved or burned.";
-      } else if (step === "requested") {
-        stateEl.textContent = "Pending sender approval";
-        auditEl.textContent = "Encrypted download request sent. Host sees an inline Allow Once or Deny bar inside the room.";
-      } else if (step === "approved") {
-        stateEl.textContent = "1x download approved by host";
-        auditEl.textContent = "Host clicked Allow Once. Peer now gets a single-use transient download trigger.";
-      } else if (step === "consumed") {
-        stateEl.textContent = "Downloaded (1x permission used)";
-        auditEl.textContent = "Transient blob URL revoked after save, export locked again, and host received the download audit line.";
+    function wait(ms) {
+      return new Promise(function (resolve) {
+        const id = setTimeout(resolve, reducedMotion ? 0 : ms);
+        timers.push(id);
+      });
+    }
+
+    function clearPlay() {
+      playId += 1;
+      timers.forEach(clearTimeout);
+      timers = [];
+      clearInterval(noteTimer);
+      noteTimer = 0;
+      if (feed) {
+        feed.innerHTML = "";
+        feed.classList.remove("sim-wipe");
       }
+      if (hostBar) hostBar.hidden = true;
+      if (curtain) curtain.hidden = true;
+      if (badge) badge.textContent = "Encrypted RAM";
     }
 
-    if (reqBtn) reqBtn.addEventListener("click", function () { setVaultDemoStep("requested"); });
-    if (approveBtn) approveBtn.addEventListener("click", function () { setVaultDemoStep("approved"); });
-    if (useBtn) useBtn.addEventListener("click", function () { setVaultDemoStep("consumed"); });
-    if (resetBtn) resetBtn.addEventListener("click", function () { setVaultDemoStep("locked"); });
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
 
-    if (curtainBtn && curtainEl) {
-      curtainBtn.addEventListener("click", function () {
-        curtainEl.hidden = false;
-        if (badgeEl) badgeEl.textContent = "Curtain Engaged";
+    function addTyping() {
+      const box = el("div", "sim-typing");
+      box.setAttribute("aria-hidden", "true");
+      box.appendChild(el("span"));
+      box.appendChild(el("span"));
+      box.appendChild(el("span"));
+      feed.appendChild(box);
+      feed.scrollTop = feed.scrollHeight;
+      return box;
+    }
+
+    function addMsg(kind, who, text) {
+      const msg = el("div", "sim-msg sim-msg-" + kind);
+      if (who) msg.appendChild(el("span", "sim-who", who));
+      msg.appendChild(document.createTextNode(text));
+      feed.appendChild(msg);
+      feed.scrollTop = feed.scrollHeight;
+      return msg;
+    }
+
+    async function typeThen(kind, who, text, token) {
+      const typing = addTyping();
+      await wait(720);
+      if (token !== playId) return;
+      typing.remove();
+      addMsg(kind, who, text);
+    }
+
+    function setTabs(id) {
+      tabs.forEach(function (tab) {
+        const on = tab.getAttribute("data-sim-scenario") === id;
+        tab.classList.toggle("is-active", on);
+        tab.setAttribute("aria-selected", on ? "true" : "false");
       });
     }
-    if (resumeBtn && curtainEl) {
+
+    async function playNda(token) {
+      await typeThen("peer", "Counterparty", "Uploading the revised Series B term sheet. Keep it strictly view-only in RAM.", token);
+      if (token !== playId) return;
+      const card = el("div", "sim-file");
+      const preview = el("div", "sim-file-preview", "VIEW-ONLY · 0B DISK");
+      const meta = el("div", "sim-file-meta");
+      meta.appendChild(el("strong", "", "Term_Sheet_Redacted_v4.pdf"));
+      meta.appendChild(el("span", "", "1.4 MB · RAM Canvas Vault · Save Blocked"));
+      const tag = el("span", "sim-tag", "VIEW-ONLY · 0B DISK");
+      const actions = el("div", "sim-actions");
+      const req = el("button", "btn btn-primary btn-sm", "Request 1x Download");
+      req.type = "button";
+      actions.appendChild(req);
+      card.appendChild(preview);
+      card.appendChild(meta);
+      card.appendChild(tag);
+      card.appendChild(actions);
+      feed.appendChild(card);
+      req.addEventListener("click", async function () {
+        if (token !== playId) return;
+        req.disabled = true;
+        await typeThen("self", "You", "Requesting a single-use export for Term_Sheet_Redacted_v4.pdf.", token);
+        if (token !== playId) return;
+        addMsg("sys", "", "Encrypted permission prompt delivered to the sender.");
+        if (hostBar) hostBar.hidden = false;
+      });
+    }
+
+    async function playAudit(token) {
+      const card = el("div", "sim-agree");
+      card.appendChild(el("strong", "", "Host Privacy Agreement"));
+      const list = document.createElement("ul");
+      ["Preview-only vault: ON", "Screenshot shield: Alert peer", "Auto-burn: 30s", "Counsel eyes only. Close tab after sign-off."].forEach(function (line) {
+        list.appendChild(el("li", "", line));
+      });
+      const enter = el("button", "btn btn-primary btn-sm", "Agree & Enter Room");
+      enter.type = "button";
+      card.appendChild(list);
+      card.appendChild(enter);
+      feed.appendChild(card);
+      enter.addEventListener("click", async function () {
+        if (token !== playId) return;
+        card.remove();
+        await typeThen("sys", "", "Host terms accepted. 60-digit SAS matched over voice.", token);
+        if (token !== playId) return;
+        await typeThen("peer", "Counsel", "Sending final counsel sign-off digest now.", token);
+        if (token !== playId) return;
+        const shield = el("button", "btn btn-secondary btn-sm", "Test 0ms Room Shield");
+        shield.type = "button";
+        const wrap = el("div", "sim-actions");
+        wrap.appendChild(shield);
+        feed.appendChild(wrap);
+        shield.addEventListener("click", function () {
+          if (token !== playId || !curtain) return;
+          curtain.hidden = false;
+          if (badge) badge.textContent = "Shield Engaged";
+        });
+      });
+    }
+
+    async function playCred(token) {
+      const note = el("div", "sim-note");
+      const meta = el("div", "sim-note-meta");
+      meta.appendChild(el("strong", "", "Sealed Note"));
+      meta.appendChild(el("span", "sim-tag", "Burns After Reading"));
+      note.appendChild(meta);
+      note.appendChild(el("p", "", "Root rotation recovery fragment - burns immediately after reading"));
+      const openBtn = el("button", "btn btn-primary btn-sm", "Open Sealed Note");
+      openBtn.type = "button";
+      const actions = el("div", "sim-actions");
+      actions.appendChild(openBtn);
+      note.appendChild(actions);
+      feed.appendChild(note);
+      openBtn.addEventListener("click", function () {
+        if (token !== playId) return;
+        openBtn.disabled = true;
+        const payload = el("p", "", "Fragment 7C-19 unlocked in RAM. Remaining 12s.");
+        note.appendChild(payload);
+        let left = 12;
+        noteTimer = setInterval(function () {
+          left -= 1;
+          payload.textContent = left > 0
+            ? "Fragment 7C-19 unlocked in RAM. Remaining " + left + "s."
+            : "Sealed note payload expired in RAM.";
+          if (left <= 0) clearInterval(noteTimer);
+        }, 1000);
+        const burn = el("button", "btn btn-secondary btn-sm", "Burn Room Now");
+        burn.type = "button";
+        actions.appendChild(burn);
+        burn.addEventListener("click", async function () {
+          if (token !== playId) return;
+          clearInterval(noteTimer);
+          feed.classList.add("sim-wipe");
+          Array.from(feed.querySelectorAll(".sim-msg, .sim-file, .sim-note, .sim-agree")).forEach(function (node) {
+            node.textContent = "0000 0000 RAM wipe";
+          });
+          await wait(520);
+          if (token !== playId) return;
+          feed.innerHTML = "";
+          feed.classList.remove("sim-wipe");
+          addMsg("sys", "", "0000 0000 RAM wipe complete. 0 Bytes on Disk.");
+          const fresh = el("button", "btn btn-primary btn-sm", "Start Fresh Room");
+          fresh.type = "button";
+          fresh.addEventListener("click", function () { startScenario("cred"); });
+          const wrap = el("div", "sim-actions");
+          wrap.appendChild(fresh);
+          feed.appendChild(wrap);
+        });
+      });
+    }
+
+    function startScenario(id) {
+      clearPlay();
+      setTabs(id);
+      const token = playId;
+      if (id === "audit") playAudit(token);
+      else if (id === "cred") playCred(token);
+      else playNda(token);
+    }
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        startScenario(tab.getAttribute("data-sim-scenario"));
+      });
+    });
+
+    const allowBtn = hostBar ? hostBar.querySelector("[data-sim-allow]") : null;
+    const denyBtn = hostBar ? hostBar.querySelector("[data-sim-deny]") : null;
+    if (allowBtn) {
+      allowBtn.addEventListener("click", function () {
+        if (!hostBar || hostBar.hidden) return;
+        hostBar.hidden = true;
+        addMsg("sys", "", "Single-use export token unlocked.");
+        setTimeout(function () {
+          addMsg("sys", "", "1x export completed and immediately revoked. Key zeroed.");
+          const replay = el("button", "btn btn-secondary btn-sm", "Replay Scenario");
+          replay.type = "button";
+          replay.addEventListener("click", function () { startScenario("nda"); });
+          const wrap = el("div", "sim-actions");
+          wrap.appendChild(replay);
+          feed.appendChild(wrap);
+        }, reducedMotion ? 0 : 420);
+      });
+    }
+    if (denyBtn) {
+      denyBtn.addEventListener("click", function () {
+        if (!hostBar || hostBar.hidden) return;
+        hostBar.hidden = true;
+        addMsg("sys", "", "Download denied. File remains preview-only in RAM.");
+        const replay = el("button", "btn btn-secondary btn-sm", "Replay Scenario");
+        replay.type = "button";
+        replay.addEventListener("click", function () { startScenario("nda"); });
+        const wrap = el("div", "sim-actions");
+        wrap.appendChild(replay);
+        feed.appendChild(wrap);
+      });
+    }
+
+    const resumeBtn = document.getElementById("simResumeBtn");
+    if (resumeBtn && curtain) {
       resumeBtn.addEventListener("click", function () {
-        curtainEl.hidden = true;
-        if (badgeEl) badgeEl.textContent = "Shield Ready";
+        curtain.hidden = true;
+        if (badge) badge.textContent = "Encrypted RAM";
       });
     }
+
+    startScenario("nda");
   }
 
-  /* ---------- Themes and panic camouflage ---------- */
-  const themePreview = document.getElementById("themePreview");
-  const themeActiveName = document.getElementById("themeActiveName");
-  const themeChips = Array.from(document.querySelectorAll("[data-theme-pick]"));
-  const theaterPanicBtn = document.getElementById("theaterPanicBtn");
-  const theaterRoomView = document.getElementById("theaterRoomView");
-  const theaterDecoyView = document.getElementById("theaterDecoyView");
-  const theaterStage = document.getElementById("theaterStage");
-
-  let panicOn = false;
-  let lastEscTs = 0;
-
-  function setPreviewTheme(themeId, themeName) {
-    if (themePreview) themePreview.setAttribute("data-preview-theme", themeId);
-    if (theaterStage) theaterStage.setAttribute("data-preview-theme", themeId);
-    themeChips.forEach(function (btn) {
-      const match = btn.getAttribute("data-theme-pick") === themeId;
-      btn.classList.toggle("is-selected", match);
-      btn.setAttribute("aria-pressed", match ? "true" : "false");
-    });
-    if (themeActiveName) themeActiveName.textContent = themeName || themeId;
-  }
-
-  themeChips.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      setPreviewTheme(btn.getAttribute("data-theme-pick"), btn.getAttribute("data-theme-name"));
-    });
-  });
-
-  function setPanic(nextState) {
-    panicOn = nextState;
-    if (!theaterStage || !theaterRoomView || !theaterDecoyView || !theaterPanicBtn) return;
-    theaterStage.setAttribute("data-panic", panicOn ? "on" : "off");
-    theaterRoomView.hidden = panicOn;
-    theaterDecoyView.hidden = !panicOn;
-    theaterPanicBtn.setAttribute("aria-pressed", panicOn ? "true" : "false");
-    theaterPanicBtn.textContent = panicOn ? "Restore Room (Esc x2)" : "Panic Camouflage (Esc x2)";
-  }
-
-  if (theaterPanicBtn) {
-    theaterPanicBtn.addEventListener("click", function () {
-      setPanic(!panicOn);
-    });
-  }
-
-  document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape" || !theaterStage) return;
-    const now = Date.now();
-    if (now - lastEscTs < 480) {
-      setPanic(!panicOn);
-      lastEscTs = 0;
-    } else {
-      lastEscTs = now;
+  /* ---------- FAQ accordions ---------- */
+  document.querySelectorAll(".faq-item").forEach(function (item) {
+    const summary = item.querySelector("summary");
+    if (!summary) return;
+    let body = item.querySelector(".faq-body");
+    if (!body) {
+      body = document.createElement("div");
+      body.className = "faq-body";
+      Array.from(item.children).forEach(function (child) {
+        if (child !== summary) body.appendChild(child);
+      });
+      item.appendChild(body);
     }
+    if (item.open) item.classList.add("is-open");
+
+    summary.addEventListener("click", function (e) {
+      e.preventDefault();
+      const opening = !item.classList.contains("is-open");
+      if (opening) {
+        item.open = true;
+        if (reducedMotion) {
+          item.classList.add("is-open");
+          return;
+        }
+        requestAnimationFrame(function () {
+          item.classList.add("is-open");
+        });
+      } else {
+        item.classList.remove("is-open");
+        if (reducedMotion) {
+          item.open = false;
+          return;
+        }
+        setTimeout(function () {
+          if (!item.classList.contains("is-open")) item.open = false;
+        }, 240);
+      }
+    });
   });
 
   /* ---------- Platform tabs ---------- */
@@ -413,7 +616,7 @@
       if (benchAes) benchAes.textContent = ok ? "Verified (" + cipher.byteLength + " B frame)" : "Failed";
       if (benchDisk) {
         benchDisk.textContent = audit.ephKeys === 0 && audit.cookies === 0
-          ? "0 Ephemeral keys"
+          ? "0 EphemeReal keys"
           : audit.ephKeys + " keys found";
       }
       if (benchTime) benchTime.textContent = elapsed + " ms";

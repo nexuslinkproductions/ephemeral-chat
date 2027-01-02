@@ -1,4 +1,4 @@
-# Ephemeral Chat v3.7.1: Full Technical and Product Digest
+# EphemeReal v3.7.2: Full Technical and Product Digest
 
 Canonical URL: https://ephemeral.nexuslink.gg/
 Preview-Only Vault & Shield: https://ephemeral.nexuslink.gg/preview-only-vault/ (Markdown: https://ephemeral.nexuslink.gg/preview-only-vault/index.md)
@@ -12,16 +12,16 @@ Publisher: Nexus Link (https://nexuslink.gg/)
 
 ## Overview
 
-Ephemeral Chat v3.7.1 (updated 2027-01-02, commit `4417d10`, SHA-256 `d750a94d08b7ba83b4749c1f26c2d0451e0cb731caffcf282cd3e517aa0b753f`) is a single-file, zero-trace disposable encrypted browser chat, preview-only file vault, and temporary private chat room built by Nexus Link in Gozo, Malta. Every session runs strictly inside browser RAM for private browser messaging, view-only encrypted file sharing, 1x sender-approved downloads, room-scoped screenshot protection, pre-launch host privacy rules, Sealed Notes, EPHB binary streaming, anonymous encrypted voice chat, and burn after reading with no accounts, no phone numbers, no database, and no persistent browser storage.
+EphemeReal v3.7.2 (updated 2027-01-02, commit `b229be1`, SHA-256 `58a94082cae7df397524f27aa0955c6cb3c245b06e43b3823ae49def92dd9a2d`) is a single-file, zero-trace disposable encrypted browser chat, preview-only file vault, and temporary private chat room built by Nexus Link in Gozo, Malta. Every session runs strictly inside browser RAM for private browser messaging, view-only encrypted file sharing, 1x sender-approved downloads, room-scoped screenshot protection, pre-launch host privacy rules, Sealed Notes, EPHB binary streaming, anonymous encrypted voice chat, and burn after reading with no accounts, no phone numbers, no database, and no persistent browser storage.
 
-## What Changed in v3.7.1
+## What Changed in v3.7.2
 
 - EPHB Binary Streaming: Files and images stream as EPHB binary frames with a 32-byte chunk header (20-byte header plus 12-byte AES-GCM IV), replacing base64 text payloads for encrypted file and image transfer.
 - Sealed Notes (Privnote+ w/ Live Chat Escalation): One-time sealed notes open once, self-destruct after reading, and escalate into a live encrypted room.
 - Fail-Closed WS Lock and Nuke Host-Token Validation: The Cloudflare relay denies signaling when the room lock token is missing or does not match, and rejects nuke requests without a matching host token.
 - Auto-Blur Room Shield: While the live room is hidden or blurred, messages and media auto-blur behind a frosted glass and watermark curtain; hold to reveal.
 
-## Preview-Only File Vault, 1x Download Approval, Live-Room Shield & Host Rules (v3.7.1)
+## Preview-Only File Vault, 1x Download Approval, Live-Room Shield & Host Rules (v3.7.2)
 
 - Preview-Only RAM File Vault: Images strip EXIF and draw onto a watermarked `<canvas>` (zero draggable `<img src="blob:">`), videos and voice notes enforce `nodownload` and disable Picture-in-Picture, text/Markdown/JSON/CSV/code opens non-selectable in RAM, and PDFs open in a sandboxed viewer. All buffers are zeroed on TTL or room burn.
 - 1x P2P Download Permission Gate: Recipients tap Request Download (`dl-req`). Senders get an inline Allow Once / Deny / Revoke prompt. Approved one-time downloads revoke their transient blob URL immediately after save and send a `dl-used` audit confirmation to the sender.
@@ -31,7 +31,7 @@ Ephemeral Chat v3.7.1 (updated 2027-01-02, commit `4417d10`, SHA-256 `d750a94d08
 ## How a Session Works
 
 1. Forge Keys in Tab RAM: Both browsers generate fresh X25519 keypairs (with ECDH P-256 fallback where required) inside volatile memory. Cookies, IndexedDB, localStorage, and service workers remain untouched.
-2. Seal Invite via Direct Code or Blind Signaling: Peers exchange a compact `E3.1` invite code directly out of band, via QR, or through P-256 SPAKE2+ 6-character pairing over the 120-second zero-disk Rust `relay-rs` signaling service (fail-closed Cloudflare relay lock and nuke host-token guard in v3.7.1) that holds only opaque ciphertext blobs and expires them automatically.
+2. Seal Invite via Direct Code or Blind Signaling: Peers exchange a compact `E3.1` invite code directly out of band, via QR, or through P-256 SPAKE2+ 6-character pairing over the 120-second zero-disk Rust `relay-rs` signaling service (fail-closed Cloudflare relay lock and nuke host-token guard in v3.7.2) that holds only opaque ciphertext blobs and expires them automatically.
 3. Verify 60 Digits and Burn on Exit: Both peers confirm a 60-digit Short Authentication String (SAS) derived from their shared session keys over a separate channel. Messages travel directly peer-to-peer over WebRTC DataChannels encrypted with AES-256-GCM. Clicking Burn Room or closing the tab zeroes session state immediately.
 
 ## Fourteen Built-In Self-Contained Themes and Panic Camouflage
@@ -62,7 +62,7 @@ Every theme ships inside the standalone HTML file with zero external asset reque
 
 ## Platforms and SHA-256 Verified Auto-Update
 
-Ephemeral Chat runs across Web Browser (Instant RAM), MacOS, Windows, Linux, and Mobile Browser / Offline HTML.
+EphemeReal runs across Web Browser (Instant RAM), MacOS, Windows, Linux, and Mobile Browser / Offline HTML.
 
 - Browser compatibility: Primary tested target is Chromium desktop and mobile (Chrome, Brave, Edge, Chromium), alongside modern browsers supporting WebCrypto and WebRTC DataChannels.
 - MacOS and Linux command:
@@ -84,7 +84,7 @@ Invite-only encrypted group rooms for 3 to 16 peers built strictly on direct bro
 - 60-digit Group SAS verification, optional WebAuthn passkey room gates, and cryptographic RAM-wipe guarantees
 - Direct inquiry: https://nexuslink.gg/contact/
 
-## Technical Specifications (v3.7.1)
+## Technical Specifications (v3.7.2)
 
 - Browser Key Material: Web Crypto with `extractable: false`; private keys stay in tab memory only.
 - Key Agreement & AEAD: X25519 (P-256 fallback) + AES-256-GCM with HKDF-SHA-256 derivation.
@@ -93,29 +93,29 @@ Invite-only encrypted group rooms for 3 to 16 peers built strictly on direct bro
 - WASM Packet Framing: 8,310-byte Blood v0.0.22 SIMD128 `eph_frame.wasm` with transparent JS fallback.
 - Binary Streaming: EPHB frames with 32-byte chunk headers (20-byte header plus 12-byte AES-GCM IV).
 - Disk Persistence: 0 bytes (no cookies, localStorage, IndexedDB, or service workers).
-- Release: v3.7.1 (2027-01-02, commit `4417d10`), SHA-256 `d750a94d08b7ba83b4749c1f26c2d0451e0cb731caffcf282cd3e517aa0b753f`.
+- Release: v3.7.2 (2027-01-02, commit `b229be1`), SHA-256 `58a94082cae7df397524f27aa0955c6cb3c245b06e43b3823ae49def92dd9a2d`.
 
 ## Honest Security Comparison
 
-- Account or Phone Required: Ephemeral Chat = None; Signal = Phone number; Threema = Paid ID; WhatsApp = Phone number; Telegram = Phone number.
-- Message Storage on Disk: Ephemeral Chat = 0 Bytes (RAM only); Signal = Local database; Threema = Local database; WhatsApp = Local database plus cloud backup; Telegram = Cloud servers by default.
-- Default End-to-End Encryption: Ephemeral Chat = X25519 + AES-256-GCM; Signal = Signal Protocol; Threema = NaCl; WhatsApp = Signal Protocol; Telegram = Opt-in Secret Chats only.
-- Relay Metadata Retention: Ephemeral Chat = 120s RAM blind blob (or 0 for offline direct/QR); Signal = Sealed sender and server; Threema = Queued until delivery; WhatsApp = Server routing metadata; Telegram = Server account graph.
-- Instant Mutual Burn: Ephemeral Chat = Yes (volatile key zeroize); Signal = Disappearing timers; Threema = Local delete; WhatsApp = Disappearing timers; Telegram = Both-sides delete.
+- Account or Phone Required: EphemeReal = None; Signal = Phone number; Threema = Paid ID; WhatsApp = Phone number; Telegram = Phone number.
+- Message Storage on Disk: EphemeReal = 0 Bytes (RAM only); Signal = Local database; Threema = Local database; WhatsApp = Local database plus cloud backup; Telegram = Cloud servers by default.
+- Default End-to-End Encryption: EphemeReal = X25519 + AES-256-GCM; Signal = Signal Protocol; Threema = NaCl; WhatsApp = Signal Protocol; Telegram = Opt-in Secret Chats only.
+- Relay Metadata Retention: EphemeReal = 120s RAM blind blob (or 0 for offline direct/QR); Signal = Sealed sender and server; Threema = Queued until delivery; WhatsApp = Server routing metadata; Telegram = Server account graph.
+- Instant Mutual Burn: EphemeReal = Yes (volatile key zeroize); Signal = Disappearing timers; Threema = Local delete; WhatsApp = Disappearing timers; Telegram = Both-sides delete.
 
 ## Frequently Asked Questions
 
-### Which browsers work best with Ephemeral Chat?
+### Which browsers work best with EphemeReal?
 Chromium-based desktop and mobile browsers (Chrome, Brave, Edge, Chromium) are the primary tested target, alongside modern browsers with WebCrypto and WebRTC DataChannel support. The MacOS, Windows, and Linux launchers open a dedicated Chromium profile with extensions disabled.
 
 ### Can the blind signaling endpoint read messages or handshake keys?
-No. When optional signaling is used, it only holds sealed `E3.1` handshake blobs in volatile RAM for up to 120 seconds and expires them automatically. The v3.7.1 Cloudflare relay lock fails closed and rejects unauthenticated signaling or nuke requests. Chat traffic runs directly peer-to-peer over WebRTC.
+No. When optional signaling is used, it only holds sealed `E3.1` handshake blobs in volatile RAM for up to 120 seconds and expires them automatically. The v3.7.2 Cloudflare relay lock fails closed and rejects unauthenticated signaling or nuke requests. Chat traffic runs directly peer-to-peer over WebRTC.
 
 ### How do both peers prevent invite interception?
 Both peers verify a 60-digit safety code derived from their shared session keys over a separate voice call or trusted channel before chatting. Any middleman key changes the code immediately.
 
-### Does Ephemeral Chat leave any trace on disk after closing the tab?
-Zero bytes. Ephemeral Chat uses no cookies, no localStorage, no IndexedDB, and no service workers. Closing the tab or triggering Burn Room clears volatile memory immediately.
+### Does EphemeReal leave any trace on disk after closing the tab?
+Zero bytes. EphemeReal uses no cookies, no localStorage, no IndexedDB, and no service workers. Closing the tab or triggering Burn Room clears volatile memory immediately.
 
 ### How do verified updates work without background telemetry?
 The app makes zero update requests while idle. Pressing Check for Updates checks GitHub, verifies the SHA-256 digest from `latest.json`, and saves the verified file. The desktop launchers run the same commit-pinned SHA-256 check at startup unless `EPHEMERAL_OFFLINE=1` is set.
@@ -123,7 +123,7 @@ The app makes zero update requests while idle. Pressing Check for Updates checks
 ## Publisher and Links
 
 - Nexus Link Engineering: https://nexuslink.gg/
-- Ephemeral Chat Case Study: https://nexuslink.gg/projects/ephemeral-chat/
+- EphemeReal Case Study: https://nexuslink.gg/projects/ephemeral-chat/
 - Nexus Link Services: https://nexuslink.gg/services/
 - ToolTicker AI Power Index: https://toolticker.tools/
 - Malta Kings Malta & Gozo Guide: https://www.maltakings.com/

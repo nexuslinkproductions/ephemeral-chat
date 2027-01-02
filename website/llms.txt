@@ -1,8 +1,8 @@
-# Ephemeral Chat v3.7.1
+# EphemeReal v3.7.2
 
 > Zero-trace disposable encrypted browser chat and self-destructing chat room running strictly in browser RAM, with X25519 browser encryption, AES-256-GCM, preview-only RAM file vault with 1x sender download approval, live-room auto-blur screenshot protection shield, pre-launch host rules and guest agreement, Sealed Notes, EPHB binary streaming, 60-digit verification, anonymous encrypted voice chat, no-account private chat without signup, Panic Camouflage, and instant burn after reading.
 
-Disambiguation: Ephemeral Chat is a zero-trace disposable encrypted browser chat, preview-only file vault, and voice room engineered by Nexus Link in Gozo, Malta using volatile tab memory and X25519 + AES-256-GCM.
+Disambiguation: EphemeReal is a zero-trace disposable encrypted browser chat, preview-only file vault, and voice room engineered by Nexus Link in Gozo, Malta using volatile tab memory and X25519 + AES-256-GCM.
 
 Canonical URL: https://ephemeral.nexuslink.gg/
 Preview-Only Vault & Shield: https://ephemeral.nexuslink.gg/preview-only-vault/
@@ -12,13 +12,13 @@ Full Markdown Digest: https://ephemeral.nexuslink.gg/llms-full.txt
 Page Markdown Twin: https://ephemeral.nexuslink.gg/index.md
 Agent Skill Manifest: https://ephemeral.nexuslink.gg/.well-known/agent-skills/index.json
 
-## Core Product (v3.7.1, Updated 2027-01-02)
+## Core Product (v3.7.2, Updated 2027-01-02)
 
 - Launch App: https://ephemeral.nexuslink.gg/app
 - Single-File Offline HTML: https://ephemeral.nexuslink.gg/ephemeral-chat-v3.bin (downloads `ephemeral-chat-v3.html`)
-- Release Digest: commit `4417d10`, SHA-256 `d750a94d08b7ba83b4749c1f26c2d0451e0cb731caffcf282cd3e517aa0b753f` (https://ephemeral.nexuslink.gg/latest.json)
+- Release Digest: commit `b229be1`, SHA-256 `58a94082cae7df397524f27aa0955c6cb3c245b06e43b3823ae49def92dd9a2d` (https://ephemeral.nexuslink.gg/latest.json)
 - Cryptography: X25519 key agreement (with P-256 fallback), HKDF-SHA-256 key derivation, AES-256-GCM per-message authenticated encryption, and 60-digit SAS verification. Zero bytes persisted to disk.
-- P-256 SPAKE2+ 6-Character Pairing: Pairing codes run through a 120-second zero-disk Rust `relay-rs` signaling service. v3.7.1 adds a fail-closed Cloudflare relay WebSocket lock and nuke host-token validation.
+- P-256 SPAKE2+ 6-Character Pairing: Pairing codes run through a 120-second zero-disk Rust `relay-rs` signaling service. v3.7.2 adds a fail-closed Cloudflare relay WebSocket lock and nuke host-token validation.
 - Preview-Only RAM File Vault: Images paint onto watermarked `<canvas>` (zero draggable blobs), videos and voice notes disable native download and Picture-in-Picture controls, text/Markdown/code opens non-selectable in RAM, and PDFs preview inside a sandboxed viewer.
 - 1x P2P Download Permission Gate: Recipients tap Request Download (`dl-req`). Senders see Allow Once, Deny, and Revoke controls; after one transient export, permission locks and notifies the sender (`dl-used`).
 - Live-Room Screenshot Shield: Engages strictly inside live encrypted rooms (never on the website or lobby) with an instant 0ms auto-blur curtain on blur/tab switch, capture shortcut intercept, encrypted peer alerts, print redaction, and transparent browser-vs-native limits.
@@ -45,7 +45,7 @@ Agent Skill Manifest: https://ephemeral.nexuslink.gg/.well-known/agent-skills/in
 ## Publisher and Ecosystem
 
 - Nexus Link Engineering: https://nexuslink.gg/ (private team founded by Marcel Spatz and Aleksejs Zuravlovs in Gozo, Malta)
-- Ephemeral Chat Case Study: https://nexuslink.gg/projects/ephemeral-chat/
+- EphemeReal Case Study: https://nexuslink.gg/projects/ephemeral-chat/
 - Nexus Link Services: https://nexuslink.gg/services/
 - ToolTicker AI Power Index: https://toolticker.tools/
 - Malta Kings Malta & Gozo Guide: https://www.maltakings.com/

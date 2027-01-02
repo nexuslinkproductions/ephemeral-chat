@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark" data-theme-mode="auto">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,17 +7,17 @@
 <meta name="color-scheme" content="dark light">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Self-destructing chat room and burn-after-reading temporary private chat room in RAM. Encrypted chat without signup, one-time secret rooms, anonymous encrypted voice chat, and preview-only file vault.">
-<title>Self-Destructing &amp; Burn-After-Reading Temporary Private Chat Room | Ephemeral Chat</title>
+<title>Self-Destructing &amp; Burn-After-Reading Temporary Private Chat Room | EphemeReal</title>
 <link rel="canonical" href="https://ephemeral.nexuslink.gg/burn-after-reading/">
 <link rel="alternate" type="text/markdown" href="/burn-after-reading/index.md">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Ephemeral Chat">
-<meta property="og:title" content="Self-Destructing &amp; Burn-After-Reading Temporary Private Chat Room | Ephemeral Chat">
+<meta property="og:site_name" content="EphemeReal">
+<meta property="og:title" content="Self-Destructing &amp; Burn-After-Reading Temporary Private Chat Room | EphemeReal">
 <meta property="og:description" content="Self-destructing chat room and burn-after-reading temporary private chat room in RAM. Encrypted chat without signup, anonymous encrypted voice chat, and preview-only file sharing.">
 <meta property="og:url" content="https://ephemeral.nexuslink.gg/burn-after-reading/">
 <meta property="og:image" content="https://ephemeral.nexuslink.gg/img/live-proof-poster.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Burn-After-Reading &amp; Disposable Encrypted Chat Rooms Without Signup | Ephemeral Chat">
+<meta name="twitter:title" content="Burn-After-Reading &amp; Disposable Encrypted Chat Rooms Without Signup | EphemeReal">
 <meta name="twitter:description" content="One-time secret chat room in browser RAM. Zero accounts, zero server transcripts, anonymous encrypted voice, instant Mutual Burn.">
 <meta name="twitter:image" content="https://ephemeral.nexuslink.gg/img/live-proof-poster.webp">
 <script type="application/ld+json">
@@ -28,7 +28,7 @@
       "@type": "WebPage",
       "@id": "https://ephemeral.nexuslink.gg/burn-after-reading/#webpage",
       "url": "https://ephemeral.nexuslink.gg/burn-after-reading/",
-      "name": "Self-Destructing & Burn-After-Reading Temporary Private Chat Room | Ephemeral Chat",
+      "name": "Self-Destructing & Burn-After-Reading Temporary Private Chat Room | EphemeReal",
       "description": "Self-destructing chat room and burn-after-reading temporary private chat room in RAM. Encrypted chat without signup, one-time secret rooms, anonymous encrypted voice chat, and preview-only file vault.",
       "inLanguage": "en",
       "datePublished": "2026-12-27",
@@ -45,7 +45,7 @@
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Ephemeral Chat",
+          "name": "EphemeReal",
           "item": "https://ephemeral.nexuslink.gg/"
         },
         {
@@ -59,11 +59,11 @@
     {
       "@type": "SoftwareApplication",
       "@id": "https://ephemeral.nexuslink.gg/#app",
-      "name": "Ephemeral Chat v3",
+      "name": "EphemeReal v3",
       "url": "https://ephemeral.nexuslink.gg/",
       "applicationCategory": "CommunicationApplication",
       "operatingSystem": "MacOS, Windows, Linux, Web",
-      "softwareVersion": "3.7.1",
+      "softwareVersion": "3.7.2",
       "isAccessibleForFree": true,
       "offers": {
         "@type": "Offer",
@@ -81,7 +81,7 @@
           "name": "How do I start an encrypted chat without signup or an account?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open Ephemeral Chat directly in your browser at /app to create a one-time secret chat room or temporary private chat room. No email, phone number, username, or password is required. Share the invite link or 6-character SPAKE2+ pairing code to connect peer-to-peer."
+            "text": "Open EphemeReal directly in your browser at /app to create a one-time secret chat room or temporary private chat room. No email, phone number, username, or password is required. Share the invite link or 6-character SPAKE2+ pairing code to connect peer-to-peer."
           }
         },
         {
@@ -94,7 +94,7 @@
         },
         {
           "@type": "Question",
-          "name": "Can I use Ephemeral Chat for anonymous encrypted voice chat and file handoffs?",
+          "name": "Can I use EphemeReal for anonymous encrypted voice chat and file handoffs?",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Yes. Alongside encrypted text and burn-after-read timers, peers can send push-to-talk ephemeral voice notes and chunked end-to-end encrypted files inside volatile memory. Images are canvas re-encoded to WebP to strip EXIF metadata before transmission."
@@ -140,9 +140,9 @@
 
 <header class="topbar" id="top">
   <div class="container topbar-inner">
-    <a class="brand" href="/" aria-label="Ephemeral Chat Home">
+    <a class="brand" href="/" aria-label="EphemeReal Home">
       <img class="brand-mark" src="/img/triquetra-icon.svg" alt="" width="28" height="28">
-      <span class="brand-name">Ephemeral Chat</span>
+      <span class="brand-name">EphemeReal</span>
     </a>
 
     <nav class="nav-links" id="primaryNav" aria-label="Primary">
@@ -154,11 +154,11 @@
     </nav>
 
     <div class="topbar-actions">
-      <button class="theme-mode-toggle" id="siteThemeToggle" type="button" aria-pressed="false" aria-label="Switch reading mode between Slate and Light">
-        <span class="mode-seg mode-seg-slate">Dark</span>
-        <span class="mode-sep" aria-hidden="true">|</span>
-        <span class="mode-seg mode-seg-light">Light</span>
-      </button>
+      <div class="theme-mode-toggle" role="group" aria-label="Color mode">
+        <button class="theme-mode-btn" type="button" data-theme-pick-mode="auto" aria-pressed="true">Auto</button>
+        <button class="theme-mode-btn" type="button" data-theme-pick-mode="dark" aria-pressed="false">Dark</button>
+        <button class="theme-mode-btn" type="button" data-theme-pick-mode="light" aria-pressed="false">Light</button>
+      </div>
       <a class="btn btn-primary btn-sm" href="/app" data-pulse-goal="launch_room_burn_nav">Launch Private Room</a>
       <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle Menu">
         <span class="nav-toggle-bar"></span>
@@ -205,7 +205,7 @@
     <div class="container">
       <div class="section-head" data-reveal>
         <h2 id="workflow-title">Encrypted Chat Without Signup: Temporary Private Chat Room Workflow</h2>
-        <p class="section-lead">Designed for fast, disposable encrypted chat sessions where leaving a permanent inbox thread behind creates unnecessary risk. v3.7.1 adds Sealed Notes with live chat escalation, EPHB binary streaming, and an auto-blur Room Shield.</p>
+        <p class="section-lead">Designed for fast, disposable encrypted chat sessions where leaving a permanent inbox thread behind creates unnecessary risk. v3.7.2 adds Sealed Notes with live chat escalation, EPHB binary streaming, and an auto-blur Room Shield.</p>
       </div>
 
       <div class="sub-grid sub-grid-4">
@@ -297,14 +297,14 @@
         <div class="faq-list">
           <details class="faq-item" open>
             <summary>How do I start an encrypted chat without signup or an account?</summary>
-            <p>Open Ephemeral Chat directly in your browser at /app to create a one-time secret chat room or temporary private chat room. No email, phone number, username, or password is required. Share the invite link or 6-character SPAKE2+ pairing code to connect peer-to-peer.</p>
+            <p>Open EphemeReal directly in your browser at /app to create a one-time secret chat room or temporary private chat room. No email, phone number, username, or password is required. Share the invite link or 6-character SPAKE2+ pairing code to connect peer-to-peer.</p>
           </details>
           <details class="faq-item">
             <summary>What happens when someone triggers Mutual Burn in a self-destructing chat room?</summary>
             <p>Mutual Burn clears the room DOM first, revokes every in-memory media blob URL, and wipes volatile session keys and buffers inside browser RAM. Because nothing is saved to cookies, localStorage, IndexedDB, service workers, or server transcripts, zero bytes remain afterward.</p>
           </details>
           <details class="faq-item">
-            <summary>Can I use Ephemeral Chat for anonymous encrypted voice chat and file handoffs?</summary>
+            <summary>Can I use EphemeReal for anonymous encrypted voice chat and file handoffs?</summary>
             <p>Yes. Alongside encrypted text and burn-after-read timers, peers can send push-to-talk ephemeral voice notes and chunked end-to-end encrypted files inside volatile memory. Images are canvas re-encoded to WebP to strip EXIF metadata before transmission.</p>
           </details>
           <details class="faq-item">
@@ -322,18 +322,17 @@
 </main>
 
 <footer class="site-footer">
-  <div class="container">
-    <p class="footer-signature">Built and maintained by <a href="https://nexuslink.gg/" rel="noopener">Nexus Link</a>, a private engineering team in Gozo, Malta. Support: <a href="mailto:contact@nexuslink.gg">contact@nexuslink.gg</a> | <a href="tel:+35679974209">+356 79974209</a></p>
+  <div class="container footer-top">
+    <div class="footer-brand-block">
+      <a class="brand" href="/" aria-label="EphemeReal Home">
+        <img class="brand-mark" src="/img/triquetra-icon.svg" alt="" width="28" height="28">
+        <span class="brand-name">EphemeReal</span>
+      </a>
+      <p>Built in Malta by Nexus Link.</p>
+    </div>
+    <a class="btn btn-primary" href="/app" data-pulse-goal="footer_launch_room">Launch Private Room</a>
   </div>
   <div class="container footer-grid">
-    <div class="footer-brand">
-      <div class="brand">
-        <img class="brand-mark" src="/img/triquetra-icon.svg" alt="" width="26" height="26">
-        <span class="brand-name">Ephemeral Chat</span>
-      </div>
-      <p>Single-file WebCrypto rooms built strictly in browser memory.</p>
-    </div>
-
     <div class="footer-col">
       <h4>Product</h4>
       <ul>
@@ -341,7 +340,17 @@
         <li><a href="/preview-only-vault/">Preview-Only Vault &amp; Shield</a></li>
         <li><a href="/security/">Security Architecture</a></li>
         <li><a href="/burn-after-reading/">Burn After Reading</a></li>
-        <li><a href="/app" data-pulse-goal="footer_burn_launch">Launch Private Room</a></li>
+        <li><a href="/app" data-pulse-goal="footer_sub_launch">Launch Private Room</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Guides</h4>
+      <ul>
+        <li><a href="/security/">Security Architecture</a></li>
+        <li><a href="/burn-after-reading/">Burn After Reading</a></li>
+        <li><a href="/preview-only-vault/">Preview-Only Vault and Shield</a></li>
+        <li><a href="/llms.txt">AI Summary (llms.txt)</a></li>
       </ul>
     </div>
 
@@ -349,9 +358,9 @@
       <h4>Nexus Link</h4>
       <ul>
         <li><a href="https://nexuslink.gg/" rel="noopener">Nexus Link Engineering</a></li>
-        <li><a href="https://nexuslink.gg/projects/ephemeral-chat/" rel="noopener">Ephemeral Chat Case Study</a></li>
-        <li><a href="https://github.com/nexuslinkproductions/ephemeral-chat" rel="noopener">GitHub Repository</a></li>
-        <li><a href="/llms.txt">AI Summary (llms.txt)</a></li>
+        <li><a href="https://nexuslink.gg/projects/ephemeral-chat/" rel="noopener">EphemeReal Case Study</a></li>
+        <li><a href="https://nexuslink.gg/services/" rel="noopener">Nexus Link Services</a></li>
+        <li><a href="https://nexuslink.gg/contact/" rel="noopener">Sovereign Groups Inquiry</a></li>
       </ul>
     </div>
 
@@ -359,13 +368,14 @@
       <h4>Ecosystem</h4>
       <ul>
         <li><a href="https://toolticker.tools/" rel="noopener">ToolTicker AI Power Index</a></li>
-        <li><a href="https://www.maltakings.com/" rel="noopener">Malta Kings Malta &amp; Gozo Guide</a></li>
+        <li><a href="https://www.maltakings.com/" rel="noopener">Malta Kings Malta Guide</a></li>
+        <li><a href="https://github.com/nexuslinkproductions/ephemeral-chat" rel="noopener">GitHub Repository</a></li>
       </ul>
     </div>
   </div>
 
   <div class="container footer-bottom">
-    <span>Ephemeral Chat v3.7.1 by Nexus Link (Gozo, Malta) | Updated 2027-01-02</span>
+    <span>EphemeReal v3.7.2 · Built in Malta by Nexus Link</span>
     <span>Zero Accounts. Zero Cookies. Zero Disk Writes.</span>
   </div>
 </footer>

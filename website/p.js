@@ -119,6 +119,21 @@
   function tz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_) { return ""; } }
   function lang() { return (D.documentElement.lang || N.language || "en").toLowerCase().slice(0, 5); }
   function scheme() { try { return W.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } catch (_) { return "light"; } }
+
+  // Read-only theme detection: never writes cookies or storage.
+  // pref = what the visitor chose (auto | dark | light); resolved = the mode actually shown.
+  function detectThemeState() {
+    var pref = "auto", resolved = "";
+    try {
+      var de = D.documentElement;
+      var rawPref = String((de && (ga(de, "data-theme-mode") || ga(de, "data-color-mode"))) || "auto").toLowerCase().trim();
+      pref = rawPref === "dark" ? "dark" : rawPref === "light" ? "light" : "auto";
+      var rawTheme = de ? String(ga(de, "data-theme") || "").toLowerCase().trim() : "";
+      if (rawTheme === "dark" || rawTheme === "light") resolved = rawTheme;
+    } catch (_) {}
+    if (!resolved) resolved = scheme();
+    return { pref: pref, resolved: resolved };
+  }
   function displayMode() {
     try {
       if ((W.matchMedia && W.matchMedia("(display-mode: standalone)").matches) || N.standalone) return "standalone";
@@ -663,7 +678,9 @@
     ev.timezone = tz();
     ev.viewportW = W.innerWidth || 0;
     ev.viewportH = W.innerHeight || 0;
-    ev.colorScheme = scheme();
+    var themeState = detectThemeState();
+    ev.colorScheme = themeState.resolved;
+    ev.themePref = themeState.pref;
     ev.returning = returning;
     ev.displayMode = displayMode();
     ev.visitNum = visitNum;
@@ -1334,6 +1351,26 @@
   W.nexusPulse = function (goalName, label) {
     push({ type: "goal", goalName: String(goalName || "goal").slice(0, 64), label: label ? String(label).slice(0, 64) : undefined });
   };
+  var lastThemeKey = "";
+  (function () { var t0 = detectThemeState(); lastThemeKey = t0.pref + ":" + t0.resolved; })();
+  function trackTheme(pref, resolved) {
+    var p = String(pref || "").toLowerCase().trim();
+    p = p === "dark" ? "dark" : p === "light" ? "light" : "auto";
+    var r = String(resolved || "").toLowerCase().trim();
+    if (r !== "dark" && r !== "light") r = detectThemeState().resolved;
+    var key = p + ":" + r;
+    if (key === lastThemeKey) return false;
+    lastThemeKey = key;
+    push({ type: "click", goalName: "theme_mode", section: "theme", label: key, colorScheme: r, themePref: p });
+    flush();
+    return true;
+  }
+  on(W, "nexus:theme", function (e) {
+    var d = e && e.detail;
+    if (d && typeof d === "object") trackTheme(d.pref || d.themePref || d.mode, d.resolved || d.colorScheme);
+    else trackTheme(typeof d === "string" ? d : "", "");
+  });
+  W.nexusPulse = Object.assign(W.nexusPulse || {}, { trackTheme: trackTheme });
   W.nexusPulseSearch = function (query, resultsCount) {
     var q = scrubPii(query, 80);
     if (!q) return;

@@ -1,6 +1,6 @@
 ---
-title: "Ephemeral Chat | Zero-Trace Disposable Encrypted Browser Chat & Preview-Only Vault"
-description: "Ephemeral Chat v3.7.1: disposable encrypted browser chat in volatile RAM with preview-only file vault, 1x download approval, auto-blur room screenshot shield, host rules, Sealed Notes, EPHB binary streaming, and X25519 + AES-256-GCM."
+title: "EphemeReal | Zero-Trace Disposable Encrypted Browser Chat & Preview-Only Vault"
+description: "EphemeReal v3.7.2: disposable encrypted browser chat in volatile RAM with preview-only file vault, 1x download approval, auto-blur room screenshot shield, host rules, Sealed Notes, EPHB binary streaming, and X25519 + AES-256-GCM."
 url: "https://ephemeral.nexuslink.gg/"
 canonical: "https://ephemeral.nexuslink.gg/"
 language: "en"
@@ -8,7 +8,7 @@ datePublished: "2026-12-01"
 dateModified: "2027-01-02"
 ---
 
-# Ephemeral Chat: Private Rooms That Never Touch Disk
+# EphemeReal: Private Rooms That Never Touch Disk
 
 Open a disposable encrypted chat or temporary private chat room straight in browser RAM. Use encrypted chat without signup, verify 60 digits over X25519 browser encryption, send private browser messaging or anonymous encrypted voice chat, and trigger instant burn after reading on exit.
 
@@ -19,16 +19,16 @@ Open a disposable encrypted chat or temporary private chat room straight in brow
 - [Download Offline HTML](https://ephemeral.nexuslink.gg/ephemeral-chat-v3.bin)
 - [GitHub Source](https://github.com/nexuslinkproductions/ephemeral-chat)
 
-## Release v3.7.1 (2027-01-02)
+## Release v3.7.2 (2027-01-02)
 
-Current release: **Ephemeral Chat v3.7.1**, commit `4417d10`, single-file HTML SHA-256 `d750a94d08b7ba83b4749c1f26c2d0451e0cb731caffcf282cd3e517aa0b753f` (published in [latest.json](https://ephemeral.nexuslink.gg/latest.json)).
+Current release: **EphemeReal v3.7.2**, commit `b229be1`, single-file HTML SHA-256 `58a94082cae7df397524f27aa0955c6cb3c245b06e43b3823ae49def92dd9a2d` (published in [latest.json](https://ephemeral.nexuslink.gg/latest.json)).
 
 - **EPHB Binary Streaming**: Files and images stream as EPHB binary frames with a 32-byte chunk header (20-byte header plus 12-byte AES-GCM IV) instead of base64 text payloads.
 - **Sealed Notes**: One-time Sealed Notes (Privnote+ w/ Live Chat Escalation) open once, self-destruct after reading, and escalate into a live encrypted room.
 - **Fail-Closed WS Lock & Nuke Host-Token Validation**: The Cloudflare relay denies signaling without a verified room lock token and rejects nuke requests without a matching host token.
 - **Auto-Blur Room Shield**: The live-room screenshot shield now auto-blurs messages and media behind a frosted glass and watermark curtain while hidden.
 
-## Preview-Only File Vault, Live-Room Shield & Host Rules (v3.7.1)
+## Preview-Only File Vault, Live-Room Shield & Host Rules (v3.7.2)
 
 - **Preview-Only RAM File Vault**: Images draw on watermarked `<canvas>` (zero draggable blobs), videos and voice notes hide download/PiP controls, text/Markdown/code renders non-selectable in RAM, and PDFs open in a sandboxed viewer.
 - **1x P2P Download Approval Gate**: Recipients tap Request Download (`dl-req`). Senders choose Allow Once, Deny, or Revoke, and receive an audit line (`dl-used`) once the one-time download completes.
@@ -40,7 +40,7 @@ Current release: **Ephemeral Chat v3.7.1**, commit `4417d10`, single-file HTML S
 ## How a Private Session Works
 
 1. **Forge Keys in Tab RAM**: Both browsers generate ephemeral X25519 keypairs in volatile memory. Cookies, IndexedDB, localStorage, and service workers stay empty.
-2. **Seal Invite via Direct Code or 120s Blind Signaling**: Share a sealed `E3.1` invite code directly out of band, via QR, or through a P-256 SPAKE2+ 6-character pairing code on the 120-second zero-disk Rust `relay-rs` signaling service (with the fail-closed Cloudflare relay lock and nuke host-token guard in v3.7.1), which sees only opaque ciphertext.
+2. **Seal Invite via Direct Code or 120s Blind Signaling**: Share a sealed `E3.1` invite code directly out of band, via QR, or through a P-256 SPAKE2+ 6-character pairing code on the 120-second zero-disk Rust `relay-rs` signaling service (with the fail-closed Cloudflare relay lock and nuke host-token guard in v3.7.2), which sees only opaque ciphertext.
 3. **Verify 60 Digits & Burn on Exit**: Confirm the 60-digit safety code over a separate channel, chat peer-to-peer over WebRTC, and wipe every key instantly when either person exits or triggers Burn Room.
 
 ## Fourteen Themes & Instant Panic Shield
@@ -83,25 +83,25 @@ Preview eight animated canvas worlds, three architectural dark studios, three da
 
 - [Request Sovereign Group Preview](https://nexuslink.gg/contact/)
 
-## Technical Specifications (v3.7.1, Updated 2027-01-02)
+## Technical Specifications (v3.7.2, Updated 2027-01-02)
 
 | Specification | Measured Value | Verification Basis |
 |---|---|---|
 | Client Disk Persistence | 0 Bytes | No cookies, localStorage, IndexedDB, or service worker |
 | Key Agreement & Cipher | X25519 (256-bit) + AES-256-GCM | ECDH P-256 fallback via native WebCrypto API |
 | Out-of-Band Verification | 60-Digit SAS + 6-Char SPAKE2+ | Shared session key digest plus P-256 blind pairing |
-| Relay Memory Retention | 120 s RAM TTL (0 B Disk) | Rust relay-rs WebSocket signaling with Trickle ICE; fail-closed Cloudflare relay lock and nuke host-token guard (v3.7.1) |
+| Relay Memory Retention | 120 s RAM TTL (0 B Disk) | Rust relay-rs WebSocket signaling with Trickle ICE; fail-closed Cloudflare relay lock and nuke host-token guard (v3.7.2) |
 | Binary Streaming | EPHB frames (32-byte chunk header) | 20-byte header plus 12-byte AES-GCM IV per chunked encrypted file or image stream |
 | WASM Packet Framing | 8,310 Bytes (SIMD128) | Blood v0.0.22 eph_frame.wasm with transparent JS fallback |
 | Group Mesh Capacity | 3 to 16 Peers (0 Servers) | Direct browser-to-browser WebRTC full-mesh transport |
 | File Vault & Room Shield | Preview-Only RAM + 1x Approval | Watermarked canvas images, nodownload video/docs, 0ms auto-blur live-room curtain, pre-room host rules |
 | Sealed Notes | One-Time Read + Live Chat Escalation | Privnote+ style single-open note that self-destructs and escalates into a room |
 | Themes & Panic Shield | 14 Themes + Esc x2 | 8 animated canvas, 3 dark architectural, 3 daylight paper, instant panic camouflage |
-| Release & Update Check | v3.7.1 (2027-01-02, commit 4417d10) | SHA-256 `d750a94d08b7ba83b4749c1f26c2d0451e0cb731caffcf282cd3e517aa0b753f` verified against commit-pinned latest.json |
+| Release & Update Check | v3.7.2 (2027-01-02, commit b229be1) | SHA-256 `58a94082cae7df397524f27aa0955c6cb3c245b06e43b3823ae49def92dd9a2d` verified against commit-pinned latest.json |
 
 ## Security Comparison
 
-| Capability | Ephemeral Chat | Signal | Threema | WhatsApp | Telegram |
+| Capability | EphemeReal | Signal | Threema | WhatsApp | Telegram |
 |---|---|---|---|---|---|
 | Account or Phone Required | None | Phone number | Paid ID | Phone number | Phone number |
 | Message Storage on Disk | 0 Bytes (RAM only) | Local DB | Local DB | Local DB + Cloud | Cloud servers (default) |
@@ -114,7 +114,7 @@ Preview eight animated canvas worlds, three architectural dark studios, three da
 Built by [Nexus Link](https://nexuslink.gg/) in Gozo, Malta.
 
 - [Nexus Link Engineering](https://nexuslink.gg/)
-- [Ephemeral Chat Case Study](https://nexuslink.gg/projects/ephemeral-chat/)
+- [EphemeReal Case Study](https://nexuslink.gg/projects/ephemeral-chat/)
 - [Nexus Link Services](https://nexuslink.gg/services/)
 - [ToolTicker AI Power Index](https://toolticker.tools/)
 - [Malta Kings Malta & Gozo Guide](https://www.maltakings.com/)
@@ -127,12 +127,12 @@ Built by [Nexus Link](https://nexuslink.gg/) in Gozo, Malta.
     {
       "@type": "SoftwareApplication",
       "@id": "https://ephemeral.nexuslink.gg/#app",
-      "name": "Ephemeral Chat v3",
+      "name": "EphemeReal v3",
       "url": "https://ephemeral.nexuslink.gg/",
       "description": "Single-file peer-to-peer WebCrypto messenger that runs strictly in browser RAM with 60-digit verification, fourteen built-in themes, Panic Camouflage, Sealed Notes, EPHB binary streaming, auto-blur Room Shield, zero accounts, and zero disk writes.",
       "applicationCategory": "CommunicationApplication",
       "operatingSystem": "MacOS, Windows, Linux, Web",
-      "softwareVersion": "3.7.1",
+      "softwareVersion": "3.7.2",
       "datePublished": "2026-12-01",
       "dateModified": "2027-01-02",
       "softwareRequirements": "Chromium desktop or mobile browser, or modern WebCrypto and WebRTC browser",

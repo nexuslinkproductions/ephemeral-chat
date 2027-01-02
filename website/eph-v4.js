@@ -284,14 +284,17 @@
   async function buildEncryptedLink() {
     const base = location.href.split("#")[0].split("?")[0];
     const relay = st.relayHttp || DEFAULT_RELAY;
+    const isCustomRelay = relay && relay !== DEFAULT_RELAY;
     if (st.codeClean) {
       const linkKey = crypto.getRandomValues(new Uint8Array(32));
-      const payload = { c: st.codeClean, r: relay, t: Date.now() };
+      const payload = isCustomRelay
+        ? { c: st.codeClean, r: relay, t: Date.now() }
+        : { c: st.codeClean, t: Date.now() };
       const env = await sealJsonEnv(linkKey, payload);
       return base + "#link=" + b64u(linkKey) + "." + env.iv + "." + env.ct;
     }
     if (st.slot && st.wrapBytes) {
-      return base + "?signal=" + encodeURIComponent(relay) + "#slot=" + st.slot + "." + b64u(st.wrapBytes);
+      return base + (isCustomRelay ? "?signal=" + encodeURIComponent(relay) : "") + "#slot=" + st.slot + "." + b64u(st.wrapBytes);
     }
     return base;
   }
@@ -314,8 +317,9 @@
   function buildShareLink() {
     if (st._lastEncryptedLink) return st._lastEncryptedLink;
     const base = location.href.split("#")[0].split("?")[0];
-    const sig = encodeURIComponent(st.relayHttp || DEFAULT_RELAY);
-    if (st.codeClean) return base + "?signal=" + sig + "#code=" + st.codeClean;
+    const relay = st.relayHttp || DEFAULT_RELAY;
+    const qs = (relay && relay !== DEFAULT_RELAY) ? "?signal=" + encodeURIComponent(relay) : "";
+    if (st.codeClean) return base + qs + "#code=" + st.codeClean;
     return base;
   }
 
@@ -934,7 +938,9 @@
       st.locked = false;
       st.role = "host";
       const urls = normalizeRelayUrls($("relayUrl") ? $("relayUrl").value : "");
-      if ($("relayUrl")) $("relayUrl").value = urls.http;
+      if ($("relayUrl") && urls.http === DEFAULT_RELAY && $("relayUrl").value.trim() === DEFAULT_RELAY) {
+        $("relayUrl").value = "";
+      }
       const chosenCode = (presetCode && normalizeCode(presetCode).length === 6) ? normalizeCode(presetCode) : randCode();
       const mat = await deriveRoomMat(chosenCode);
       st.codeClean = mat.clean;
@@ -964,7 +970,9 @@
     if (ev) { ev.preventDefault(); ev.stopImmediatePropagation(); }
     try {
       const urls = normalizeRelayUrls($("relayUrl") ? $("relayUrl").value : "");
-      if ($("relayUrl")) $("relayUrl").value = urls.http;
+      if ($("relayUrl") && urls.http === DEFAULT_RELAY && $("relayUrl").value.trim() === DEFAULT_RELAY) {
+        $("relayUrl").value = "";
+      }
       const codeVal = $("relayRoomIn") ? $("relayRoomIn").value : "";
       const mat = await deriveRoomMat(codeVal);
       if ($("relayRoomIn")) $("relayRoomIn").value = fmtCode(mat.clean);
@@ -1028,8 +1036,8 @@
     const qs = new URLSearchParams(location.search);
     const sig = (qs.get("signal") || qs.get("relay") || "").trim();
     if ($("relayUrl")) {
-      if (sig) $("relayUrl").value = sig;
-      else if (!$("relayUrl").value.trim()) $("relayUrl").value = DEFAULT_RELAY;
+      if (sig && sig !== DEFAULT_RELAY) $("relayUrl").value = sig;
+      else if ($("relayUrl").value.trim() === DEFAULT_RELAY) $("relayUrl").value = "";
     }
 
     let invite = null;
@@ -1044,7 +1052,7 @@
       // Recover pending host room if mobile OS discarded/reloaded the tab while sharing the link.
       const pending = loadPendingHost();
       if (pending && !st.slot && !st.spakeConfirmed && !(location.hash || "").startsWith("#note=")) {
-        if ($("relayUrl") && pending.relay) $("relayUrl").value = pending.relay;
+        if ($("relayUrl") && pending.relay && pending.relay !== DEFAULT_RELAY) $("relayUrl").value = pending.relay;
         if (window.__ephBridge) window.__ephBridge.setMode("relay");
         await hostRoomV4(null, pending.code);
         return;
@@ -1069,7 +1077,7 @@
       return;
     }
 
-    if ($("relayUrl")) $("relayUrl").value = invite.relay || DEFAULT_RELAY;
+    if ($("relayUrl")) $("relayUrl").value = (invite.relay && invite.relay !== DEFAULT_RELAY) ? invite.relay : "";
     if ($("relayRoomIn")) $("relayRoomIn").value = fmtCode(invite.code);
     if (window.__ephBridge) window.__ephBridge.setMode("join");
     await joinRoomV4();

@@ -1,11 +1,11 @@
 ---
 name: ephemeral-guide
-description: Verify, launch, and audit Ephemeral Chat v3.7.1, a zero-trace single-file WebRTC chat running strictly in browser RAM, with exact digests, endpoints, security invariants, and verification steps.
+description: Verify, launch, and audit EphemeReal v3.7.2, a zero-trace single-file WebRTC chat running strictly in browser RAM, with exact digests, endpoints, security invariants, and verification steps.
 ---
 
-# Ephemeral Chat v3.7.1 Agent Guide
+# EphemeReal v3.7.2 Agent Guide
 
-Use this skill when an agent must verify, launch, or audit Ephemeral Chat.
+Use this skill when an agent must verify, launch, or audit EphemeReal.
 
 ## Identity and Release Pinning
 
@@ -20,12 +20,12 @@ Pinned release:
 
 - Version: 3.7.1
 - Release date: 2027-01-02
-- Commit: 4417d10
-- SHA-256 of `ephemeral-chat-v3.html`: `d750a94d08b7ba83b4749c1f26c2d0451e0cb731caffcf282cd3e517aa0b753f`
+- Commit: b229be1
+- SHA-256 of `ephemeral-chat-v3.html`: `58a94082cae7df397524f27aa0955c6cb3c245b06e43b3823ae49def92dd9a2d`
 
 ## Verification Procedure
 
-1. Fetch `https://ephemeral.nexuslink.gg/latest.json` and confirm `version` is `3.7.1`, `commit` is `4417d10`, and `sha256` matches the digest above.
+1. Fetch `https://ephemeral.nexuslink.gg/latest.json` and confirm `version` is `3.7.1`, `commit` is `b229be1`, and `sha256` matches the digest above.
 2. Download `https://ephemeral.nexuslink.gg/ephemeral-chat-v3.bin` and compute `sha256sum ephemeral-chat-v3.html`. It must equal the `sha256` field in `latest.json`.
 3. Confirm the served HTML contains `EPHB_MAGIC = [0x45, 0x50, 0x48, 0x42]` for EPHB binary streaming, the `Sealed Notes` flow, and the `Auto-blur` Room Shield curtain.
 4. Launch through the SHA-256 verified launchers instead of ad hoc copies: `scripts/launch-and-update.sh` on MacOS and Linux, `scripts/launch-and-update.ps1` (or `install-windows.ps1`) on Windows. Both verify `latest.json` before replacement and honor `EPHEMERAL_OFFLINE=1`.
@@ -47,4 +47,4 @@ Pinned release:
 
 ## Audit Boundaries
 
-Documentation does not prove behavior. Verify claims against the served HTML, `latest.json`, the repository source at commit `4417d10`, and live browser checks. Browser sandboxes cannot block physical cameras or OS kernel recorders; treat that as a stated product boundary, not a defect.
+Documentation does not prove behavior. Verify claims against the served HTML, `latest.json`, the repository source at commit `b229be1`, and live browser checks. Browser sandboxes cannot block physical cameras or OS kernel recorders; treat that as a stated product boundary, not a defect.

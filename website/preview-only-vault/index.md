@@ -1,5 +1,5 @@
 ---
-title: "Preview-Only Encrypted File Sharing & Anti-Screenshot Private Chat Room | Ephemeral Chat"
+title: "Preview-Only Encrypted File Sharing & Anti-Screenshot Private Chat Room | EphemeReal"
 description: "Preview-only encrypted file sharing and anti-screenshot private chat room in browser RAM. Share view-only images, videos, PDFs, and docs with 1x sender download approval and host room rules."
 url: "https://ephemeral.nexuslink.gg/preview-only-vault/"
 canonical: "https://ephemeral.nexuslink.gg/preview-only-vault/"
@@ -10,14 +10,14 @@ dateModified: "2027-01-02"
 
 # Preview-Only Encrypted File Sharing & Anti-Screenshot Private Chat Room
 
-Ephemeral Chat v3.7.1 keeps every shared image, video, voice note, PDF, and document strictly view-only inside volatile browser RAM until the sender grants explicit one-time download permission. Screenshot protection activates solely inside active encrypted rooms and never touches the public website or setup lobby.
+EphemeReal v3.7.2 keeps every shared image, video, voice note, PDF, and document strictly view-only inside volatile browser RAM until the sender grants explicit one-time download permission. Screenshot protection activates solely inside active encrypted rooms and never touches the public website or setup lobby.
 
 - [Launch Protected Room](https://ephemeral.nexuslink.gg/app)
 - [Home Overview](https://ephemeral.nexuslink.gg/)
 - [X25519 Security Architecture](https://ephemeral.nexuslink.gg/security/)
 - [Burn-After-Reading Guide](https://ephemeral.nexuslink.gg/burn-after-reading/)
 
-## Four Controls Built Into Every v3.7.1 Private Room
+## Four Controls Built Into Every v3.7.2 Private Room
 
 1. **Watermarked Canvas & Protected Viewers**: Photos draw onto a watermarked `<canvas>` carrying the short room fingerprint (zero draggable `<img src="blob:">`), videos hide download and Picture-in-Picture controls, text/Markdown/JSON/code opens non-selectable in RAM, and PDFs open in a sandboxed preview frame.
 2. **Encrypted 1x Download Permission Gate**: Recipients tap **Request Download** (`dl-req`). Senders see an inline prompt with **Allow Once**, **Deny**, and **Revoke**. Once downloaded, the transient blob URL revokes immediately and the sender receives a `dl-used` confirmation line.
@@ -38,7 +38,7 @@ Ephemeral Chat v3.7.1 keeps every shared image, video, voice note, PDF, and docu
 ## Publisher & Ecosystem
 
 - [Nexus Link Engineering](https://nexuslink.gg/)
-- [Ephemeral Chat Case Study](https://nexuslink.gg/projects/ephemeral-chat/)
+- [EphemeReal Case Study](https://nexuslink.gg/projects/ephemeral-chat/)
 - [Malta Kings Malta & Gozo Guide](https://www.maltakings.com/)
-- [Ephemeral Chat on GitHub](https://github.com/nexuslinkproductions/ephemeral-chat)
+- [EphemeReal on GitHub](https://github.com/nexuslinkproductions/ephemeral-chat)
 - [ToolTicker AI Power Index](https://toolticker.tools/)

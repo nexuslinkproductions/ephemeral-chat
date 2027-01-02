@@ -1,5 +1,5 @@
 ---
-title: "Self-Destructing & Burn-After-Reading Temporary Private Chat Room | Ephemeral Chat"
+title: "Self-Destructing & Burn-After-Reading Temporary Private Chat Room | EphemeReal"
 description: "Self-destructing chat room and burn-after-reading temporary private chat room in RAM. Encrypted chat without signup, one-time secret rooms, Sealed Notes, anonymous encrypted voice chat, and preview-only file vault."
 url: "https://ephemeral.nexuslink.gg/burn-after-reading/"
 canonical: "https://ephemeral.nexuslink.gg/burn-after-reading/"
@@ -10,17 +10,17 @@ dateModified: "2027-01-02"
 
 # Burn-After-Reading, Disposable & Self-Destructing Encrypted Chat Rooms
 
-Spin up a temporary private chat room or one-time secret chat room strictly inside browser RAM. Zero accounts, zero phone numbers, zero email registration, zero server transcripts, and instant Mutual Burn when you finish. Current release: Ephemeral Chat v3.7.1 (2027-01-02).
+Spin up a temporary private chat room or one-time secret chat room strictly inside browser RAM. Zero accounts, zero phone numbers, zero email registration, zero server transcripts, and instant Mutual Burn when you finish. Current release: EphemeReal v3.7.2 (2027-01-02).
 
 - [Launch One-Time Room](https://ephemeral.nexuslink.gg/app)
 - [Preview-Only Vault & Shield](https://ephemeral.nexuslink.gg/preview-only-vault/)
 - [Security Architecture](https://ephemeral.nexuslink.gg/security/)
-- [Ephemeral Chat Home](https://ephemeral.nexuslink.gg/)
+- [EphemeReal Home](https://ephemeral.nexuslink.gg/)
 - [GitHub Source](https://github.com/nexuslinkproductions/ephemeral-chat)
 
 ## Encrypted Chat Without Signup: Temporary Private Chat Room Workflow
 
-v3.7.1 adds Sealed Notes with live chat escalation, EPHB binary streaming, and an auto-blur Room Shield.
+v3.7.2 adds Sealed Notes with live chat escalation, EPHB binary streaming, and an auto-blur Room Shield.
 
 1. **Open a Fresh Tab**: Launch a no-account private chat directly in Chromium or any modern WebCrypto browser. Non-extractable X25519 keys generate immediately in RAM.
 2. **Pair Without Accounts**: Exchange a direct `E3.1` invite, scan a QR code offline, or enter a 6-character P-256 SPAKE2+ code over the 120-second blind relay. Plaintext codes never leave either browser.
@@ -40,7 +40,7 @@ v3.7.1 adds Sealed Notes with live chat escalation, EPHB binary streaming, and a
 ## Publisher & Ecosystem
 
 - [Nexus Link Engineering](https://nexuslink.gg/)
-- [Ephemeral Chat Case Study](https://nexuslink.gg/projects/ephemeral-chat/)
+- [EphemeReal Case Study](https://nexuslink.gg/projects/ephemeral-chat/)
 - [Malta Kings Malta & Gozo Guide](https://www.maltakings.com/)
-- [Ephemeral Chat on GitHub](https://github.com/nexuslinkproductions/ephemeral-chat)
+- [EphemeReal on GitHub](https://github.com/nexuslinkproductions/ephemeral-chat)
 - [ToolTicker AI Power Index](https://toolticker.tools/)

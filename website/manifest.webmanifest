@@ -1,6 +1,6 @@
 {
-  "name": "Ephemeral Chat",
-  "short_name": "Ephemeral",
+  "name": "EphemeReal",
+  "short_name": "EphemeReal",
   "description": "Zero-trace disposable encrypted browser chat in volatile RAM with X25519, AES-256-GCM, 60-digit verification, and burn after reading.",
   "start_url": "/app",
   "scope": "/",
