@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "ephemeral-guide",
+      "type": "skill-md",
+      "description": "Verify, launch, and audit Ephemeral Chat v3.7.1: release digests, launchers, endpoints, and security invariants for the zero-trace single-file WebRTC chat.",
+      "url": "https://ephemeral.nexuslink.gg/.well-known/agent-skills/ephemeral-guide/SKILL.md",
+      "digest": "sha256:dcf5171567960dec8a74060eee7a56cf44cbc121e6c927fc3ad76e3ca316991d"
+    }
+  ]
+}

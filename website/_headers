@@ -5,7 +5,7 @@
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self' https://nexus-pulse-murex.vercel.app; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self' https://pulse.nexuslink.gg https://nexus-pulse-murex.vercel.app; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Link: <https://ephemeral.nexuslink.gg/index.md>; rel="alternate"; type="text/markdown", <https://ephemeral.nexuslink.gg/llms.txt>; rel="describedby"; type="text/plain"
 
 /security/*
@@ -85,6 +85,14 @@
   Cache-Control: public, max-age=300
 
 /.well-known/*
+  Access-Control-Allow-Origin: *
+
+/.well-known/agent-skills/*
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/.well-known/agent-skills/ephemeral-guide/SKILL.md
+  Content-Type: text/markdown; charset=utf-8
   Access-Control-Allow-Origin: *
 
 /wasm/*

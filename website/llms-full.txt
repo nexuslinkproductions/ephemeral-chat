@@ -1,4 +1,4 @@
-# Ephemeral Chat v3.6.0: Full Technical and Product Digest
+# Ephemeral Chat v3.7.1: Full Technical and Product Digest
 
 Canonical URL: https://ephemeral.nexuslink.gg/
 Preview-Only Vault & Shield: https://ephemeral.nexuslink.gg/preview-only-vault/ (Markdown: https://ephemeral.nexuslink.gg/preview-only-vault/index.md)
@@ -6,24 +6,32 @@ Security Architecture: https://ephemeral.nexuslink.gg/security/ (Markdown: https
 Burn After Reading Guide: https://ephemeral.nexuslink.gg/burn-after-reading/ (Markdown: https://ephemeral.nexuslink.gg/burn-after-reading/index.md)
 Live App: https://ephemeral.nexuslink.gg/app
 Offline Single-File HTML: https://ephemeral.nexuslink.gg/ephemeral-chat-v3.bin
+Agent Skill Manifest: https://ephemeral.nexuslink.gg/.well-known/agent-skills/index.json
 Source Code: https://github.com/nexuslinkproductions/ephemeral-chat
 Publisher: Nexus Link (https://nexuslink.gg/)
 
 ## Overview
 
-Ephemeral Chat v3.6.0 (updated 2026-12-30) is a single-file, zero-trace disposable encrypted browser chat, preview-only file vault, and temporary private chat room built by Nexus Link in Gozo, Malta. Every session runs strictly inside browser RAM for private browser messaging, view-only encrypted file sharing, 1x sender-approved downloads, room-scoped screenshot protection, pre-launch host privacy rules, anonymous encrypted voice chat, and burn after reading with no accounts, no phone numbers, no database, and no persistent browser storage.
+Ephemeral Chat v3.7.1 (updated 2027-01-02, commit `4417d10`, SHA-256 `d750a94d08b7ba83b4749c1f26c2d0451e0cb731caffcf282cd3e517aa0b753f`) is a single-file, zero-trace disposable encrypted browser chat, preview-only file vault, and temporary private chat room built by Nexus Link in Gozo, Malta. Every session runs strictly inside browser RAM for private browser messaging, view-only encrypted file sharing, 1x sender-approved downloads, room-scoped screenshot protection, pre-launch host privacy rules, Sealed Notes, EPHB binary streaming, anonymous encrypted voice chat, and burn after reading with no accounts, no phone numbers, no database, and no persistent browser storage.
 
-## Preview-Only File Vault, 1x Download Approval, Live-Room Shield & Host Rules (v3.6.0)
+## What Changed in v3.7.1
+
+- EPHB Binary Streaming: Files and images stream as EPHB binary frames with a 32-byte chunk header (20-byte header plus 12-byte AES-GCM IV), replacing base64 text payloads for encrypted file and image transfer.
+- Sealed Notes (Privnote+ w/ Live Chat Escalation): One-time sealed notes open once, self-destruct after reading, and escalate into a live encrypted room.
+- Fail-Closed WS Lock and Nuke Host-Token Validation: The Cloudflare relay denies signaling when the room lock token is missing or does not match, and rejects nuke requests without a matching host token.
+- Auto-Blur Room Shield: While the live room is hidden or blurred, messages and media auto-blur behind a frosted glass and watermark curtain; hold to reveal.
+
+## Preview-Only File Vault, 1x Download Approval, Live-Room Shield & Host Rules (v3.7.1)
 
 - Preview-Only RAM File Vault: Images strip EXIF and draw onto a watermarked `<canvas>` (zero draggable `<img src="blob:">`), videos and voice notes enforce `nodownload` and disable Picture-in-Picture, text/Markdown/JSON/CSV/code opens non-selectable in RAM, and PDFs open in a sandboxed viewer. All buffers are zeroed on TTL or room burn.
 - 1x P2P Download Permission Gate: Recipients tap Request Download (`dl-req`). Senders get an inline Allow Once / Deny / Revoke prompt. Approved one-time downloads revoke their transient blob URL immediately after save and send a `dl-used` audit confirmation to the sender.
-- Room-Scoped Screenshot Protection Shield: Engages solely inside live encrypted rooms (`phase === 'live' && !liveNuked`) with zero impact on the marketing website or setup lobby. Instant 0ms obsidian curtain on window blur, tab switch, or capture shortcuts (`PrintScreen`, `Cmd+Shift+3/4/5/6`, `Win+Shift+S`, `Ctrl/Cmd+P`, `Ctrl/Cmd+S`), throttled encrypted peer alerts (`capture-alert`), `@media print` total redaction, contextmenu/drag/long-press blocks, and transparent browser-vs-native limits.
+- Room-Scoped Screenshot Protection Shield: Engages solely inside live encrypted rooms (`phase === 'live' && !liveNuked`) with zero impact on the marketing website or setup lobby. Instant 0ms auto-blur obsidian curtain on window blur, tab switch, or capture shortcuts (`PrintScreen`, `Cmd+Shift+3/4/5/6`, `Win+Shift+S`, `Ctrl/Cmd+P`, `Ctrl/Cmd+S`), throttled encrypted peer alerts (`capture-alert`), `@media print` total redaction, contextmenu/drag/long-press blocks, and transparent browser-vs-native limits.
 - Pre-Launch Host Room Privacy Rules: Hosts configure preview-only mode, shield alert mode, default auto-burn timer, and an optional 160-character note before generating the room invite. Invited peers see a calm Room Privacy Settings modal and choose Agree & Enter Room (`rules-agreed`) or Decline & Leave (`rules-declined`).
 
 ## How a Session Works
 
 1. Forge Keys in Tab RAM: Both browsers generate fresh X25519 keypairs (with ECDH P-256 fallback where required) inside volatile memory. Cookies, IndexedDB, localStorage, and service workers remain untouched.
-2. Seal Invite via Direct Code or Local Signaling: Peers exchange a compact `E3.1` invite code directly out of band, via QR, or through an optional self-hosted 120-second RAM-only blind signaling handshake that holds only opaque ciphertext blobs and expires them automatically.
+2. Seal Invite via Direct Code or Blind Signaling: Peers exchange a compact `E3.1` invite code directly out of band, via QR, or through P-256 SPAKE2+ 6-character pairing over the 120-second zero-disk Rust `relay-rs` signaling service (fail-closed Cloudflare relay lock and nuke host-token guard in v3.7.1) that holds only opaque ciphertext blobs and expires them automatically.
 3. Verify 60 Digits and Burn on Exit: Both peers confirm a 60-digit Short Authentication String (SAS) derived from their shared session keys over a separate channel. Messages travel directly peer-to-peer over WebRTC DataChannels encrypted with AES-256-GCM. Clicking Burn Room or closing the tab zeroes session state immediately.
 
 ## Fourteen Built-In Self-Contained Themes and Panic Camouflage
@@ -76,6 +84,17 @@ Invite-only encrypted group rooms for 3 to 16 peers built strictly on direct bro
 - 60-digit Group SAS verification, optional WebAuthn passkey room gates, and cryptographic RAM-wipe guarantees
 - Direct inquiry: https://nexuslink.gg/contact/
 
+## Technical Specifications (v3.7.1)
+
+- Browser Key Material: Web Crypto with `extractable: false`; private keys stay in tab memory only.
+- Key Agreement & AEAD: X25519 (P-256 fallback) + AES-256-GCM with HKDF-SHA-256 derivation.
+- Blind Pairing: P-256 SPAKE2+ 6-character code via 120 s zero-disk Rust `relay-rs`.
+- Relay Hardening: Fail-closed Cloudflare relay WebSocket lock and nuke host-token validation.
+- WASM Packet Framing: 8,310-byte Blood v0.0.22 SIMD128 `eph_frame.wasm` with transparent JS fallback.
+- Binary Streaming: EPHB frames with 32-byte chunk headers (20-byte header plus 12-byte AES-GCM IV).
+- Disk Persistence: 0 bytes (no cookies, localStorage, IndexedDB, or service workers).
+- Release: v3.7.1 (2027-01-02, commit `4417d10`), SHA-256 `d750a94d08b7ba83b4749c1f26c2d0451e0cb731caffcf282cd3e517aa0b753f`.
+
 ## Honest Security Comparison
 
 - Account or Phone Required: Ephemeral Chat = None; Signal = Phone number; Threema = Paid ID; WhatsApp = Phone number; Telegram = Phone number.
@@ -90,7 +109,7 @@ Invite-only encrypted group rooms for 3 to 16 peers built strictly on direct bro
 Chromium-based desktop and mobile browsers (Chrome, Brave, Edge, Chromium) are the primary tested target, alongside modern browsers with WebCrypto and WebRTC DataChannel support. The MacOS, Windows, and Linux launchers open a dedicated Chromium profile with extensions disabled.
 
 ### Can the blind signaling endpoint read messages or handshake keys?
-No. When optional signaling is used, it only holds sealed `E3.1` handshake blobs in volatile RAM for up to 120 seconds and expires them automatically. Chat traffic runs directly peer-to-peer over WebRTC.
+No. When optional signaling is used, it only holds sealed `E3.1` handshake blobs in volatile RAM for up to 120 seconds and expires them automatically. The v3.7.1 Cloudflare relay lock fails closed and rejects unauthenticated signaling or nuke requests. Chat traffic runs directly peer-to-peer over WebRTC.
 
 ### How do both peers prevent invite interception?
 Both peers verify a 60-digit safety code derived from their shared session keys over a separate voice call or trusted channel before chatting. Any middleman key changes the code immediately.

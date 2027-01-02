@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://nexus-pulse-murex.vercel.app; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://pulse.nexuslink.gg https://nexus-pulse-murex.vercel.app; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark light">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Self-destructing chat room and burn-after-reading temporary private chat room in RAM. Encrypted chat without signup, one-time secret rooms, anonymous encrypted voice chat, and preview-only file vault.">
@@ -32,7 +32,7 @@
       "description": "Self-destructing chat room and burn-after-reading temporary private chat room in RAM. Encrypted chat without signup, one-time secret rooms, anonymous encrypted voice chat, and preview-only file vault.",
       "inLanguage": "en",
       "datePublished": "2026-12-27",
-      "dateModified": "2026-12-30",
+      "dateModified": "2027-01-02",
       "isPartOf": { "@id": "https://ephemeral.nexuslink.gg/#website" },
       "about": { "@id": "https://ephemeral.nexuslink.gg/#app" },
       "breadcrumb": { "@id": "https://ephemeral.nexuslink.gg/burn-after-reading/#breadcrumb" },
@@ -63,7 +63,7 @@
       "url": "https://ephemeral.nexuslink.gg/",
       "applicationCategory": "CommunicationApplication",
       "operatingSystem": "MacOS, Windows, Linux, Web",
-      "softwareVersion": "3.6.0",
+      "softwareVersion": "3.7.1",
       "isAccessibleForFree": true,
       "offers": {
         "@type": "Offer",
@@ -132,7 +132,7 @@
 <link rel="preload" href="/fonts/redhatdisplay.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
-<script defer src="/p.js" data-site="ephemeral-chat" data-endpoint="https://nexus-pulse-murex.vercel.app/api/collect"></script>
+<script defer src="/p.js" data-site="ephemeral-chat" data-endpoint="https://pulse.nexuslink.gg/api/collect"></script>
 <script defer src="/app.js"></script>
 </head>
 <body>
@@ -155,7 +155,7 @@
 
     <div class="topbar-actions">
       <button class="theme-mode-toggle" id="siteThemeToggle" type="button" aria-pressed="false" aria-label="Switch reading mode between Slate and Light">
-        <span class="mode-seg mode-seg-slate">Slate</span>
+        <span class="mode-seg mode-seg-slate">Dark</span>
         <span class="mode-sep" aria-hidden="true">|</span>
         <span class="mode-seg mode-seg-light">Light</span>
       </button>
@@ -205,7 +205,7 @@
     <div class="container">
       <div class="section-head" data-reveal>
         <h2 id="workflow-title">Encrypted Chat Without Signup: Temporary Private Chat Room Workflow</h2>
-        <p class="section-lead">Designed for fast, disposable encrypted chat sessions where leaving a permanent inbox thread behind creates unnecessary risk.</p>
+        <p class="section-lead">Designed for fast, disposable encrypted chat sessions where leaving a permanent inbox thread behind creates unnecessary risk. v3.7.1 adds Sealed Notes with live chat escalation, EPHB binary streaming, and an auto-blur Room Shield.</p>
       </div>
 
       <div class="sub-grid sub-grid-4">
@@ -258,12 +258,17 @@
 
         <article class="truth-card sub-card" data-reveal>
           <h3>Pre-Launch Host Room Terms</h3>
-          <p>Set preview-only rules, screenshot shield alerts, default burn timers, and an optional 160-char host note before sharing the link so guests calmly agree before entering.</p>
+          <p>Set preview-only rules, auto-blur screenshot shield alerts, default burn timers, and an optional 160-char host note before sharing the link so guests calmly agree before entering.</p>
         </article>
 
         <article class="truth-card sub-card" data-reveal>
           <h3>Offline &amp; Air-Gapped Pairing</h3>
-          <p>Download the single-file HTML (<code>ephemeral-chat-v3.html</code>), verify its SHA-256 digest, and pair directly via QR codes or local signaling for invite-only groups up to 16 peers.</p>
+          <p>Download the single-file HTML (<code>ephemeral-chat-v3.html</code>), verify its SHA-256 digest, and pair directly via QR codes or local signaling for invite-only groups up to 16 peers. Files and images stream as EPHB binary frames.</p>
+        </article>
+
+        <article class="truth-card sub-card" data-reveal>
+          <h3>Sealed Notes (Privnote+ w/ Live Chat Escalation)</h3>
+          <p>Write a one-time Sealed Note that opens once and self-destructs after reading, then escalate into a live encrypted room with the same peer when a thread needs to keep going.</p>
         </article>
 
         <article class="truth-card sub-card" data-reveal>
@@ -360,7 +365,7 @@
   </div>
 
   <div class="container footer-bottom">
-    <span>Ephemeral Chat v3.6.0 by Nexus Link (Gozo, Malta) | Updated 2026-12-30</span>
+    <span>Ephemeral Chat v3.7.1 by Nexus Link (Gozo, Malta) | Updated 2027-01-02</span>
     <span>Zero Accounts. Zero Cookies. Zero Disk Writes.</span>
   </div>
 </footer>

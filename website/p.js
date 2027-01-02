@@ -1,4 +1,4 @@
-/* Nexus Pulse v3 Universal Cookieless Telemetry Tracker (<11.5 KiB gzipped)
+/* Nexus Pulse v3 Universal Cookieless Telemetry Tracker (about 19 KiB gzipped)
  * Usage: <script defer src="https://nexus-pulse.vercel.app/pulse.js" data-site="maltakings"></script>
  */
 (function () {
@@ -14,6 +14,22 @@
   var siteId = ga(script, "data-site").trim().toLowerCase();
   if (!siteId) return;
 
+  // Never pollute production analytics or diagnostics from localhost, LAN IPs, or preview deploy domains
+  // unless the script explicitly opts in with data-allow-preview="true" or data-allow-dev="true".
+  var allowPreview = ga(script, "data-allow-preview") === "true" || ga(script, "data-allow-dev") === "true";
+  var curHost = String(L.hostname || L.host || "").replace(/:\d+$/, "").toLowerCase();
+  var isDevOrPreviewHost =
+    !curHost ||
+    curHost === "localhost" ||
+    curHost === "127.0.0.1" ||
+    curHost === "::1" ||
+    curHost === "[::1]" ||
+    curHost === "0.0.0.0" ||
+    /\.(local|localhost|internal)$/.test(curHost) ||
+    /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(curHost) ||
+    /\.(pages\.dev|vercel\.app|netlify\.app|workers\.dev)$/.test(curHost);
+  if (isDevOrPreviewHost && !allowPreview) return;
+
   var rawEp = ga(script, "data-endpoint").trim();
   var endpoint = "";
   try { endpoint = rawEp ? new URL(rawEp, L.href).toString() : new URL("/api/p", script.src).toString(); }
@@ -22,7 +38,7 @@
   var sBase = (script.src || "").split("?")[0].toLowerCase();
   var eBase = endpoint.split("?")[0].toLowerCase();
 
-  var queue = [], flushTimer = null, lastPath = "", pageStart = 0, maxScroll = 0, sentEngage = false;
+  var queue = [], flushTimer = null, searchTimer = null, flushScheduled = false, lastPath = "", pageStart = 0, maxScroll = 0, sentEngage = false;
   var activeMs = 0, lastAct = 0, activeMark = 0, pageClicks = 0, firstSource = "";
   var clickTimes = [], returning = false, visitNum = 1, diagSeen = Object.create(null), errSeen = Object.create(null), tForms = [];
   var sAband = false, deadPending = false, deadTimer = null, lastSearchKey = "", last404Path = "", flushVitalsFn = null, isUnloading = false, lastNavClickTs = 0;
@@ -66,6 +82,40 @@
     for (var ei = 0; ei < savedErrs.length; ei++) if (savedErrs[ei]) errSeen[savedErrs[ei]] = 1;
   } catch (_) {}
 
+  function isoWeek(ts) {
+    var d = new Date(ts || Date.now());
+    if (isNaN(d.getTime())) d = new Date();
+    var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    var y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    var wk = Math.ceil((((t - y0) / 86400000) + 1) / 7);
+    return t.getUTCFullYear() + "-W" + (wk < 10 ? "0" + wk : String(wk));
+  }
+  var cohort = (function () {
+    var ts = 0, vc = 1;
+    try {
+      var raw = String(localStorage.getItem("np_ft") || "").trim();
+      if (/^\d{10,16}$/.test(raw)) {
+        ts = parseInt(raw, 10);
+        if (ts < 1000000000000) ts *= 1000;
+        if (!localStorage.getItem("np_ftts")) localStorage.setItem("np_ftts", String(ts));
+      }
+      if (!ts) {
+        var savedTs = parseInt(localStorage.getItem("np_ftts") || "0", 10) || 0;
+        if (savedTs > 0) ts = savedTs < 1000000000000 ? savedTs * 1000 : savedTs;
+        else { ts = Date.now(); localStorage.setItem("np_ftts", String(ts)); }
+      }
+      if (!sessionStorage.getItem("np_vcs")) {
+        vc = Math.min(99, (parseInt(localStorage.getItem("np_vc") || "0", 10) || 0) + 1);
+        localStorage.setItem("np_vc", String(vc));
+        sessionStorage.setItem("np_vcs", "1");
+      } else {
+        vc = Math.max(1, Math.min(99, parseInt(localStorage.getItem("np_vc") || "1", 10) || 1));
+      }
+    } catch (_) {}
+    return { firstSeenWeek: isoWeek(ts || Date.now()), visitCount: vc, tzOffsetMin: -new Date().getTimezoneOffset() };
+  })();
   function tz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_) { return ""; } }
   function lang() { return (D.documentElement.lang || N.language || "en").toLowerCase().slice(0, 5); }
   function scheme() { try { return W.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } catch (_) { return "light"; } }
@@ -86,38 +136,107 @@
       return { netType: nt, rttMs: Math.min(10000, rtt), saveData: sd };
     } catch (_) { return { netType: "", rttMs: 0, saveData: false }; }
   }
-  var cachedModel = "";
-  try { cachedModel = sessionStorage.getItem("np_dm") || ""; } catch (_) {}
-  function syncDeviceModel() {
-    if (cachedModel) return cachedModel;
-    var ua = String(N.userAgent || "");
-    var dprVal = Math.round((W.devicePixelRatio || 1) * 10) / 10;
-    var vw = W.innerWidth || 0, vh = W.innerHeight || 0;
-    var am = ua.match(/Android [^;]+;\s*([^;)]+?)(?:\s+Build\/|\))/i);
-    if (am && am[1]) {
-      var cand = am[1].replace(/\s+/g, " ").trim();
-      if (cand && cand !== "K" && cand !== "Mobile" && cand !== "wv" && cand.length <= 48) {
-        cachedModel = cand;
-        try { sessionStorage.setItem("np_dm", cachedModel); } catch (_) {}
-        return cachedModel;
-      }
+  function ssStr(k) { try { return sessionStorage.getItem(k) || ""; } catch (_) { return ""; } }
+
+  // Hardware and device model: bucketed, no identifiers, cached for this tab only.
+  var uaHi = null, gpu = ssStr("np_gpu");
+  try { uaHi = JSON.parse(ssStr("np_ua") || "null"); } catch (_) {}
+
+  // Portrait CSS points. Apple hides the model, so this is a model family, not a serial truth.
+  var IPHONE = { "320x568": "iPhone SE (1st gen)", "375x667": "iPhone SE / 8", "414x736": "iPhone 8 Plus", "375x812": "iPhone X / 11 Pro / 13 mini", "414x896": "iPhone XR / 11", "390x844": "iPhone 12 / 13 / 14", "393x852": "iPhone 14 Pro / 15 / 16", "402x874": "iPhone 16 Pro / 17", "420x912": "iPhone Air", "428x926": "iPhone 13 Pro Max / 14 Plus", "430x932": "iPhone 15 Pro Max / 16 Plus", "440x956": "iPhone 16 Pro Max / 17 Pro Max" };
+  var IPAD = { "744x1133": "iPad mini", "768x1024": "iPad 9.7", "810x1080": "iPad 10.2", "820x1180": "iPad / iPad Air 11", "834x1112": "iPad Air / Pro 10.5", "834x1194": "iPad Pro 11", "834x1210": "iPad Pro 11 (M4)", "1024x1366": "iPad Pro 12.9 / Air 13", "1032x1376": "iPad Pro 13 (M4)" };
+  var BRANDS = [[/^pixel/i, "Google "], [/^(redmi|poco|mi )/i, "Xiaomi "], [/^moto/i, "Motorola "]];
+  var CODES = [[/^(M2\d{3}|2\d{5,})/i, "Xiaomi"], [/^CPH/i, "OPPO"], [/^RMX/i, "Realme"], [/^V\d{4}/i, "vivo"], [/^(ONEPLUS|LE2|KB2|NE2)/i, "OnePlus"], [/-(LX|AL|L)\d/i, "Huawei"]];
+
+  function androidName(m) {
+    var s = /^SM-([A-Z])(\d{3})/i.exec(m), i;
+    if (s) {
+      var k = s[1].toUpperCase(), d = s[2], g = "Samsung Galaxy ";
+      if (k === "S") return g + (d.charAt(0) === "9" ? "S" + (22 + Number(d.charAt(1))) : "S FE");
+      if (k === "G") return g + (/^99/.test(d) ? "S21" : /^98/.test(d) ? "S20" : /^97/.test(d) ? "S10" : "");
+      if (k === "A" || k === "M") return g + k + d.slice(0, 2);
+      if (k === "F") return g + (d.charAt(0) === "9" ? "Z Fold" : "Z Flip");
+      return g + (k === "N" ? "Note" : /[XTP]/.test(k) ? "Tab" : "");
     }
-    if (/iPhone/i.test(ua)) return "iPhone (" + vw + "x" + vh + " @" + dprVal + "x)";
-    if (/iPad/i.test(ua)) return "iPad (" + vw + "x" + vh + " @" + dprVal + "x)";
-    if (/Android/i.test(ua)) return "Android (" + vw + "x" + vh + " @" + dprVal + "x)";
-    return "";
+    for (i = 0; i < BRANDS.length; i++) if (BRANDS[i][0].test(m)) return BRANDS[i][1] + m;
+    for (i = 0; i < CODES.length; i++) if (CODES[i][0].test(m)) return CODES[i][1];
+    return m;
+  }
+
+  function screenKey() {
+    var sc = W.screen || {}, a = sc.width || W.innerWidth || 0, b = sc.height || W.innerHeight || 0;
+    return Math.min(a, b) + "x" + Math.max(a, b);
+  }
+
+  function syncDeviceModel() {
+    var ua = String(N.userAgent || ""), key = screenKey(), h = uaHi || {};
+    if (/Android/i.test(ua)) {
+      var am = ua.match(/Android [^;]+;\s*([^;)]+?)(?:\s+Build\/|\))/i);
+      var m = h.m || (am && !/^(K|Mobile|wv)$/.test(am[1].trim()) ? am[1] : "");
+      m = String(m).replace(/\s+/g, " ").trim().slice(0, 48);
+      return m ? androidName(m) : "Android " + key;
+    }
+    if (/iPhone|iPod/.test(ua)) return key === "414x896" && W.devicePixelRatio >= 3 ? "iPhone XS Max / 11 Pro Max" : IPHONE[key] || "iPhone " + key;
+    var mac = /Macintosh/.test(ua);
+    if (/iPad/.test(ua) || (mac && N.maxTouchPoints > 1)) return IPAD[key] || "iPad " + key;
+    if (mac) return h.a === "arm" || /\|M$/.test(gpu) ? "Apple Silicon Mac" : h.a === "x86" || /^(Intel|AMD|NVIDIA)/.test(gpu) ? "Intel Mac" : "Mac";
+    if (/Windows/.test(ua)) return "Windows " + (h.v ? (parseInt(h.v, 10) >= 13 ? "11 " : "10 ") : "") + "PC";
+    return /CrOS/.test(ua) ? "Chromebook" : /Linux/.test(ua) ? "Linux PC" : "";
+  }
+
+  function gpuBucket(r) {
+    var m;
+    if (/swiftshader|llvmpipe|software|basic render/i.test(r)) return "Software";
+    if (/apple/i.test(r)) return "Apple GPU";
+    if ((m = r.match(/adreno\D*(\d)\d\d/i))) return "Adreno " + m[1] + "xx";
+    if ((m = r.match(/mali-?g(\d)/i))) return "Mali-G" + m[1] + "x";
+    if (/mali/i.test(r)) return "Mali";
+    if (/rtx/i.test(r)) return "NVIDIA RTX";
+    if (/nvidia|geforce|quadro/i.test(r)) return "NVIDIA";
+    if (/intel/i.test(r)) return /\barc\b|iris/i.test(r) ? "Intel Arc/Iris" : "Intel HD/UHD";
+    if (/radeon|amd/i.test(r)) return "AMD Radeon";
+    if (/xclipse/i.test(r)) return "Samsung Xclipse";
+    return /powervr/i.test(r) ? "PowerVR" : "Other";
+  }
+
+  function readGpu() {
+    if (gpu) return;
+    gpu = "none";
+    try {
+      var cv = D.createElement("canvas"), gl = cv.getContext("webgl") || cv.getContext("experimental-webgl");
+      if (gl) {
+        var ext = gl.getExtension("WEBGL_debug_renderer_info");
+        var raw = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || "");
+        gpu = gpuBucket(raw) + (/Apple M\d/.test(raw) ? "|M" : "");
+        var lose = gl.getExtension("WEBGL_lose_context");
+        if (lose) lose.loseContext();
+      }
+    } catch (_) {}
+    setSS("np_gpu", gpu);
+  }
+
+  // Async hardware facts arrive after the first pageview is queued: patch it before it flushes.
+  function patchQueued() {
+    for (var i = 0; i < queue.length; i++) {
+      if (queue[i].type !== "pageview") continue;
+      var hw = hwInfo();
+      queue[i].deviceModel = hw.deviceModel;
+      queue[i].elAnchor = hw.tag;
+    }
   }
   try {
-    if (N.userAgentData && typeof N.userAgentData.getHighEntropyValues === "function" && /Android/i.test(N.userAgent || "")) {
-      N.userAgentData.getHighEntropyValues(["model"]).then(function (vals) {
-        var m = vals && typeof vals.model === "string" ? vals.model.replace(/\s+/g, " ").trim().slice(0, 48) : "";
-        if (m && m !== "K" && m !== "Mobile") {
-          cachedModel = m;
-          try { sessionStorage.setItem("np_dm", m); } catch (_) {}
-        }
+    if (!uaHi && N.userAgentData && typeof N.userAgentData.getHighEntropyValues === "function") {
+      N.userAgentData.getHighEntropyValues(["model", "platform", "platformVersion", "architecture"]).then(function (v) {
+        uaHi = { m: String((v && v.model) || "").slice(0, 48), v: String((v && v.platformVersion) || "").slice(0, 16), a: String((v && v.architecture) || "").slice(0, 8) };
+        setSS("np_ua", JSON.stringify(uaHi));
+        patchQueued();
       }).catch(function () {});
     }
   } catch (_) {}
+  function idleGpu() { readGpu(); patchQueued(); }
+  if (typeof W.requestIdleCallback === "function") W.requestIdleCallback(idleGpu, { timeout: 800 });
+  else setTimeout(idleGpu, 0);
+
   function hwInfo() {
     var cpuCores = typeof N.hardwareConcurrency === "number" && isFinite(N.hardwareConcurrency) ? Math.max(1, Math.min(64, Math.round(N.hardwareConcurrency))) : 0;
     var ramGb = typeof N.deviceMemory === "number" && isFinite(N.deviceMemory) ? Math.max(0.25, Math.min(32, N.deviceMemory)) : 0;
@@ -133,6 +252,11 @@
     } else if (ramGb > 0 || cpuCores > 0 || ni.netType !== "") {
       tier = "mid";
     }
+    // hwClass is the device itself (network excluded): flagship, mid or entry.
+    var model = syncDeviceModel(), apple = /^(iPhone|iPad|Apple|Mac)/.test(model);
+    var hwClass = /Pro\b|Galaxy (S2[3-9]|Z Fold)|Pixel ([89]|1\d)|Apple Silicon/.test(model) || /RTX|Adreno [78]/.test(gpu) || tier === "high" ? "flagship"
+      : (ramGb > 0 && ramGb <= 3) || (!apple && isMob && cpuCores > 0 && cpuCores <= 4) || gpu === "Software" ? "entry" : "mid";
+    var tag = "np:hw;tier=" + hwClass + (gpu && gpu !== "none" ? ";gpu=" + gpu.split("|")[0] : "") + ";scr=" + screenKey() + ";tp=" + (N.maxTouchPoints || 0) + (uaHi && uaHi.a ? ";arch=" + uaHi.a : "");
     return {
       cpuCores: cpuCores,
       ramGb: ramGb,
@@ -140,10 +264,49 @@
       netType: ni.netType,
       rttMs: ni.rttMs,
       saveData: ni.saveData,
-      deviceModel: syncDeviceModel(),
-      hwTier: tier
+      deviceModel: model,
+      hwTier: tier,
+      tag: tag
     };
   }
+
+  // Touchpoint chain: which surfaces, spots and businesses this tab clicked, so a conversion traces back to them.
+  var TP_ATTRS = ["data-pulse-surface", "data-pulse-spot", "data-pulse-business", "data-pulse-goal"];
+  var TP_SEL = "[data-pulse-goal],[data-pulse-spot],[data-pulse-business],[data-pulse-surface],[data-pulse-partner],a[href*='mk_ref='],a[href*='from=']";
+  var tpKey = "np_tp_" + siteId, ppKey = "np_pp_" + siteId, chain = [], prevPath = "";
+  try { chain = JSON.parse(ssStr(tpKey) || "[]"); } catch (_) {}
+  if (!Array.isArray(chain)) chain = [];
+
+  function tpClean(v) { return String(v || "").replace(/[^A-Za-z0-9_\/.-]+/g, "-").slice(0, 32); }
+  function refParam(href) {
+    var m = /[?&](?:mk_ref|from)=([A-Za-z0-9_-]{1,32})(?:&|#|$)/.exec(String(href || ""));
+    return m ? m[1] : "";
+  }
+  // Entry layout: surface~spot~business~goal~ref
+  function addTouch(parts) {
+    var entry = parts.join("~").replace(/~+$/, "");
+    if (!entry || chain[chain.length - 1] === entry) return;
+    chain.push(entry);
+    if (chain.length > 6) chain.shift();
+    setSS(tpKey, JSON.stringify(chain));
+  }
+  function recordTouch(t) {
+    var n = t.closest(TP_SEL);
+    if (!n) return;
+    var p = TP_ATTRS.map(function (a) { var x = n.closest("[" + a + "]"); return x ? tpClean(ga(x, a)) : ""; });
+    if (p[2] === p[1]) p[2] = "";
+    if (p[1] || p[2]) p[3] = "";
+    var a = n.closest("a");
+    p.push(a ? refParam(ga(a, "href")) : "");
+    addTouch(p);
+  }
+  function touchTag() {
+    var list = chain.slice(), head = "np:tp;" + (prevPath ? "pp=" + prevPath.slice(0, 48) + ";" : "");
+    while (list.length && (head + "c=" + list.join(">")).length > 180) list.shift();
+    return list.length ? head + "c=" + list.join(">") : prevPath ? head : "";
+  }
+  var landRef = refParam(L.search);
+  if (landRef) addTouch(["", "", "", "", landRef]);
 
   function scrubPii(val, max) {
     var s = String(val || "").replace(/[\x00-\x1f\x7f]+/g, " ").replace(/\s+/g, " ").trim();
@@ -160,7 +323,7 @@
     var s = String(raw);
     try { s = new URL(s, L.href).href; } catch (_) {}
     var low = s.toLowerCase();
-    return low.indexOf("nexus-pulse") > -1 || low.indexOf("/pulse.js") > -1 || low.indexOf("/p.js") > -1 || low.indexOf("/api/collect") > -1 || low.indexOf("/api/p") > -1 || (!!eBase && low.indexOf(eBase) === 0) || (!!sBase && low.indexOf(sBase) === 0);
+    return low.indexOf("nexus-pulse") > -1 || low.indexOf("/pulse.js") > -1 || low.indexOf("/p.js") > -1 || low.indexOf("/pulse-lens.js") > -1 || low.indexOf("/lens.js") > -1 || low.indexOf("/api/collect") > -1 || low.indexOf("/api/p") > -1 || (!!eBase && low.indexOf(eBase) === 0) || (!!sBase && low.indexOf(sBase) === 0);
   }
 
   function isIgnoredNoiseUrl(raw) {
@@ -265,11 +428,70 @@
     return out;
   }
 
+  // Push ad network macros (zone/placement, creative, click id, cost) captured on landing and sticky for the session
+  var adAtt = null;
+  function adVal(q, keys) {
+    for (var i = 0; i < keys.length; i++) {
+      var v = q[keys[i]];
+      if (!v) continue;
+      v = normText(v, 96);
+      if (v && !/[{}[\]]/.test(v)) return v;
+    }
+    return "";
+  }
+  function adFromSearch() {
+    var out = { p: "", c: "", i: "", s: 0 };
+    try {
+      var sp = new URLSearchParams(L.search), q = Object.create(null);
+      sp.forEach(function (v, k) {
+        k = String(k || "").toLowerCase();
+        if (!q[k]) q[k] = String(v || "");
+      });
+      out.p = adVal(q, ["zone", "zoneid", "zone_id", "placement", "site_id", "pub", "pub_id", "spot_id", "source_id", "sub1", "utm_content"]);
+      out.c = adVal(q, ["creative", "creative_id", "bannerid", "banner_id", "adid", "ad_id", "sub2"]);
+      out.i = adVal(q, ["np_cid", "clickid", "click_id", "cid", "subid", "sub_id", "fbclid", "gclid"]);
+      var ck = ["cost", "cpc", "bid"];
+      for (var i = 0; i < ck.length; i++) {
+        var raw = q[ck[i]];
+        if (!raw || /[{}[\]]/.test(raw)) continue;
+        var n = Number(raw);
+        if (isFinite(n) && n >= 0 && n <= 500) { out.s = Math.round(n * 10000) / 10000; break; }
+      }
+    } catch (_) {}
+    return out;
+  }
+  function getAdAtt() {
+    if (adAtt) return adAtt;
+    var url = adFromSearch(), stored = null, storedCid = "";
+    try {
+      var saved = sessionStorage.getItem("np_ad");
+      if (saved) stored = JSON.parse(saved);
+      storedCid = normText(sessionStorage.getItem("np_cid") || "", 96);
+    } catch (_) {}
+    adAtt = { p: "", c: "", i: "", s: 0 };
+    if (stored && stored.length === 4) {
+      adAtt.p = String(stored[0] || "").slice(0, 96);
+      adAtt.c = String(stored[1] || "").slice(0, 96);
+      adAtt.i = String(stored[2] || "").slice(0, 96);
+      adAtt.s = typeof stored[3] === "number" && isFinite(stored[3]) && stored[3] >= 0 && stored[3] <= 500 ? stored[3] : 0;
+    }
+    if (!adAtt.i && storedCid && !/[{}[\]]/.test(storedCid)) adAtt.i = storedCid;
+    if (url.p) adAtt.p = url.p;
+    if (url.c) adAtt.c = url.c;
+    if (url.i) adAtt.i = url.i;
+    if (url.s > 0) adAtt.s = url.s;
+    try {
+      sessionStorage.setItem("np_ad", JSON.stringify([adAtt.p, adAtt.c, adAtt.i, adAtt.s]));
+      if (adAtt.i) sessionStorage.setItem("np_cid", adAtt.i);
+    } catch (_) {}
+    return adAtt;
+  }
+
   function getFirstSource() {
     if (firstSource) return firstSource;
     try {
       var saved = localStorage.getItem("np_ft");
-      if (saved && saved.trim()) { firstSource = saved.trim().slice(0, 80); return firstSource; }
+      if (saved && saved.trim() && !/^\d{10,16}$/.test(saved.trim())) { firstSource = saved.trim().slice(0, 80); return firstSource; }
     } catch (_) {}
     var u = utms(), rp = refParts();
     var src = (u.utmSource || rp.referrerHost || "Direct").trim().slice(0, 80) || "Direct";
@@ -312,9 +534,11 @@
   }
 
   function scrollPct() {
-    var d = D.documentElement, max = Math.max(0, d.scrollHeight - W.innerHeight);
-    if (max <= 0) return 100;
-    var p = (W.scrollY / max) * 100;
+    var d = D.documentElement, vh = W.innerHeight || 0;
+    if (!d || d.scrollHeight <= vh + 24) return 0;
+    var max = Math.max(0, d.scrollHeight - vh);
+    if (max <= 0) return 0;
+    var p = ((W.scrollY || 0) / max) * 100;
     return p >= 95 ? 100 : p >= 90 ? 90 : p >= 75 ? 75 : p >= 50 ? 50 : p >= 25 ? 25 : 0;
   }
 
@@ -334,13 +558,22 @@
     return tag === "header" || tag === "footer" ? tag : (ga(sec, "id") || (ga(sec, "aria-label") || tag).toLowerCase().replace(/[^a-z0-9]+/g, "-")).slice(0, 48);
   }
 
+  function convChannel(href) {
+    var h = String(href || "").trim().toLowerCase();
+    if (h.indexOf("tel:") === 0) return "phone";
+    if (h.indexOf("mailto:") === 0) return "email";
+    if (h.indexOf("https://wa.me/") === 0 || h.indexOf("https://api.whatsapp.com/") === 0) return "whatsapp";
+    if (h.indexOf("https://maps.google.") === 0 || h.indexOf("https://www.google.com/maps") === 0) return "directions";
+    if (/(^|\/\/|\.)calendly\.com(\/|\?|$)/.test(h)) return "booking";
+    return "";
+  }
+
   function inferChannel(href, el) {
-    var low = (href || "").toLowerCase(), dc = ga(el, "data-contact").toLowerCase();
+    var low = String(href || "").toLowerCase(), dc = ga(el, "data-contact").toLowerCase();
     if (dc) return dc;
-    if (low.indexOf("tel:") === 0) return "phone";
-    if (low.indexOf("mailto:") === 0) return "email";
-    if (/wa\.me\/|whatsapp\.com/.test(low)) return "whatsapp";
-    if (/google\.com\/maps\/dir|maps\.apple\.com\/\?daddr=/.test(low)) return "directions";
+    var cc = convChannel(low);
+    if (cc) return cc;
+    if (/maps\.apple\.com\/\?daddr=/.test(low)) return "directions";
     if (/google\.com\/maps|maps\.apple\.com/.test(low)) return "maps";
     return "web";
   }
@@ -441,6 +674,16 @@
         if (pv) ev.variant = pv;
       }
     }
+    if (ev.type === "pageview" || ev.type === "engagement") {
+      ev.firstSeenWeek = cohort.firstSeenWeek;
+      ev.visitCount = cohort.visitCount;
+      ev.tzOffsetMin = cohort.tzOffsetMin;
+    }
+    var aa = getAdAtt();
+    if (aa.p) ev.adPlacement = aa.p;
+    if (aa.c) ev.adCreative = aa.c;
+    if (aa.i) ev.adClickId = aa.i;
+    if (aa.s > 0) ev.adCost = aa.s;
     var hw = hwInfo();
     if (hw.netType) ev.netType = hw.netType;
     if (ev.type === "pageview" || ev.type === "diagnostic" || ev.type === "vital") {
@@ -451,15 +694,30 @@
       if (hw.saveData) ev.saveData = true;
       if (hw.deviceModel) ev.deviceModel = hw.deviceModel;
       if (hw.hwTier) ev.hwTier = hw.hwTier;
+      if (ev.type === "pageview") ev.elAnchor = hw.tag;
+    }
+    if ((ev.type === "click" || ev.type === "goal") && !ev.selector) {
+      var tt = touchTag();
+      if (tt) ev.selector = tt;
     }
     queue.push(ev);
+    if (isUnloading) {
+      if (!flushScheduled) {
+        flushScheduled = true;
+        if (typeof Promise === "function") Promise.resolve().then(function () { flushScheduled = false; flush(); });
+        else flush();
+      }
+      return;
+    }
     if (queue.length >= 8) flush();
     else if (!flushTimer) flushTimer = setTimeout(flush, 1800);
   }
 
   function isIgnoredNoiseError(msg, ln) {
-    var low = String(msg || "").trim().toLowerCase();
-    if (!low) return false;
+    var raw = String(msg || "").trim();
+    if (!raw) return false;
+    if (/^object not found matching id:/i.test(raw)) return true;
+    var low = raw.toLowerCase();
     if (
       low.indexOf("resizeobserver loop completed with undelivered notifications") > -1 ||
       low.indexOf("resizeobserver loop limit exceeded") > -1
@@ -497,6 +755,7 @@
       if (d.path) ev.path = d.path;
       if (d.selector) ev.selector = scrubPii(d.selector, 160);
       if (d.resourceUrl) ev.resourceUrl = d.resourceUrl;
+      if (d.sourceFile) ev.sourceFile = cleanFile(d.sourceFile);
       if (d.detail) ev.detail = scrubPii(d.detail, 120);
       if (typeof d.statusCode === "number" && isFinite(d.statusCode)) ev.statusCode = Math.round(d.statusCode);
       if (typeof d.metricMs === "number" && isFinite(d.metricMs) && d.metricMs >= 0) ev.metricMs = Math.round(d.metricMs);
@@ -509,7 +768,7 @@
     if (sAband || !tForms.length) return;
     for (var i = tForms.length - 1; i >= 0; i--) {
       var f = tForms[i];
-      if (f && !f.submitted && !isSearchOrIgnoredForm(f.form)) {
+      if (f && f.dirty && !f.submitted && !isSearchOrIgnoredForm(f.form)) {
         sAband = true;
         emitDiagnostic("form_abandon", "warning", f.selector || f.path, {
           path: f.path, selector: f.selector, detail: f.lastField,
@@ -524,8 +783,8 @@
   function trackUrlSearch() {
     try {
       var sp = new URLSearchParams(L.search);
-      var q = scrubPii(sp.get("q") || sp.get("search") || sp.get("query") || "", 80);
-      if (!q) return;
+      var q = scrubPii(sp.get("q") || sp.get("search") || sp.get("query") || "", 80).trim();
+      if (q.length < 2) return;
       var sKey = (L.pathname || "/") + "|" + q.toLowerCase();
       if (sKey === lastSearchKey) return;
       lastSearchKey = sKey;
@@ -533,6 +792,11 @@
       if (D.querySelector && D.querySelector("[data-pulse-zero-results]")) ev.resultsCount = 0;
       push(ev);
     } catch (_) {}
+  }
+
+  function queueUrlSearch() {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () { searchTimer = null; trackUrlSearch(); }, 550);
   }
 
   function checkNotFound() {
@@ -557,10 +821,12 @@
   }
 
   function trackPage() {
-    trackUrlSearch();
+    queueUrlSearch();
     var p = normPath(L.pathname || "/");
     if (p === lastPath) return;
     if (lastPath) sendEngagement();
+    prevPath = lastPath || ssStr(ppKey);
+    setSS(ppKey, p);
     lastPath = p;
     pageStart = Date.now();
     maxScroll = scrollPct();
@@ -605,6 +871,7 @@
     markActive();
     var t = e.target;
     if (!t || !t.closest) return;
+    recordTouch(t);
 
     var navA = t.closest("a[href]");
     if (navA && !(navA.hasAttribute && navA.hasAttribute("download")) && ga(navA, "target") !== "_blank") {
@@ -652,7 +919,7 @@
 
     if (!firedRage && !ignoreRage && deadCount < 3 && !deadPending) {
       var deadCtrl = ctrl && (isDisabledEl(ctrl) || (ctrl.tagName === "A" && isDeadHref(ctrl))) ? ctrl : null;
-      var dt = deadCtrl || (!ctrl ? t : null);
+      var dt = (t.closest && t.closest("canvas")) ? null : (deadCtrl || (!ctrl ? t : null));
       if (dt) {
         var dTag = (dt.tagName || "").toLowerCase();
         var shouldWatchDead = !!deadCtrl;
@@ -663,13 +930,13 @@
         }
         if (shouldWatchDead) {
           deadPending = true;
-          var href0 = L.href, dom0 = D.body ? D.body.innerHTML.length : 0, dPath = L.pathname || "/";
+          var href0 = L.href, dom0 = D.body ? D.body.innerHTML.length : 0, ae0 = D.activeElement, dPath = L.pathname || "/";
           var dSec = inferSection(dt), dLbl = normText(dt.textContent || ga(dt, "aria-label") || ga(dt, "alt") || dTag, 60);
           var dSel = buildSelector(dt), dz = clickZone(e, false), dDiag = diagnoseClick(dt, false);
           deadTimer = setTimeout(function () {
             deadTimer = null; deadPending = false;
             if (deadCount >= 3) return;
-            if (L.href === href0 && (D.body ? D.body.innerHTML.length : 0) === dom0) {
+            if (L.href === href0 && (D.body ? D.body.innerHTML.length : 0) === dom0 && D.activeElement === ae0) {
               setSS(deadKey, ++deadCount);
               push({ type: "dead_click", path: dPath, section: dSec, label: dLbl, selector: dSel, tagName: dTag, diagnosis: dDiag, coords: dz.coords, xPct: dz.xPct, yPct: dz.yPct });
             }
@@ -682,10 +949,26 @@
 
     var goalEl = t.closest("[data-pulse-goal]");
     if (goalEl) {
-      var gEv = { type: "goal", goalName: (ga(goalEl, "data-pulse-goal") || "conversion").slice(0, 64), section: inferSection(goalEl), label: normText(goalEl.textContent, 60), coords: pz.coords, xPct: pz.xPct, yPct: pz.yPct };
+      var gEv = { type: "goal", goalName: (ga(goalEl, "data-pulse-goal") || "conversion").slice(0, 64), section: inferSection(goalEl), label: normText(ga(goalEl, "data-pulse-label") || goalEl.textContent, 60), coords: pz.coords, xPct: pz.xPct, yPct: pz.yPct };
       var gv = detectVariant(goalEl);
       if (gv) gEv.variant = gv;
       push(gEv);
+    }
+
+    if (goalEl && !goalEl.closest("a[href]")) {
+      var gh = ga(goalEl, "href") || ga(goalEl, "data-href") || (goalEl.href ? String(goalEl.href) : "");
+      var gch = convChannel(gh);
+      if (gch) {
+        var gHost = gch;
+        if (/^https?:/i.test(gh)) {
+          try { gHost = new URL(gh, L.href).hostname.toLowerCase().slice(0, 120) || gch; } catch (_) {}
+        }
+        var gcEv = { type: "click", section: inferSection(goalEl), label: normText(ga(goalEl, "data-pulse-label") || ga(goalEl, "aria-label") || goalEl.textContent || goalEl.tagName, 64) || "link", channel: gch, targetHost: gHost, targetRel: "dofollow", coords: pz.coords, xPct: pz.xPct, yPct: pz.yPct };
+        var gcv = detectVariant(goalEl);
+        if (gcv) gcEv.variant = gcv;
+        push(gcEv);
+        return;
+      }
     }
 
     var dlA = t.closest("a");
@@ -711,9 +994,9 @@
       }
     }
 
-    var a = t.closest('a[href^="http"],a[href^="tel:"],a[href^="mailto:"],a[href*="/go/"],a[href*="/api/referral/go"],[data-contact]');
+    var a = t.closest('a[href^="http"],a[href^="tel:"],a[href^="mailto:"],a[href*="/go/"],a[href*="/api/referral/go"],[data-contact],a[href*="calendly.com"]');
     if (a) {
-      var href = ga(a, "href"), isContact = /^(tel:|mailto:)/i.test(href) || !!(a.hasAttribute && a.hasAttribute("data-contact")), isRef = href.indexOf("/go/") > -1 || href.indexOf("/api/referral/go") > -1, targetHost = "", targetPath = "", isOutbound = false;
+      var href = ga(a, "href"), isContact = /^(tel:|mailto:)/i.test(href) || !!(a.hasAttribute && a.hasAttribute("data-contact")), isRef = href.indexOf("/go/") > -1 || href.indexOf("/api/referral/go") > -1, conv = !!convChannel(href), targetHost = "", targetPath = "", isOutbound = false;
       if (/^https?:/i.test(href)) {
         try {
           var parsed = new URL(href);
@@ -723,7 +1006,7 @@
             isOutbound = true;
           }
         } catch (_) {}
-      } else if (isContact || isRef) {
+      } else if (isContact || isRef || conv) {
         isOutbound = true;
       }
       if (isOutbound) {
@@ -740,7 +1023,7 @@
     }
 
     if (pageClicks < 15) {
-      var ic = t.closest('button, a, [role="button"]');
+      var ic = t.closest('button, a, [role="button"], [data-pulse-spot], [data-pulse-business], [data-pulse-partner]');
       if (ic && !isDisabledEl(ic)) {
         pageClicks++;
         var iLbl = normText(ga(ic, "data-pulse-label") || ga(ic, "aria-label") || ic.textContent || ga(ic, "title") || ic.tagName, 64);
@@ -800,6 +1083,8 @@
         p.then(function (res) {
           try {
             if (res && res.status >= 400) {
+              // Expected unauthenticated status probes (/api/auth/me, /api/auth/session) should not trigger critical api_error noise.
+              if (res.status === 401 && /\/api\/auth\/(?:me|session)(?:[/?#]|$)/i.test(res.url || raw)) return;
               var u = sanitizeResourceUrl(res.url || raw);
               if (u && !isPulseUrl(u) && !isIgnoredNoiseUrl(u)) {
                 emitDiagnostic("api_error", "critical", u + "|" + res.status, {
@@ -844,20 +1129,30 @@
     } catch (_) {}
   }, { capture: true, passive: true });
 
-  on(D, "focusin", function (e) {
+  function recordFormTouch(el, edited) {
     try {
-      var el = e && e.target;
       if (!isFormField(el)) return;
       if (String(el.tagName).toUpperCase() === "INPUT" && /^(hidden|submit|button|reset)$/i.test(el.type || "")) return;
       var form = el.form || (el.closest && el.closest("form"));
       if (!form || isSearchOrIgnoredForm(form)) return;
       var fn = getFieldName(el);
+      var hasVal = edited && (el.type === "checkbox" || el.type === "radio" ? true : String(el.value || "").trim().length > 0);
       for (var i = 0; i < tForms.length; i++) {
-        if (tForms[i].form === form) { tForms[i].lastField = fn; tForms[i].submitted = false; return; }
+        if (tForms[i].form === form) {
+          tForms[i].lastField = fn;
+          if (hasVal) { tForms[i].dirty = true; tForms[i].submitted = false; }
+          return;
+        }
       }
-      if (tForms.length < 10) tForms.push({ form: form, selector: buildSelector(form), lastField: fn, path: L.pathname || "/", submitted: false });
+      if (tForms.length < 10) {
+        tForms.push({ form: form, selector: buildSelector(form), lastField: fn, path: L.pathname || "/", submitted: false, dirty: Boolean(hasVal) });
+      }
     } catch (_) {}
-  }, { passive: true });
+  }
+
+  on(D, "focusin", function (e) { recordFormTouch(e && e.target, false); }, { passive: true });
+  on(D, "input", function (e) { recordFormTouch(e && e.target, true); }, { passive: true });
+  on(D, "change", function (e) { recordFormTouch(e && e.target, true); }, { passive: true });
 
   // Site Diagnostics: layout_overflow (idle, once per page load, max 120 nodes)
   function checkLayoutOverflow() {
@@ -890,7 +1185,7 @@
 
   on(W, "beforeunload", function () { isUnloading = true; }, { passive: true });
   on(W, "pageshow", function () { isUnloading = false; }, { passive: true });
-  on(W, "pagehide", function () { isUnloading = true; if (flushVitalsFn) flushVitalsFn(); flushFormAbandon(); sendEngagement(); }, { passive: true });
+  on(W, "pagehide", function () { isUnloading = true; if (flushVitalsFn) flushVitalsFn(); flushFormAbandon(); sendEngagement(); flush(); }, { passive: true });
   on(D, "visibilitychange", function () { syncActive(Date.now()); if (D.visibilityState === "hidden") { if (flushVitalsFn) flushVitalsFn(); sendEngagement(); } else { try { localStorage.setItem("np_st_" + siteId, String(Date.now())); } catch (_) {} } }, { passive: true });
 
   // Runtime JS Error & Unhandled Promise Rejection Monitor (max 5/session, deduped)
@@ -935,23 +1230,46 @@
       obs("paint", function (es) { for (var i = 0; i < es.length; i++) if (es[i].name === "first-contentful-paint" && es[i].startTime > 0) fcpVal = Math.round(es[i].startTime); });
       obs("layout-shift", function (es) { es.forEach(function (en) { if (!en.hadRecentInput) clsVal += en.value || 0; }); });
       obs("event", function (es) { es.forEach(function (en) { if (en.duration && (en.interactionId || en.interactionId === undefined) && en.duration > inpVal) inpVal = Math.round(en.duration); }); }, 40);
-      obs("longtask", function (es) {
-        var navStart = 0;
+      var loafOk = false;
+      try {
+        loafOk = !!(PerformanceObserver.supportedEntryTypes && PerformanceObserver.supportedEntryTypes.indexOf("long-animation-frame") > -1);
+      } catch (_) {}
+      var navStart = 0;
+      try {
+        var navE0 = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+        if (navE0 && navE0.startTime) navStart = navE0.startTime;
+      } catch (_) {}
+      function noteFreeze(ms, startTime, scripts) {
+        var d = Math.round(ms || 0);
+        if (!d) return;
+        var sinceNav = Math.max(0, (startTime || 0) - navStart);
+        var boot = sinceNav < 2500;
+        if (d < (boot ? 600 : 350)) return;
+        var culprit = "";
         try {
-          var navE = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
-          if (navE && navE.startTime) navStart = navE.startTime;
+          var sc = scripts && scripts[0];
+          if (sc && sc.sourceURL) culprit = sanitizeResourceUrl(sc.sourceURL);
         } catch (_) {}
+        var detail = (boot ? "boot \u00b7 " : "") + "main-thread" + (culprit ? " \u00b7 " + culprit : "");
+        if (emitDiagnostic("ui_freeze", "perf", L.pathname || "/", {
+          sourceFile: culprit || undefined, metricMs: d, detail: detail,
+          diagnosis: "Main thread froze " + d + "ms" + (boot ? " during page boot" : " (causes laggy scroll/taps)"),
+        })) setSS(frzKey, ++freezeCount);
+      }
+      obs(loafOk ? "long-animation-frame" : "longtask", function (es) {
+        if (D.visibilityState !== "visible") return;
         for (var i = 0; i < es.length && freezeCount < 2 && diagCount < 8; i++) {
-          var d = Math.round(es[i].duration || 0);
-          var sinceNav = (es[i].startTime || 0) - navStart;
-          if (d < 350) continue;
-          if (sinceNav >= 0 && sinceNav < 1500 && d < 450) continue;
-          if (emitDiagnostic("ui_freeze", "perf", L.pathname || "/", {
-            metricMs: d, detail: "main-thread", diagnosis: "Main thread froze (causes laggy scroll/taps)",
-          })) setSS(frzKey, ++freezeCount);
+          var en = es[i];
+          var ms = loafOk ? (typeof en.blockingDuration === "number" ? en.blockingDuration : 0) : (en.duration || 0);
+          noteFreeze(ms, en.startTime, en.scripts);
+          if (freezeCount >= 2 || diagCount >= 8) break;
         }
       });
       obs("resource", function (es) {
+        if (D.visibilityState !== "visible") return;
+        var conn = "";
+        try { conn = String((N.connection && N.connection.effectiveType) || "").toLowerCase(); } catch (_) {}
+        if (conn === "2g" || conn === "slow-2g") return;
         for (var i = 0; i < es.length && diagCount < 8; i++) {
           var en = es[i], d = Math.round(en.duration || 0), nm = en.name || "";
           if (!nm || isPulseUrl(nm) || isIgnoredNoiseUrl(nm)) continue;
@@ -969,9 +1287,19 @@
             continue;
           }
           if (slowCount >= 2 || d <= 3500 || /^(video|audio|media|beacon)$/i.test(en.initiatorType || "") || /\.(mp4|webm|ogg|mov|m3u8|mp3|wav|m4a|flac)(\?|#|$)/i.test(nm)) continue;
+          var tx = typeof en.transferSize === "number" && isFinite(en.transferSize) && en.transferSize > 0 ? en.transferSize : 0;
+          var wait = typeof en.responseStart === "number" && typeof en.requestStart === "number" && en.responseStart > en.requestStart ? en.responseStart - en.requestStart : 0;
+          if (tx > 0 && tx < 45000 && wait < 1200) continue;
+          if (!(tx >= 45000 || tx === 0 || wait >= 1200)) continue;
           var u = sanitizeResourceUrl(nm), sec = (d / 1000).toFixed(1);
+          var bits = [sec + "s"];
+          if (tx >= 45000) bits.push(Math.round(tx / 1024) + " KB");
+          else if (tx === 0) bits.push("cross-origin");
+          if (wait >= 1200) bits.push("server " + (wait / 1000).toFixed(1) + "s");
+          if (conn) bits.push(conn);
           if (u && emitDiagnostic("slow_resource", "perf", u, {
-            resourceUrl: u, metricMs: d, detail: sec + "s", diagnosis: "Slow asset took " + sec + "s to load",
+            resourceUrl: u, metricMs: d, detail: bits.join(" \u00b7 "),
+            diagnosis: "Slow asset took " + sec + "s to load (" + (tx >= 45000 ? Math.round(tx / 1024) + " KB" : tx === 0 ? "cross-origin" : "slow server") + ")",
           })) setSS(slwKey, ++slowCount);
         }
       });
@@ -999,7 +1327,7 @@
   var origPush = history.pushState;
   if (origPush) history.pushState = function () { var r = origPush.apply(this, arguments); setTimeout(trackPage, 0); return r; };
   var origReplace = history.replaceState;
-  if (origReplace) history.replaceState = function () { var r = origReplace.apply(this, arguments); setTimeout(trackUrlSearch, 0); return r; };
+  if (origReplace) history.replaceState = function () { var r = origReplace.apply(this, arguments); setTimeout(queueUrlSearch, 0); return r; };
   on(W, "popstate", function () { setTimeout(trackPage, 0); }, { passive: true });
 
   // Public helpers
@@ -1016,6 +1344,72 @@
   W.nexusPulseError = function (message, sourceFile, line) {
     sendError(message, sourceFile || L.pathname, line || 0);
   };
+
+  function normAnchor(s) {
+    return String(s || "").trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+  }
+  function sibIndex(el) {
+    var i = 1, s = el.previousElementSibling;
+    while (s) { if (s.tagName === el.tagName) i++; s = s.previousElementSibling; }
+    return i;
+  }
+  function anchorKey(el) {
+    if (!el || !el.closest) return "page";
+    var node = el;
+    while (node && node.nodeType === 1) {
+      var tag = (node.tagName || "").toLowerCase();
+      if (tag === "body" || tag === "html") break;
+      var dp = node.getAttribute ? node.getAttribute("data-pulse-section") : "";
+      if (dp) { var dk = normAnchor(dp); if (dk) return tag + ":" + dk; }
+      if (tag === "section" || tag === "article") {
+        var id = normAnchor(node.id);
+        if (id) return tag + "#" + id;
+        if (node.parentElement && (node.parentElement.tagName || "").toLowerCase() === "main") return "main>" + tag + ":" + sibIndex(node);
+        return tag + ":" + sibIndex(node);
+      }
+      if (tag === "header" || tag === "footer" || tag === "nav") {
+        var hid = normAnchor(node.id);
+        return tag + (hid ? "#" + hid : "");
+      }
+      if (node.parentElement && (node.parentElement.tagName || "").toLowerCase() === "main") {
+        var mid = normAnchor(node.id);
+        if (mid) return "main>#" + mid;
+      }
+      node = node.parentElement;
+    }
+    return "page";
+  }
+  function lensPushEvent(ev) {
+    if (!ev || typeof ev !== "object" || typeof ev.type !== "string" || !ev.type) return false;
+    var out = {};
+    for (var k in ev) if (Object.prototype.hasOwnProperty.call(ev, k)) out[k] = ev[k];
+    out.type = out.type.slice(0, 40);
+    push(out);
+    return true;
+  }
+  W.__npLensBridge = {
+    pushEvent: lensPushEvent,
+    getPath: function () { return normPath(L.pathname || "/"); },
+    getViewport: function () {
+      return { w: W.innerWidth || 0, h: W.innerHeight || 0, sy: W.scrollY || 0, sp: scrollPct() };
+    },
+    getAnchor: function (el) { return anchorKey(typeof el === "string" ? (D.querySelector ? D.querySelector(el) : null) : el); }
+  };
+
+  if (ga(script, "data-lens").trim().toLowerCase() !== "off") {
+    setTimeout(function () {
+      var addLens = function () {
+        try {
+          var ls = D.createElement("script");
+          ls.async = true;
+          ls.src = new URL("/lens.js", script.src).toString();
+          (D.head || D.documentElement).appendChild(ls);
+        } catch (_) {}
+      };
+      if (typeof W.requestIdleCallback === "function") W.requestIdleCallback(addLens, { timeout: 2500 });
+      else addLens();
+    }, 1200);
+  }
 
   trackPage();
 })();
