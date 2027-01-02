@@ -14,7 +14,7 @@ const out = join(here, 'output', 'ephemeral-chat-v3.html');
 const manifest = join(here, 'output', 'latest.json');
 const webDir = join(root, 'website');
 
-const VERSION = '3.7.1';
+const VERSION = '3.7.2';
 
 // Commit of the last change to the app sources. Committing the built output does not move it, so a
 // rebuild stays byte identical. '+dirty' marks a build from uncommitted sources.
@@ -90,7 +90,7 @@ function renderHtml(isWebApp) {
 <meta http-equiv="Cache-Control" content="no-store">
 <meta name="color-scheme" content="dark light">
 <meta name="referrer" content="no-referrer">
-${webHeadExtras ? webHeadExtras + '\n' : ''}<title>Ephemeral Chat</title>
+${webHeadExtras ? webHeadExtras + '\n' : ''}<title>EphemeReal</title>
 <style>
 ${css}
 </style>${webCssLink}

@@ -1,4 +1,4 @@
-// Ephemeral Chat v3+v4 unified application. Wires WebCrypto E2EE, WebRTC transport,
+// EphemeReal v3+v4 unified application. Wires WebCrypto E2EE, WebRTC transport,
 // SAS verification, relay signaling, invite fragments, chunked E2EE file/photo transfer,
 // voice notes, burn-after-read TTL, bulletproof Comet/Safari copy, and mobile live chat.
 import {
@@ -2992,9 +2992,7 @@ function fmtRoom(clean) {
 
 function resolveRelayUrl() {
   const raw = String((el.relayUrl && el.relayUrl.value) || relayUrl || '').trim();
-  const chosen = raw || DEFAULT_RELAY_URL;
-  if (el.relayUrl && !el.relayUrl.value.trim()) el.relayUrl.value = chosen;
-  return chosen;
+  return raw || DEFAULT_RELAY_URL;
 }
 
 async function relayCreate() {
@@ -3612,15 +3610,15 @@ function wireNativeShareButtons() {
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   if (!canShare) return;
   const pairs = [
-    [el.shareOffer, () => ({ title: 'Ephemeral Chat Invite', text: el.offerOut ? el.offerOut.value : '' }), el.copyOffer, el.offerOut, 'Press Create invite first'],
-    [el.shareDirectLink, () => ({ title: 'Ephemeral Chat Room', url: el.directLink ? el.directLink.value : '' }), el.copyDirectLink, el.directLink, 'Press Create invite first'],
-    [el.shareReply, () => ({ title: 'Ephemeral Chat Reply', text: el.answerOut ? el.answerOut.value : '' }), el.copyReply, el.answerOut, 'Create a reply first'],
-    [el.shareVerifyReply, () => ({ title: 'Ephemeral Chat Reply', text: (el.verifyReplyOut ? el.verifyReplyOut.value : lastAnswerCode) || '' }), el.copyVerifyReply, el.verifyReplyOut, 'No reply code ready'],
-    [el.relayShareCode, () => ({ title: 'Ephemeral Chat Room Code', text: el.relayRoomCode ? (el.relayRoomCode.textContent || '').trim() : '' }), el.relayCopyCode, el.relayRoomCode, 'Create a room first'],
-    [el.relayShareLink, () => ({ title: 'Ephemeral Chat Room', url: el.relayInviteLink ? el.relayInviteLink.value : '' }), el.relayCopyLink, el.relayInviteLink, 'Create a room first'],
+    [el.shareOffer, () => ({ title: 'EphemeReal Invite', text: el.offerOut ? el.offerOut.value : '' }), el.copyOffer, el.offerOut, 'Press Create invite first'],
+    [el.shareDirectLink, () => ({ title: 'EphemeReal Room', url: el.directLink ? el.directLink.value : '' }), el.copyDirectLink, el.directLink, 'Press Create invite first'],
+    [el.shareReply, () => ({ title: 'EphemeReal Reply', text: el.answerOut ? el.answerOut.value : '' }), el.copyReply, el.answerOut, 'Create a reply first'],
+    [el.shareVerifyReply, () => ({ title: 'EphemeReal Reply', text: (el.verifyReplyOut ? el.verifyReplyOut.value : lastAnswerCode) || '' }), el.copyVerifyReply, el.verifyReplyOut, 'No reply code ready'],
+    [el.relayShareCode, () => ({ title: 'EphemeReal Room Code', text: el.relayRoomCode ? (el.relayRoomCode.textContent || '').trim() : '' }), el.relayCopyCode, el.relayRoomCode, 'Create a room first'],
+    [el.relayShareLink, () => ({ title: 'EphemeReal Room', url: el.relayInviteLink ? el.relayInviteLink.value : '' }), el.relayCopyLink, el.relayInviteLink, 'Create a room first'],
     [el.v4QrShare, () => {
       const v = el.v4TransferLink ? el.v4TransferLink.value : '';
-      return /^https?:\/\//i.test(v) ? { title: 'Ephemeral Chat Room', url: v } : { title: 'Ephemeral Chat', text: v };
+      return /^https?:\/\//i.test(v) ? { title: 'EphemeReal Room', url: v } : { title: 'EphemeReal', text: v };
     }, el.v4QrCopy, el.v4TransferLink, 'Nothing to share yet']
   ];
   for (const [btn, getPayload, copyBtn, srcEl, emptyMsg] of pairs) {

@@ -225,7 +225,7 @@ export function setCamo(on) {
   if (overlay) overlay.hidden = !next;
   if (btnCamo) btnCamo.setAttribute('aria-pressed', next ? 'true' : 'false');
   if (typeof document !== 'undefined') {
-    document.title = next ? 'Infrastructure Maintenance Notes - Release 4.2.1' : 'Ephemeral Chat';
+    document.title = next ? 'Infrastructure Maintenance Notes - Release 4.2.1' : 'EphemeReal';
     if (next) {
       const pop = $('themePopover');
       if (pop) pop.hidden = true;
